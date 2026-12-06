@@ -17,3 +17,21 @@
 /* 머리 띠가 있는 보드(공항별·국가별·유류할증료)는 위 여백을 아웃바운드와 맞춘다 */
 .top-in{padding-top:22px!important}
 @media (max-width:720px){.mh h1.mh-title{font-size:20px}}
+
+/* 휴대폰 폭에서 글자 크기를 키워도 페이지가 옆으로 밀리지 않게 (2026-12-06, 글자 크기 단추와 함께)
+   표·그래프는 원래처럼 자기 칸 안에서 가로 스크롤 */
+@media (max-width:720px){
+  .row-between{flex-wrap:wrap}
+  .row-between>*{min-width:0;max-width:100%}
+  .row-between>div:first-child{flex:1 1 100%}
+  .card-title,.card-sub{overflow-wrap:anywhere}
+  .fb-row>*{min-width:0;max-width:100%}
+  .fb-row .seg{flex-wrap:wrap}
+  .rt-pick{flex-wrap:wrap;max-width:100%}
+  .rt-pick select{max-width:100%;min-width:0}
+  .kpi-row>*{min-width:0}
+  .kpi .value{overflow-wrap:anywhere}
+  .rng{max-width:100%}
+  .rng .seg,.seg.sm{flex-wrap:wrap;max-width:100%}
+  .rt-pick select{width:100%}
+}

@@ -157,6 +157,8 @@ footer code{font-family:var(--mono);background:#fff;border:1px solid var(--line)
   .hide-sm{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 글자 크기를 키워도 순위표가 화면 밖으로 밀리지 않게(표 안에서만 가로 스크롤) */
+.card:has(> table.rank){overflow-x:auto}
 </style>
 
 <div class="wrap">
