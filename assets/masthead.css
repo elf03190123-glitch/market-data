@@ -1,0 +1,19 @@
+/* 보드 공용 상단(제목 블록) — 한국인 아웃바운드 보드 상단과 같은 모양 (2026-12-06 EJ)
+   순서: 영문 머리말 → 제목 → 파란 기간 줄 → 설명·출처 → PREPARED BY EJ
+   아웃바운드 보드는 이 파일을 쓰지 않고 자체 스타일(같은 값)을 쓴다. */
+:root{--mh-ink:#11233A;--mh-ink3:#8698A8;--mh-blue:#1F6FB2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mh-ink:#E6EDF3;--mh-ink3:#8494A3;--mh-blue:#6FAEE8}}
+:root[data-theme="dark"]{--mh-ink:#E6EDF3;--mh-ink3:#8494A3;--mh-blue:#6FAEE8}
+
+.mh{padding:0 0 14px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:14px;line-height:1.5}
+.mh .mh-eyebrow{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--mh-ink3);margin:0}
+.mh h1.mh-title{font-family:inherit;font-size:23px;line-height:1.2;margin:7px 0 0;font-weight:800;letter-spacing:-.02em;color:var(--mh-ink);text-wrap:balance}
+.mh .mh-sub{display:block;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:12px;letter-spacing:.04em;color:var(--mh-blue);margin-top:5px;min-height:1em}
+.mh .mh-src{margin-top:9px;font-size:11px;color:var(--mh-ink3);line-height:1.45;max-width:none}
+.mh .mh-src strong,.mh .mh-src b{font-weight:600;color:inherit}
+.mh .mh-src + .mh-src{margin-top:2px}
+.mh .mh-by{margin-top:2px;font-size:11px;color:var(--mh-ink3);line-height:1.45}
+
+/* 머리 띠가 있는 보드(공항별·국가별·유류할증료)는 위 여백을 아웃바운드와 맞춘다 */
+.top-in{padding-top:22px!important}
+@media (max-width:720px){.mh h1.mh-title{font-size:20px}}

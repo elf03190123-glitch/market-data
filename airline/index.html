@@ -303,16 +303,20 @@ footer.note{color:var(--text-muted);font-size:11.5px;margin-top:18px;text-align:
 .fdoc .ffoot{margin-top:14px;padding-top:8px;border-top:1px solid #0f1419;font-size:9px;color:#8494a0;line-height:1.6;}
 </style>
 </head>
-<body><script src="../assets/nav.js"></script>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
 <div class="wrap">
   <header class="top">
     <div>
-      <h1 id="pageTitle">✈ 국제선 출발 여객 대시보드</h1>
-      <div class="sub" id="subPeriod">항공사별 국제선 출발 유임+환승여객</div>
+      <div class="mh">
+        <div class="mh-eyebrow">Korea Air Passenger Monitor</div>
+        <h1 class="mh-title" id="pageTitle">국제선 출발 여객 대시보드</h1>
+        <div class="mh-sub" id="subPeriod">항공사별 국제선 출발 유임+환승여객</div>
+        <div class="mh-src">출처: 항공정보포털시스템(airportal.go.kr) 상세조회 · 시계열 · <b id="metaLatest">최근 갱신월: –</b></div>
+        <div class="mh-by">PREPARED BY EJ</div>
+      </div>
       <div class="seg" id="dirSeg" role="group" aria-label="출발/도착 선택" style="display:inline-flex;margin-top:12px;"><button type="button" class="active" data-dir="dep" aria-pressed="true">국제선 출발</button><button type="button" data-dir="arr" aria-pressed="false">국제선 도착</button></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
-      <div class="meta">자료: 항공정보포털시스템(airportal.go.kr) 상세조회 · 시계열<br><b id="metaLatest">최근 갱신월: –</b></div>
       <button type="button" class="docbtn" id="docbtn" aria-expanded="false" aria-controls="docpanel">문서 만들기<span class="car" id="doccar">▾</span></button>
     </div>
   </header>
@@ -2449,7 +2453,7 @@ function fillStaticText(DATA, meta, dir){
   var years = []; M.forEach(function(m){ var y=m.slice(0,4); if(years.indexOf(y)<0) years.push(y); });
   function set(id, t){ var el=document.getElementById(id); if(el) el.textContent=t; }
   document.title = '국제선 '+DIRK+' 여객 (항공사별) 대시보드';
-  set('pageTitle', '✈ 국제선 '+DIRK+' 여객 대시보드');
+  set('pageTitle', '국제선 '+DIRK+' 여객 대시보드');
   set('subPeriod', '항공사별 국제선 '+DIRK+' 유임+환승여객 · '+first.replace('-','.')+' – '+last.replace('-','.'));
   set('metaLatest', '최근 갱신월: '+last);
   set('yearlyKpiHint', '연도 전체 합계 기준'+(ytd?' · '+ytd:''));
@@ -2470,7 +2474,7 @@ syncDirSeg(DIR);
 (function(){ // 데이터 로드 전에도 제목은 선택한 방향으로
   var k = DIR==='arr' ? '도착' : '출발';
   document.title = '국제선 '+k+' 여객 (항공사별) 대시보드';
-  document.getElementById('pageTitle').textContent = '✈ 국제선 '+k+' 여객 대시보드';
+  document.getElementById('pageTitle').textContent = '국제선 '+k+' 여객 대시보드';
   document.getElementById('subPeriod').textContent = '항공사별 국제선 '+k+' 유임+환승여객';
 })();
 document.getElementById('dirSeg').addEventListener('click', function(e){

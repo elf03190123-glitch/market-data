@@ -118,12 +118,16 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
 }
 </style>
 </head>
-<body><script src="../assets/nav.js"></script>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
 <header class="top"><div class="top-in">
-  <div class="eyebrow">Market Data</div>
-  <h1>국제선 유류할증료 (한국 출발)</h1>
-  <p class="lede">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 구간별 대표 도시·국가입니다. 아시아나항공은 2026년 10월 공지 값까지 있습니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</p>
-  <div class="spec" id="spec"></div>
+  <div class="mh">
+    <div class="mh-eyebrow">Korea Fuel Surcharge Monitor</div>
+    <h1 class="mh-title">국제선 유류할증료 (한국 출발)</h1>
+    <div class="mh-sub" id="spec">&nbsp;</div>
+    <div class="mh-src">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 구간별 대표 도시·국가입니다. 아시아나항공은 2026년 10월 공지 값까지 있습니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</div>
+    <div class="mh-src" id="specSrc">출처: 대한항공·트리니티항공 유류할증료 공지</div>
+    <div class="mh-by">PREPARED BY EJ</div>
+  </div>
 </div></header>
 <main class="wrap">
   <div class="bar">
@@ -169,12 +173,8 @@ function yearData(){ return DOC.data.years[st.year]; }
 function renderSpec(){
   const Y = yearData(), ke = Y.ke, li = lastIdx(ke.zones);
   const roe = li >= 0 ? ke.roe[li] : null;
-  $('#spec').innerHTML = [
-    ['기준월', mLong(DOC.meta.as_of)],
-    [`대한항공 ${mLabel(ke.months[li])} ROE`, roe ? `${roe.toFixed(2)}원/달러` : '—'],
-    ['Pages 갱신', DOC.meta.updated_at],
-    ['갱신 주기', '매월 15일 전후 새 공지 반영'],
-  ].map(([b, s]) => `<div><b>${esc(b)}</b><span class="num">${esc(s)}</span></div>`).join('');
+  $('#spec').textContent = `${mLong(DOC.meta.as_of)} 기준 · 대한항공 ${mLabel(ke.months[li])} ROE ${roe ? roe.toFixed(2) + '원/달러' : '—'}`;
+  $('#specSrc').textContent = `출처: 대한항공·트리니티항공 유류할증료 공지 · 매월 15일 전후 새 공지 반영 · 갱신 ${DOC.meta.updated_at}`;
 }
 
 function renderCarrierBtns(){

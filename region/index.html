@@ -340,17 +340,17 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
 .loaderr{margin:24px 0;padding:14px 18px;border:1px solid var(--down);border-radius:3px;color:var(--down);background:var(--card);font-size:14px;}
 </style>
 </head>
-<body><script src="../assets/nav.js"></script>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
 <header class="top">
   <div class="top-in">
-    <div class="masthead">
-      <div class="eyebrow">항공정보포털시스템 · 항공통계 상세조회</div>
-      <div class="byline">
-        <span class="by-lab">Prepared by</span><span class="by-mail">EJ</span>
-      </div>
+    <div class="mh">
+      <div class="mh-eyebrow">Korea Air Traffic by Region</div>
+      <h1 class="mh-title"><span id="h1-dir">출발</span> 기준 항공 운송 추이</h1>
+      <div class="mh-sub"><span data-p="range"></span></div>
+      <div class="mh-src">국토교통부 항공정보포털에서 <strong>출발편만</strong> 조건으로 <span data-p="nmonths"></span>개월치를 내려받아 지역·국가·도시 단위로 재집계했습니다. 방향(출발·도착)과 여객 집계 기준(유임+환승·유임여객)을 각각 바꿔 가며 볼 수 있습니다.</div>
+      <div class="mh-src">출처: 항공정보포털시스템 · 항공통계 상세조회</div>
+      <div class="mh-by">PREPARED BY EJ</div>
     </div>
-    <h1><span id="h1-dir">출발</span> 기준 항공 운송 추이<br><span data-p="range"></span></h1>
-    <p class="lede">국토교통부 항공정보포털에서 <strong>출발편만</strong> 조건으로 <span data-p="nmonths"></span>개월치를 내려받아 지역·국가·도시 단위로 재집계했습니다. 방향(출발·도착)과 여객 집계 기준(유임+환승·유임여객)을 각각 바꿔 가며 볼 수 있습니다.</p>
     <div class="filterbox">
       <div class="fb-row">
         <span class="fb-lab">방향</span>
