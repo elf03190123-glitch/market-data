@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>국제선 유류할증료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#f5f7f8; --card:#ffffff; --card-2:#fafbfc;
+  --ink:#0f1419; --ink-2:#4a5561; --ink-3:#79838f;
+  --rule:#e3e7ea; --rule-2:#eef1f3;
+  --accent:#2a78d6; --accent-soft:#eaf2fc;
+  --up:#b3312f; --down:#1c62b8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7;
+  --grid:#edf0f2;
+  --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+    --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+    --rule:#272e36; --rule-2:#20262d;
+    --accent:#3987e5; --accent-soft:#16273c;
+    --up:#e66767; --down:#5aa0f0;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9;
+    --grid:#232a31;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+  --rule:#272e36; --rule-2:#20262d;
+  --accent:#3987e5; --accent-soft:#16273c;
+  --up:#e66767; --down:#5aa0f0;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9;
+  --grid:#232a31;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.num{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+header.top{border-bottom:1px solid var(--rule);background:var(--card)}
+.top-in{max-width:1120px;margin:0 auto;padding:36px 24px 26px}
+.crumb{font-size:13px;margin-bottom:14px}
+.crumb a{text-decoration:none}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:10px 0 8px}
+.lede{color:var(--ink-2);margin:0;max-width:760px;word-break:keep-all}
+.spec{display:flex;flex-wrap:wrap;margin-top:22px;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.spec div{flex:1 1 160px;padding:10px 14px;border-right:1px solid var(--rule);background:var(--card-2)}
+.spec div:last-child{border-right:0}
+.spec b{display:block;font-size:11.5px;color:var(--ink-3);font-weight:500;margin-bottom:2px}
+.spec span{font-size:14px;font-weight:600}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:26px 0 18px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;font-size:14px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bar label{font-size:12.5px;color:var(--ink-3);margin-right:-8px}
+select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink)}
+
+section.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px}
+section.card h2{font-size:18px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--ink-3);font-size:13px;margin:0 0 14px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.kpi{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;background:var(--card-2);border-top:3px solid var(--c)}
+.kpi .n{font-weight:600;font-size:14.5px}
+.kpi .b{font-size:12px;color:var(--ink-3)}
+.kpi .v{font-size:22px;font-weight:600;margin:6px 0 2px}
+.kpi .d{font-size:12.5px;color:var(--ink-2)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:4px;vertical-align:1px}
+.tag.ref{background:var(--rule-2);color:var(--ink-3)}
+.up{color:var(--up)} .dn{color:var(--down)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2)}
+.legend button[aria-pressed="false"]{opacity:.45}
+.legend button:focus-visible{outline:2px solid var(--accent)}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-size:11px;fill:var(--ink-3);font-family:"IBM Plex Mono",Consolas,monospace}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);border-radius:6px;box-shadow:var(--shadow);padding:8px 10px;font-size:12.5px;min-width:170px;display:none}
+.tip b{display:block;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--rule-2);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--ink-2);background:var(--card-2);position:sticky;top:0}
+td.l,th.l{text-align:left;white-space:normal;min-width:220px;position:sticky;left:0;background:var(--card);z-index:1}
+th.l{background:var(--card-2);z-index:2}
+td.l .c{display:block;color:var(--ink-3);font-size:11.5px;max-width:300px}
+.kpi .d span{white-space:nowrap}
+@media (max-width:640px){td.l,th.l{min-width:150px}}
+tr td.last,tr th.last{background:var(--accent-soft);font-weight:600}
+.notes{color:var(--ink-2);font-size:13px;margin:0}
+.notes p{margin:0 0 8px;word-break:keep-all}
+footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
+.empty{color:var(--ink-3);padding:20px 0}
+@media (max-width:640px){
+  .wrap,.top-in{padding-left:16px;padding-right:16px}
+  section.card{padding:16px 14px}
+  .spec div{flex-basis:50%;border-bottom:1px solid var(--rule)}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="crumb"><a href="../">← 시장 통계 대시보드</a></div>
+  <div class="eyebrow">AVIAREPS Korea · Market Data</div>
+  <h1>국제선 유류할증료 (한국 출발)</h1>
+  <p class="lede">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 아시아나항공 계정별 금액입니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</p>
+  <div class="spec" id="spec"></div>
+</div></header>
+<main class="wrap">
+  <div class="bar">
+    <div class="seg" id="carrier" role="group" aria-label="항공사"></div>
+    <div class="seg" id="cur" role="group" aria-label="통화">
+      <button data-c="krw" aria-pressed="true">원(KRW)</button><button data-c="usd" aria-pressed="false">달러(USD)</button>
+    </div>
+    <span id="yearBox" hidden><label for="year">연도</label> <select id="year"></select></span>
+  </div>
+  <div id="body"><p class="empty">불러오는 중…</p></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7'];
+const st = {carrier:'ke', cur:'krw', year:null, off:{}};
+try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}}); } catch(e) {}
+const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off})); } catch(e) {} };
+let DOC = null;
+
+const mLabel = k => k ? `${+k.slice(5)}월` : '—';
+const mLong = k => k ? `${k.slice(0,4)}년 ${+k.slice(5)}월` : '—';
+function conv(v, roe){ if (v == null) return null; if (st.cur === 'krw') return v; return roe ? v / roe : null; }
+function fmt(v){ if (v == null) return '—'; return st.cur === 'krw' ? Math.round(v).toLocaleString('ko-KR') + '원' : '$' + Math.round(v).toLocaleString('en-US'); }
+function fmtShort(v){ if (v == null) return '—'; return st.cur === 'krw' ? Math.round(v).toLocaleString('ko-KR') : Math.round(v).toLocaleString('en-US'); }
+function pct(a, b){ if (a == null || b == null || !b) return null; return (a - b) / b * 100; }
+function delta(p){
+  if (p == null) return '<span>—</span>';
+  const r = Math.round(p * 10) / 10;
+  if (r > 0) return `<span class="up">▲ ${r.toFixed(1)}%</span>`;
+  if (r < 0) return `<span class="dn">▼ ${Math.abs(r).toFixed(1)}%</span>`;
+  return '<span>0.0%</span>';
+}
+function lastIdx(rows){ let i = -1; rows.forEach(r => r.vals.forEach((v, j) => { if (v != null && j > i) i = j; })); return i; }
+
+function yearData(){ return DOC.data.years[st.year]; }
+
+function renderSpec(){
+  const Y = yearData(), ke = Y.ke, li = lastIdx(ke.series);
+  const roe = li >= 0 ? ke.roe[li] : null;
+  $('#spec').innerHTML = [
+    ['기준월', mLong(DOC.meta.as_of)],
+    [`대한항공 ${mLabel(ke.months[li])} ROE`, roe ? `${roe.toFixed(2)}원/달러` : '—'],
+    ['Pages 갱신', DOC.meta.updated_at],
+    ['갱신 주기', '매월 15일 전후 새 공지 반영'],
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span class="num">${esc(s)}</span></div>`).join('');
+}
+
+function renderCarrierBtns(){
+  const Y = yearData();
+  const opts = [['ke','대한항공'], ...(Y.trn ? [['trn','트리니티항공']] : []), ['oz','아시아나항공']];
+  if (!opts.some(o => o[0] === st.carrier)) st.carrier = 'ke';
+  $('#carrier').innerHTML = opts.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === st.carrier}">${n}</button>`).join('');
+  document.querySelectorAll('#carrier button').forEach(b => b.onclick = () => { st.carrier = b.dataset.k; save(); render(); });
+}
+
+function render(){
+  renderSpec(); renderCarrierBtns();
+  document.querySelectorAll('#cur button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.cur));
+  const Y = yearData();
+  $('#body').innerHTML = st.carrier === 'oz' ? ozHTML(Y) : carrierHTML(Y[st.carrier]);
+  if (st.carrier !== 'oz') bindChart(Y[st.carrier]);
+  const c = st.carrier === 'oz' ? Y.ke : Y[st.carrier];
+  $('#foot').innerHTML = `출처: ${esc(DOC.meta.source)}. 항공사별 원자료와 반영 기록은 <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">fuel-sources</a>에 있습니다. 탭 원본 갱신 ${esc(Y.source_updated || '—')} · 정리 AVIAREPS Korea.`;
+}
+
+function carrierHTML(C){
+  const li = lastIdx(C.series);
+  if (li < 0) return '<p class="empty">아직 반영된 달이 없습니다.</p>';
+  const cur = C.months[li];
+  const kpis = C.series.map((s, i) => {
+    const v = conv(s.vals[li], C.roe[li]);
+    const pv = li > 0 ? conv(s.vals[li-1], C.roe[li-1]) : null;
+    const fi = s.vals.findIndex(x => x != null);
+    const fv = fi >= 0 && fi < li ? conv(s.vals[fi], C.roe[fi]) : null;
+    const isAcc = /계정/.test(s.tag);
+    return `<div class="kpi" style="--c:var(${COLORS[i % 7]})">
+      <div class="n">${esc(s.long)}<span class="tag${isAcc ? '' : ' ref'}">${esc(s.tag || '')}</span></div>
+      <div class="b">${esc(s.band)}${s.accounts && s.accounts.length ? ' · ' + esc(s.accounts.join('·')) : ''}</div>
+      <div class="v num">${fmt(v)}</div>
+      <div class="d">전월 대비 ${delta(pct(v, pv))}</div>
+      <div class="d">${mLabel(C.months[fi])} 대비 ${delta(pct(v, fv))}</div>
+    </div>`;
+  }).join('');
+  const lastZ = C.months.length - 1;
+  const zRows = C.zones.map(z => `<tr><td class="l"><b>${esc(z.band)}</b>${z.cities.length ? `<span class="c">${esc(z.cities.join(', '))}</span>` : ''}</td>` +
+    z.vals.map((v, j) => `<td class="num${j === li ? ' last' : ''}">${fmtShort(conv(v, C.roe[j]))}</td>`).join('') + '</tr>').join('');
+  const roeRow = `<tr><td class="l">ROE (원/달러)</td>${C.roe.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r ? r.toFixed(1) : '—'}</td>`).join('')}</tr>`;
+  const lvl = C.level && C.level.some(x => x != null) ? `<tr><td class="l">단계</td>${C.level.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r == null ? '—' : r}</td>`).join('')}</tr>` : '';
+  return `
+  <section class="card">
+    <h2>${esc(C.name)} · ${mLong(cur)} 구간별 금액</h2>
+    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 계정 구간은 AVIAREPS Korea 고객사 노선이 속한 구간입니다.</p>
+    <div class="kpis">${kpis}</div>
+  </section>
+  <section class="card">
+    <h2>월별 추이</h2>
+    <p class="sub">선 이름을 눌러 켜고 끌 수 있습니다. 비어 있는 달은 공지 금액이 없는 달입니다.</p>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"></div>
+  </section>
+  <section class="card">
+    <h2>구간표 전체 (${st.cur === 'krw' ? '원' : '달러'})</h2>
+    <p class="sub">${esc(C.source_name)} · 최신 달은 강조 표시</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th class="l">구간 · 도시</th>${C.months.map((m, j) => `<th class="${j === li ? 'last' : ''}">${mLabel(m)}</th>`).join('')}</tr></thead>
+      <tbody>${zRows}${roeRow}${lvl}</tbody>
+    </table></div>
+  </section>
+  <section class="card notes">
+    <h2>참고</h2>
+    ${C.zone_note ? `<p>${esc(C.zone_note)}</p>` : ''}
+    ${C.note ? `<p>${esc(C.note)}</p>` : ''}
+    <p>원 자료: ${esc(C.source_note)}${C.cycle ? ' · ' + esc(C.cycle) : ''}</p>
+  </section>`;
+}
+
+function ozHTML(Y){
+  const O = Y.oz;
+  const rows = O.accounts.map(a => `<tr><td class="l">${esc(a.account)}</td><td class="num last">${a.value == null ? '해당없음' : fmt(conv(a.value, O.roe))}</td></tr>`).join('');
+  return `
+  <section class="card">
+    <h2>아시아나항공 · ${mLong(O.month)} 계정별 금액</h2>
+    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(ROE ' + (O.roe ? O.roe.toFixed(2) : '—') + ')'} · 아시아나는 계정별 최신 공지 값만 있고 월별 추이는 대한항공 탭에서 봅니다.</p>
+    <div class="tbl-wrap"><table style="max-width:420px">
+      <thead><tr><th class="l">계정</th><th class="last">${mLabel(O.month)}</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </section>
+  <section class="card notes"><h2>참고</h2><p>타히티는 두 항공사 모두 직항이 없고, 라스베가스는 아시아나 직항이 없어 해당없음입니다. 아시아나 값이 대한항공보다 오래된 달이면 새 공지를 아직 받지 못한 것입니다.</p></section>`;
+}
+
+function bindChart(C){
+  const lg = $('#legend');
+  lg.innerHTML = C.series.map((s, i) => `<button data-id="${s.id}" aria-pressed="${!st.off[s.id]}" style="--c:var(${COLORS[i % 7]})"><i></i>${esc(s.name)}</button>`).join('');
+  lg.querySelectorAll('button').forEach(b => b.onclick = () => { st.off[b.dataset.id] = !st.off[b.dataset.id]; save(); bindChart(C); });
+  drawChart(C);
+}
+
+function nice(max){
+  if (max <= 0) return [1, 1];
+  const raw = max / 5, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  return [step, Math.ceil(max / step) * step];
+}
+
+function drawChart(C){
+  const box = $('#chart');
+  const on = C.series.map((s, i) => ({s, i})).filter(o => !st.off[o.s.id]);
+  const W = 960, H = 340, L = 64, R = 16, T = 14, B = 30;
+  const n = C.months.length;
+  const val = (s, j) => conv(s.vals[j], C.roe[j]);
+  let max = 0; on.forEach(o => C.months.forEach((_, j) => { const v = val(o.s, j); if (v != null && v > max) max = v; }));
+  const [step, top] = nice(max || 1);
+  const x = j => L + (W - L - R) * (n === 1 ? .5 : j / (n - 1));
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    const lab = st.cur === 'krw' ? (v >= 10000 ? (v / 10000).toLocaleString('ko-KR') + '만' : v) : '$' + v.toLocaleString('en-US');
+    g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${lab}</text>`;
+  }
+  C.months.forEach((m, j) => { g += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${mLabel(m)}</text>`; });
+  on.forEach(o => {
+    let d = '', pen = false;
+    C.months.forEach((_, j) => { const v = val(o.s, j); if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+    const col = `var(${COLORS[o.i % 7]})`;
+    g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    C.months.forEach((_, j) => { const v = val(o.s, j); if (v != null) g += `<circle cx="${x(j)}" cy="${y(v)}" r="2.8" fill="${col}"/>`; });
+  });
+  g += `<line id="cx" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 월별 유류할증료 추이">${g}</svg><div class="tip" id="tip"></div>`;
+  const svg = box.querySelector('svg'), tip = box.querySelector('#tip'), cx = box.querySelector('#cx');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+    const j = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
+    cx.setAttribute('x1', x(j)); cx.setAttribute('x2', x(j)); cx.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>${mLong(C.months[j])}</b>` + on.map(o => `<div><span style="color:var(${COLORS[o.i % 7]})">● ${esc(o.s.name)}</span><span class="num">${fmtShort(val(o.s, j))}</span></div>`).join('');
+    tip.style.display = 'block';
+    const tx = x(j) / W * r.width;
+    tip.style.left = (tx > r.width / 2 ? tx - tip.offsetWidth - 12 : tx + 12) + 'px';
+    tip.style.top = '8px';
+  };
+  const hit = box.querySelector('#hit');
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; cx.setAttribute('visibility', 'hidden'); });
+}
+
+document.querySelectorAll('#cur button').forEach(b => b.onclick = () => { st.cur = b.dataset.c; save(); render(); });
+
+fetch('../data/fuel-surcharge.json', {cache:'no-cache'})
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(j => {
+    DOC = j;
+    const years = Object.keys(j.data.years).sort();
+    st.year = years[years.length - 1];
+    if (years.length > 1) {
+      $('#yearBox').hidden = false;
+      $('#year').innerHTML = years.slice().reverse().map(y => `<option>${y}</option>`).join('');
+      $('#year').onchange = e => { st.year = e.target.value; render(); };
+    }
+    render();
+  })
+  .catch(() => { $('#body').innerHTML = '<p class="empty">데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>'; });
+</script>
+</body>
+</html>
