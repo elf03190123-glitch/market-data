@@ -43,6 +43,77 @@ def unbrand(t):
     return BRAND_RE.sub(" ", t or "").strip()
 
 
+# 고객사·계정 기준 표현은 넣지 않는다(EJ 2026-12-06). 구간은 거리·도시·국가로만 설명한다
+CLIENT_RE = re.compile(r"고객사|계정")
+
+# 구간별 대표 국가 표시용 (도시 이름의 괄호 앞부분 기준). 새 도시가 나오면 여기에 더한다
+CITY_COUNTRY = {}
+for _country, _cities in {
+    "중국": "선양 칭다오 다롄 연길 옌지 상하이 베이징 톈진 창사 난징 항저우 광저우 시안 선전 샤먼 지난 다싱 린이 원저우 우한 장자제 윈청 하이라얼 후허하오터 싼야 하이커우 난닝",
+    "홍콩": "홍콩", "마카오": "마카오",
+    "일본": "후쿠오카 나고야 도쿄 오사카 삿포로 오키나와 사가 오이타 구마모토 가고시마 고베 아사히카와",
+    "대만": "타이베이 가오슝", "몽골": "울란바토르",
+    "필리핀": "마닐라 세부 칼리보 클락", "베트남": "하노이 다낭 호찌민 호치민 나트랑 푸꾸옥",
+    "태국": "방콕 치앙마이 푸껫 푸켓", "싱가포르": "싱가포르", "미얀마": "양곤",
+    "말레이시아": "쿠알라룸푸르 코타키나발루", "캄보디아": "프놈펜", "라오스": "비엔티안",
+    "괌": "괌", "인도": "델리", "네팔": "카트만두", "키르기스스탄": "비슈케크",
+    "인도네시아": "자카르타 덴파사르 발리", "러시아": "모스크바", "아랍에미리트": "두바이",
+    "튀르키예": "이스탄불", "호주": "브리즈번 시드니", "뉴질랜드": "오클랜드",
+    "미국": "호놀룰루 로스앤젤레스 라스베가스 샌프란시스코 시애틀 뉴욕 댈러스 보스턴 시카고 애틀랜타 워싱턴",
+    "캐나다": "밴쿠버 토론토", "영국": "런던", "네덜란드": "암스테르담", "프랑스": "파리",
+    "독일": "프랑크푸르트", "이탈리아": "밀라노 로마", "오스트리아": "비엔나", "스페인": "마드리드 바르셀로나",
+    "헝가리": "부다페스트", "체코": "프라하", "스위스": "취리히", "포르투갈": "리스본", "크로아티아": "자그레브",
+    "브라질": "상파울루",
+}.items():
+    for _c in _cities.split():
+        CITY_COUNTRY[_c] = _country
+
+
+def city_base(c):
+    return re.split(r"[(（]", c, maxsplit=1)[0].strip()
+
+
+# 대표 도시는 주요 노선 도시를 먼저 고른다(같은 순위면 데이터 순서). 출발지 표기(…발)가 붙은 변형은 뒤로
+MAJOR = ("도쿄 오사카 후쿠오카 상하이 베이징 칭다오 광저우 홍콩 타이베이 마닐라 세부 하노이 다낭 호찌민 호치민 "
+         "방콕 싱가포르 쿠알라룸푸르 자카르타 발리 덴파사르 괌 호놀룰루 두바이 이스탄불 시드니 로스앤젤레스 "
+         "샌프란시스코 런던 파리 프랑크푸르트 로마 바르셀로나 뉴욕 시카고 토론토 상파울루 푸켓 푸껫").split()
+
+
+def _rank(c):
+    b = city_base(c)
+    return (1 if "발)" in c else 0, MAJOR.index(b) if b in MAJOR else len(MAJOR))
+
+
+def describe(cities, unmapped):
+    """대표 도시(나라가 겹치지 않게 주요 도시부터 최대 4곳)와 국가 목록(주요 도시 순)."""
+    real = sorted([c for c in cities if not c.startswith("(")], key=_rank)
+    countries, reps, seen = [], [], set()
+    for c in real:
+        k = CITY_COUNTRY.get(city_base(c))
+        if k is None:
+            unmapped.append(c)
+        elif k not in countries:
+            countries.append(k)
+    for c in real:
+        k = CITY_COUNTRY.get(city_base(c), c)
+        if k not in seen and len(reps) < 4:
+            reps.append(c)
+            seen.add(k)
+    for c in real:
+        if len(reps) >= 4:
+            break
+        if c not in reps:
+            reps.append(c)
+    return reps, countries
+
+
+def band_label(kind, band):
+    if kind == "ke":
+        return band[:-1] + "마일 이상" if band.endswith("~") else band + "마일"
+    t = band.replace(" 미만", "마일 미만").replace(" 이상", "마일 이상")
+    return t if "마일" in t else t + "마일"
+
+
 def out(obj, code):
     print(json.dumps(obj, ensure_ascii=False))
     sys.exit(code)
@@ -88,17 +159,13 @@ def carrier(tab, kind):
     n = len(months)
     if n != 12:
         raise ValueError(f"{kind}: 월 수 {n} (12여야 함)")
-    series = []
-    for s in tab["series"]:
-        series.append({
-            "id": s["id"], "name": s["short"], "long": s.get("long") or s["short"], "band": s["band"],
-            "tag": s.get("tag", ""), "accounts": s.get("accs", []),
-            "vals": check_vals(s["vals"], n, f"{kind}.series.{s['id']}"),
-        })
-    zones = []
+    zones, unmapped = [], []
     for z in tab["zones"]:
+        cities = z.get("cities", [])
+        reps, countries = describe(cities, unmapped)
         zones.append({
-            "key": z.get("k") or z["band"], "band": z["band"], "cities": z.get("cities", []),
+            "key": z.get("k") or z["band"], "band": z["band"], "label": band_label(kind, z["band"]),
+            "cities": cities, "reps": reps, "countries": countries,
             "vals": check_vals(z["vals"], n, f"{kind}.zones.{z['band']}"),
         })
     res = {
@@ -109,11 +176,10 @@ def carrier(tab, kind):
         "months": months,
         "roe": [m.get("roe") for m in tab["months"]],
         "level": [m.get("lvl") for m in tab["months"]],
-        "series": series,
         "zones": zones,
-        "note": unbrand(tab.get("note", "")),
         "zone_note": unbrand(tab.get("zoneNote", "")),
-        "as_of": last_month(months, series + zones),
+        "as_of": last_month(months, zones),
+        "unmapped_cities": sorted(set(unmapped)),
     }
     return year, res
 
@@ -130,8 +196,8 @@ def build(brief):
         "name": "아시아나항공",
         "month": month_key(year, oz["m"]) if oz.get("m") else None,
         "roe": oz.get("roe"),
-        "accounts": [{"account": a["acc"], "value": None if a.get("oz") is None else int(a["oz"])}
-                     for a in ke_tab.get("accounts", [])],
+        "places": [{"place": a["acc"], "value": None if a.get("oz") is None else int(a["oz"])}
+                   for a in ke_tab.get("accounts", [])],
     }
     if trn_tab:
         y2, trn = carrier(trn_tab, "trn")
@@ -197,6 +263,8 @@ def main():
             raise ValueError("결과물에 메일 주소 형식 문자열이 있음 — 쓰지 않음")
         if re.search(r"AVIAREPS", text, re.I):
             raise ValueError("결과물에 회사 브랜드 표기가 있음 — 쓰지 않음")
+        if CLIENT_RE.search(text):
+            raise ValueError("결과물에 고객사·계정 표현이 있음 — 쓰지 않음")
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)

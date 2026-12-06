@@ -15,7 +15,7 @@
   --rule:#e3e7ea; --rule-2:#eef1f3;
   --accent:#2a78d6; --accent-soft:#eaf2fc;
   --up:#b3312f; --down:#1c62b8;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#0a8fb0; --s9:#9a6a1f; --s10:#6b7785;
   --grid:#edf0f2;
   --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
 }
@@ -27,7 +27,7 @@
     --rule:#272e36; --rule-2:#20262d;
     --accent:#3987e5; --accent-soft:#16273c;
     --up:#e66767; --down:#5aa0f0;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9; --s8:#3fb3d1; --s9:#c9a25a; --s10:#9aa7b5;
     --grid:#232a31;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
   }
@@ -39,7 +39,7 @@
   --rule:#272e36; --rule-2:#20262d;
   --accent:#3987e5; --accent-soft:#16273c;
   --up:#e66767; --down:#5aa0f0;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9; --s8:#3fb3d1; --s9:#c9a25a; --s10:#9aa7b5;
   --grid:#232a31;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
 }
@@ -122,7 +122,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
 <header class="top"><div class="top-in">
   <div class="eyebrow">Market Data</div>
   <h1>국제선 유류할증료 (한국 출발)</h1>
-  <p class="lede">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 아시아나항공 계정별 금액입니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</p>
+  <p class="lede">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 구간별 대표 도시·국가입니다. 아시아나항공은 2026년 10월 공지 값까지 있습니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</p>
   <div class="spec" id="spec"></div>
 </div></header>
 <main class="wrap">
@@ -139,7 +139,11 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7'];
+const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8','--s9','--s10'];
+const col = i => `var(${COLORS[i % COLORS.length]})`;
+// 금액이 한 번이라도 있는 구간만 카드·그래프에 쓴다(노선 없는 구간은 표에만)
+const zonesOf = C => C.zones.filter(z => z.vals.some(v => v != null));
+const seriesOf = C => zonesOf(C).map(z => ({id: z.key, name: z.reps.length ? `${z.key} · ${z.reps[0]}` : z.key, vals: z.vals}));
 const st = {carrier:'ke', cur:'krw', year:null, off:{}};
 try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}}); } catch(e) {}
 const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off})); } catch(e) {} };
@@ -163,7 +167,7 @@ function lastIdx(rows){ let i = -1; rows.forEach(r => r.vals.forEach((v, j) => {
 function yearData(){ return DOC.data.years[st.year]; }
 
 function renderSpec(){
-  const Y = yearData(), ke = Y.ke, li = lastIdx(ke.series);
+  const Y = yearData(), ke = Y.ke, li = lastIdx(ke.zones);
   const roe = li >= 0 ? ke.roe[li] : null;
   $('#spec').innerHTML = [
     ['기준월', mLong(DOC.meta.as_of)],
@@ -192,18 +196,19 @@ function render(){
 }
 
 function carrierHTML(C){
-  const li = lastIdx(C.series);
+  const li = lastIdx(C.zones);
   if (li < 0) return '<p class="empty">아직 반영된 달이 없습니다.</p>';
   const cur = C.months[li];
-  const kpis = C.series.map((s, i) => {
+  const kpis = zonesOf(C).map((s, i) => {
     const v = conv(s.vals[li], C.roe[li]);
     const pv = li > 0 ? conv(s.vals[li-1], C.roe[li-1]) : null;
     const fi = s.vals.findIndex(x => x != null);
     const fv = fi >= 0 && fi < li ? conv(s.vals[fi], C.roe[fi]) : null;
-    const isAcc = /계정/.test(s.tag);
-    return `<div class="kpi" style="--c:var(${COLORS[i % 7]})">
-      <div class="n">${esc(s.long)}<span class="tag${isAcc ? '' : ' ref'}">${esc(s.tag || '')}</span></div>
-      <div class="b">${esc(s.band)}${s.accounts && s.accounts.length ? ' · ' + esc(s.accounts.join('·')) : ''}</div>
+    const ct = s.countries.length > 5 ? s.countries.slice(0, 5).join(', ') + ` 외 ${s.countries.length - 5}개국` : s.countries.join(', ');
+    return `<div class="kpi" style="--c:${col(i)}">
+      <div class="n">${esc(s.label)}</div>
+      <div class="b">${esc(s.reps.join(' · '))}</div>
+      ${ct ? `<div class="b">${esc(ct)}</div>` : ''}
       <div class="v num">${fmt(v)}</div>
       <div class="d">전월 대비 ${delta(pct(v, pv))}</div>
       <div class="d">${mLabel(C.months[fi])} 대비 ${delta(pct(v, fv))}</div>
@@ -217,7 +222,7 @@ function carrierHTML(C){
   return `
   <section class="card">
     <h2>${esc(C.name)} · ${mLong(cur)} 구간별 금액</h2>
-    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 계정 구간은 고객사 노선이 속한 구간입니다.</p>
+    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 구간마다 대표 도시와 해당 국가를 함께 적었습니다. 전체 도시는 아래 구간표에 있습니다.</p>
     <div class="kpis">${kpis}</div>
   </section>
   <section class="card">
@@ -237,29 +242,28 @@ function carrierHTML(C){
   <section class="card notes">
     <h2>참고</h2>
     ${C.zone_note ? `<p>${esc(C.zone_note)}</p>` : ''}
-    ${C.note ? `<p>${esc(C.note)}</p>` : ''}
     <p>원 자료: ${esc(C.source_note)}${C.cycle ? ' · ' + esc(C.cycle) : ''}</p>
   </section>`;
 }
 
 function ozHTML(Y){
   const O = Y.oz;
-  const rows = O.accounts.map(a => `<tr><td class="l">${esc(a.account)}</td><td class="num last">${a.value == null ? '해당없음' : fmt(conv(a.value, O.roe))}</td></tr>`).join('');
+  const rows = O.places.map(a => `<tr><td class="l">${esc(a.place)}</td><td class="num last">${a.value == null ? '직항 없음' : fmt(conv(a.value, O.roe))}</td></tr>`).join('');
   return `
   <section class="card">
-    <h2>아시아나항공 · ${mLong(O.month)} 계정별 금액</h2>
-    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(ROE ' + (O.roe ? O.roe.toFixed(2) : '—') + ')'} · 아시아나는 계정별 최신 공지 값만 있고 월별 추이는 대한항공 탭에서 봅니다.</p>
+    <h2>아시아나항공 · ${mLong(O.month)} 도시·지역별 금액</h2>
+    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(ROE ' + (O.roe ? O.roe.toFixed(2) : '—') + ')'} · 아시아나는 2026년 10월 공지 값이 마지막입니다(12월 17일 대한항공 통합). 월별 추이는 대한항공 탭에서 봅니다.</p>
     <div class="tbl-wrap"><table style="max-width:420px">
-      <thead><tr><th class="l">계정</th><th class="last">${mLabel(O.month)}</th></tr></thead>
+      <thead><tr><th class="l">도시·지역</th><th class="last">${mLabel(O.month)}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </section>
-  <section class="card notes"><h2>참고</h2><p>타히티는 두 항공사 모두 직항이 없고, 라스베가스는 아시아나 직항이 없어 해당없음입니다. 아시아나 값이 대한항공보다 오래된 달이면 새 공지를 아직 받지 못한 것입니다.</p></section>`;
+  <section class="card notes"><h2>참고</h2><p>타히티는 직항이 없고, 라스베가스는 아시아나 직항이 없어 금액이 없습니다.</p></section>`;
 }
 
 function bindChart(C){
   const lg = $('#legend');
-  lg.innerHTML = C.series.map((s, i) => `<button data-id="${s.id}" aria-pressed="${!st.off[s.id]}" style="--c:var(${COLORS[i % 7]})"><i></i>${esc(s.name)}</button>`).join('');
+  lg.innerHTML = seriesOf(C).map((s, i) => `<button data-id="${esc(s.id)}" aria-pressed="${!st.off[s.id]}" style="--c:${col(i)}"><i></i>${esc(s.name)}</button>`).join('');
   lg.querySelectorAll('button').forEach(b => b.onclick = () => { st.off[b.dataset.id] = !st.off[b.dataset.id]; save(); bindChart(C); });
   drawChart(C);
 }
@@ -273,7 +277,7 @@ function nice(max){
 
 function drawChart(C){
   const box = $('#chart');
-  const on = C.series.map((s, i) => ({s, i})).filter(o => !st.off[o.s.id]);
+  const on = seriesOf(C).map((s, i) => ({s, i})).filter(o => !st.off[o.s.id]);
   const W = 960, H = 340, L = 64, R = 16, T = 14, B = 30;
   const n = C.months.length;
   const val = (s, j) => conv(s.vals[j], C.roe[j]);
@@ -291,9 +295,9 @@ function drawChart(C){
   on.forEach(o => {
     let d = '', pen = false;
     C.months.forEach((_, j) => { const v = val(o.s, j); if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
-    const col = `var(${COLORS[o.i % 7]})`;
-    g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    C.months.forEach((_, j) => { const v = val(o.s, j); if (v != null) g += `<circle cx="${x(j)}" cy="${y(v)}" r="2.8" fill="${col}"/>`; });
+    const lc = col(o.i);
+    g += `<path d="${d}" fill="none" stroke="${lc}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    C.months.forEach((_, j) => { const v = val(o.s, j); if (v != null) g += `<circle cx="${x(j)}" cy="${y(v)}" r="2.8" fill="${lc}"/>`; });
   });
   g += `<line id="cx" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>`;
   g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
@@ -303,7 +307,7 @@ function drawChart(C){
     const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
     const j = Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, n - 1)))));
     cx.setAttribute('x1', x(j)); cx.setAttribute('x2', x(j)); cx.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<b>${mLong(C.months[j])}</b>` + on.map(o => `<div><span style="color:var(${COLORS[o.i % 7]})">● ${esc(o.s.name)}</span><span class="num">${fmtShort(val(o.s, j))}</span></div>`).join('');
+    tip.innerHTML = `<b>${mLong(C.months[j])}</b>` + on.map(o => `<div><span style="color:${col(o.i)}">● ${esc(o.s.name)}</span><span class="num">${fmtShort(val(o.s, j))}</span></div>`).join('');
     tip.style.display = 'block';
     const tx = x(j) / W * r.width;
     tip.style.left = (tx > r.width / 2 ? tx - tip.offsetWidth - 12 : tx + 12) + 'px';

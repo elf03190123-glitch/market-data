@@ -38,7 +38,7 @@ const BOARDS = [
   {href:'airline/',  json:'data/airline-passengers.json', title:'국제선 출발·도착 여객 (항공사별)', desc:'항공사별 국제선 출발·도착 유임+환승여객 월별 추이 (airportal)', cycle:'매월 중순'},
   {href:'routes/',   json:'data/airport-routes.json', title:'주요 공항별 노선 분석', desc:'인천·김해·김포·청주·대구 국제선 출발 노선·항공사 (airportal)', cycle:'매월 중순'},
   {href:'region/',   json:'data/region-country.json', title:'출발편 항공 통계 (국가·도시별)', desc:'지역·국가·도시별 국제선 여객, 엑셀 내려받기 (airportal)', cycle:'매월 중순'},
-  {href:'fuel/',     json:'data/fuel-surcharge.json', title:'국제선 유류할증료 (한국 출발)', desc:'대한항공·트리니티항공 거리 구간별 월별 추이, 아시아나 계정별 금액 (원·달러)', cycle:'매월 15일 전후'},
+  {href:'fuel/',     json:'data/fuel-surcharge.json', title:'국제선 유류할증료 (한국 출발)', desc:'대한항공·트리니티항공 거리 구간별 월별 추이와 대표 도시·국가 (원·달러)', cycle:'매월 15일 전후'},
 ];
 const grid = document.getElementById('grid');
 BOARDS.forEach(b => {
