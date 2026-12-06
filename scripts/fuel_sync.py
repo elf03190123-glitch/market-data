@@ -74,9 +74,9 @@ def city_base(c):
 
 
 # 대표 도시는 주요 노선 도시를 먼저 고른다(같은 순위면 데이터 순서). 출발지 표기(…발)가 붙은 변형은 뒤로
-MAJOR = ("도쿄 오사카 후쿠오카 상하이 베이징 칭다오 광저우 홍콩 타이베이 마닐라 세부 하노이 다낭 호찌민 호치민 "
-         "방콕 싱가포르 쿠알라룸푸르 자카르타 발리 덴파사르 괌 호놀룰루 두바이 이스탄불 시드니 로스앤젤레스 "
-         "샌프란시스코 런던 파리 프랑크푸르트 로마 바르셀로나 뉴욕 시카고 토론토 상파울루 푸켓 푸껫").split()
+MAJOR = ("도쿄 오사카 후쿠오카 상하이 베이징 홍콩 타이베이 방콕 마닐라 세부 하노이 다낭 싱가포르 쿠알라룸푸르 "
+         "호찌민 호치민 발리 덴파사르 자카르타 괌 호놀룰루 두바이 이스탄불 로스앤젤레스 런던 파리 뉴욕 시드니 "
+         "샌프란시스코 프랑크푸르트 로마 바르셀로나 시카고 토론토 상파울루 칭다오 광저우 푸켓 푸껫").split()
 
 
 def _rank(c):
@@ -85,7 +85,7 @@ def _rank(c):
 
 
 def describe(cities, unmapped):
-    """대표 도시(나라가 겹치지 않게 주요 도시부터 최대 4곳)와 국가 목록(주요 도시 순)."""
+    """대표 도시 1곳(주요 도시 순 첫 번째, EJ 2026-12-06)과 국가 목록(주요 도시 순)."""
     real = sorted([c for c in cities if not c.startswith("(")], key=_rank)
     countries, reps, seen = [], [], set()
     for c in real:
@@ -96,11 +96,11 @@ def describe(cities, unmapped):
             countries.append(k)
     for c in real:
         k = CITY_COUNTRY.get(city_base(c), c)
-        if k not in seen and len(reps) < 4:
+        if k not in seen and len(reps) < 1:
             reps.append(c)
             seen.add(k)
     for c in real:
-        if len(reps) >= 4:
+        if len(reps) >= 1:
             break
         if c not in reps:
             reps.append(c)
