@@ -40,7 +40,7 @@
   bar.className = 'mdnav';
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', '시장 통계 대시보드 이동');
-  var html = '<div class="mdnav-in"><span class="mdnav-brand">AVIAREPS Korea · Market Data</span><div class="mdnav-list">';
+  var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-list">';
   BOARDS.forEach(function (b) {
     html += '<a class="mdnav-b" href="' + base + b.p + '"' + (b.p === cur ? ' aria-current="page"' : '') + '>' + b.t + '</a>';
   });

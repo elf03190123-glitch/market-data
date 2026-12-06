@@ -120,7 +120,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
 </head>
 <body><script src="../assets/nav.js"></script>
 <header class="top"><div class="top-in">
-  <div class="eyebrow">AVIAREPS Korea · Market Data</div>
+  <div class="eyebrow">Market Data</div>
   <h1>국제선 유류할증료 (한국 출발)</h1>
   <p class="lede">대한항공·트리니티항공의 거리 구간별 월별 유류할증료와 아시아나항공 계정별 금액입니다. 한국 출발 편도, 발권일 기준이며 달러 환산은 그 달 IATA ROE를 씁니다.</p>
   <div class="spec" id="spec"></div>
@@ -217,7 +217,7 @@ function carrierHTML(C){
   return `
   <section class="card">
     <h2>${esc(C.name)} · ${mLong(cur)} 구간별 금액</h2>
-    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 계정 구간은 AVIAREPS Korea 고객사 노선이 속한 구간입니다.</p>
+    <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 계정 구간은 고객사 노선이 속한 구간입니다.</p>
     <div class="kpis">${kpis}</div>
   </section>
   <section class="card">

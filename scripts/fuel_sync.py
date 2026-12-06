@@ -35,6 +35,12 @@ SRC_PAGE = f"https://github.com/{REPO}/tree/main/fuel-sources"
 KST = dt.timezone(dt.timedelta(hours=9))
 # 메일 주소 형식 문자열은 어떤 것도 결과물에 넣지 않는다(공개 저장소)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# 회사 브랜드 표기도 넣지 않는다(EJ 2026-12-06). 원자료 문구에 있으면 지운다
+BRAND_RE = re.compile(r"\s*AVIAREPS(\s+Korea)?\s*", re.I)
+
+
+def unbrand(t):
+    return BRAND_RE.sub(" ", t or "").strip()
 
 
 def out(obj, code):
@@ -97,16 +103,16 @@ def carrier(tab, kind):
         })
     res = {
         "name": {"ke": "대한항공", "trn": "트리니티항공"}[kind],
-        "source_name": tab.get("srcName", ""),
-        "source_note": " · ".join(x for x in tab.get("src", []) if x),
-        "cycle": tab.get("cycle", ""),
+        "source_name": unbrand(tab.get("srcName", "")),
+        "source_note": " · ".join(unbrand(x) for x in tab.get("src", []) if x),
+        "cycle": unbrand(tab.get("cycle", "")),
         "months": months,
         "roe": [m.get("roe") for m in tab["months"]],
         "level": [m.get("lvl") for m in tab["months"]],
         "series": series,
         "zones": zones,
-        "note": tab.get("note", ""),
-        "zone_note": tab.get("zoneNote", ""),
+        "note": unbrand(tab.get("note", "")),
+        "zone_note": unbrand(tab.get("zoneNote", "")),
         "as_of": last_month(months, series + zones),
     }
     return year, res
@@ -189,6 +195,8 @@ def main():
         text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if EMAIL_RE.search(text):
             raise ValueError("결과물에 메일 주소 형식 문자열이 있음 — 쓰지 않음")
+        if re.search(r"AVIAREPS", text, re.I):
+            raise ValueError("결과물에 회사 브랜드 표기가 있음 — 쓰지 않음")
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
