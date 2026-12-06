@@ -354,7 +354,7 @@ td.hl{background:var(--accent-soft);}
     <div class="masthead">
       <div class="eyebrow">항공정보포털시스템 · 항공통계 일자별 통계 · 노선</div>
       <div class="byline">
-        <span class="by-lab">Prepared by</span><span class="by-mail">EJ Park</span>
+        <span class="by-lab">Prepared by</span><span class="by-mail">EJ</span>
       </div>
     </div>
     <h1>주요 공항 출발 국제선 노선 분석<br><span id="h1-period">&nbsp;</span></h1>
@@ -562,7 +562,7 @@ td.hl{background:var(--accent-soft);}
   </section>
 
   <div class="colophon">
-    <span class="co-lab">Prepared by</span><span>EJ Park</span><span class="dot">·</span><span id="colo-upd"></span>
+    <span class="co-lab">Prepared by</span><span>EJ</span><span class="dot">·</span><span id="colo-upd"></span>
   </div>
   <footer>
     <div>출처: 국토교통부 <a href="https://www.airportal.go.kr/stats/transport/dailyRoute.do" target="_blank" rel="noopener">항공정보포털(airportal.go.kr)</a> 항공통계 &gt; 일자별 통계 &gt; 노선 · 기준월 <b id="foot-asof"></b> · 데이터 갱신 <span id="foot-upd"></span> · <a href="../">← 전체 대시보드</a></div>
@@ -1870,7 +1870,7 @@ function buildDoc(imgMap){
  var h=['<div class="fdoc">'];
  h.push('<div class="fh"><div class="fh-b">Air Portal System · International Departure Route Statistics</div>'+
   '<h1>'+LB(titleKo,titleEn)+'</h1><div class="fh-m">'+PERIOD_RANGE+' · '+apDocLabel()+' · '+periodDocLabel()+' · '+
-  LB('생성','Generated')+' '+stamp+' · EJ Park</div></div>');
+  LB('생성','Generated')+' '+stamp+' · EJ</div></div>');
  ['s1','s2','s3'].forEach(function(sec){
   if(!secAny(sec))return;
   h.push('<div class="fs"><div class="fs-h"><b>'+esc(secTitleFull(sec))+'</b></div>');
@@ -1893,7 +1893,7 @@ function buildDoc(imgMap){
   h.push('</div>');
  });
  h.push('<div class="ffoot">'+LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회 · 일자별 통계 · 노선','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea) · Daily Statistics · Routes')+
-  ' · EJ Park</div>');
+  ' · EJ</div>');
  h.push('</div>');
  return {title:LB(titleKo,titleEn), body:h.join('')};
 }
@@ -1941,7 +1941,7 @@ function buildMail(imgMap){
  var h=['<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="680" style="width:680px;max-width:680px;border-collapse:collapse;'+MFB+'">'];
  h.push(mrow(msp('AIR PORTAL SYSTEM','font-size:8pt;font-weight:bold;color:'+CACC+';letter-spacing:1.5px;'),'0 0 6px 0'));
  h.push(mrow(msp(LB(titleKo,titleEn),'font-size:18pt;font-weight:bold;color:'+CHEAD+';'),'0 0 6px 0'));
- h.push(mrow(msp(PERIOD_RANGE.replace(' – ','–')+' &middot; '+apDocLabel()+' &middot; '+periodDocLabel()+' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; EJ Park','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
+ h.push(mrow(msp(PERIOD_RANGE.replace(' – ','–')+' &middot; '+apDocLabel()+' &middot; '+periodDocLabel()+' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; EJ','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
  ['s1','s2','s3'].forEach(function(sec){
   if(!secAny(sec))return;
   h.push(mrow('<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse"><tr>'+
@@ -1967,7 +1967,7 @@ function buildMail(imgMap){
    }
   });
  });
- h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; EJ Park','font-size:8pt;color:'+CFAINT+';'),'14px 0 0 0','border-top:1px solid '+CLINE));
+ h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; EJ','font-size:8pt;color:'+CFAINT+';'),'14px 0 0 0','border-top:1px solid '+CLINE));
  h.push('</table>');
  return h.join('');
 }
@@ -2064,7 +2064,7 @@ function buildDocx(imgMap){
  }
  body.push(dxP(dxRun('AIR PORTAL SYSTEM',{b:1,sz:18,color:'2A78D6'}),{after:40}));
  body.push(dxP(dxRun(LB(titleKo,titleEn),{b:1,sz:36}),{after:40}));
- body.push(dxP(dxRun(PERIOD_RANGE.replace(' – ','–')+' · '+apDocLabel()+' · '+periodDocLabel()+' · '+LB('생성','Generated')+' '+stamp+' · EJ Park',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
+ body.push(dxP(dxRun(PERIOD_RANGE.replace(' – ','–')+' · '+apDocLabel()+' · '+periodDocLabel()+' · '+LB('생성','Generated')+' '+stamp+' · EJ',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
  body.push(dxP('',{after:60}));
  ['s1','s2','s3'].forEach(function(sec){
   if(!secAny(sec))return;
@@ -2091,7 +2091,7 @@ function buildDocx(imgMap){
    }
   });
  });
- body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회 · 일자별 통계 · 노선','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea) · Daily Statistics · Routes')+' · EJ Park',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
+ body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회 · 일자별 통계 · 노선','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea) · Daily Statistics · Routes')+' · EJ',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
   '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'+
   ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'+
