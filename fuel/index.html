@@ -188,7 +188,7 @@ function render(){
   $('#body').innerHTML = st.carrier === 'oz' ? ozHTML(Y) : carrierHTML(Y[st.carrier]);
   if (st.carrier !== 'oz') bindChart(Y[st.carrier]);
   const c = st.carrier === 'oz' ? Y.ke : Y[st.carrier];
-  $('#foot').innerHTML = `출처: ${esc(DOC.meta.source)}. 항공사별 원자료와 반영 기록은 <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">fuel-sources</a>에 있습니다. 탭 원본 갱신 ${esc(Y.source_updated || '—')} · 정리 AVIAREPS Korea.`;
+  $('#foot').innerHTML = `출처: ${esc(DOC.meta.source)}. 항공사별 원자료와 반영 기록은 <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">fuel-sources</a>에 있습니다. 탭 원본 갱신 ${esc(Y.source_updated || '—')} · 정리 EJ Park.`;
 }
 
 function carrierHTML(C){

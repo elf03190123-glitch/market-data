@@ -1794,7 +1794,7 @@ function buildDoc(imgMap){
  h.push('<div class="fh"><div class="fh-b">Air Portal System · International '+DIRE+' Airline Statistics</div>'+
   '<h1>'+LB(titleKo,titleEn)+'</h1><div class="fh-m">'+MONTHS[0]+' – '+MONTHS[MONTHS.length-1]+' · '+
   LB('국제선 '+DIRK+' · 유임+환승여객','International '+DIRES+' · Paid + Transit Passengers')+
-  ' · '+LB('생성','Generated')+' '+stamp+' · AVIAREPS Korea</div></div>');
+  ' · '+LB('생성','Generated')+' '+stamp+' · EJ Park</div></div>');
  if(secAny('s1')){
   h.push('<div class="fs"><div class="fs-h"><b>'+esc(secTitle('s1'))+'</b></div>');
   if(sel('s1','note'))h.push('<p class="fnote">'+docNoteLB(docS1NoteKoEn())+'</p>');
@@ -1819,7 +1819,7 @@ function buildDoc(imgMap){
   h.push('</div>');
  }
  h.push('<div class="ffoot">'+LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+
-  ' · AVIAREPS Korea</div>');
+  ' · EJ Park</div>');
  h.push('</div>');
  return {title:LB(titleKo,titleEn), body:h.join('')};
 }
@@ -1872,7 +1872,7 @@ function buildMail(imgMap){
  h.push(mrow(msp('AIR PORTAL SYSTEM','font-size:8pt;font-weight:bold;color:'+CACC+';letter-spacing:1.5px;'),'0 0 6px 0'));
  h.push(mrow(msp(LB(titleKo,titleEn),'font-size:18pt;font-weight:bold;color:'+CHEAD+';'),'0 0 6px 0'));
  h.push(mrow(msp(MONTHS[0]+'–'+MONTHS[MONTHS.length-1]+' &middot; '+LB('국제선 '+DIRK+' · 유임+환승여객','International '+DIRES+' · Paid + Transit')+
-  ' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; AVIAREPS Korea','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
+  ' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; EJ Park','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
  function sectionBlock(title,noteKo,noteEn,tables,extraHtml){
   h.push(mrow('<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse"><tr>'+
    '<td bgcolor="'+CTINT+'" style="padding:9px 14px;border-left:4px solid '+CACC+'">'+
@@ -1893,7 +1893,7 @@ function buildMail(imgMap){
   [mailChartBlock('s3','chart',imgMap)]);
  if(secAny('s4'))sectionBlock(secTitle('s4'),'','',
   [sel('s4','table')?docAirlineTable():null].filter(Boolean), [mailChartBlock('s4','chart',imgMap)]);
- h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; AVIAREPS Korea','font-size:8pt;color:'+CFAINT+';'),
+ h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; EJ Park','font-size:8pt;color:'+CFAINT+';'),
   '14px 0 0 0','border-top:1px solid '+CLINE));
  h.push('</table>');
  return h.join('');
@@ -1995,7 +1995,7 @@ function buildDocx(imgMap){
  body.push(dxP(dxRun('AIR PORTAL SYSTEM',{b:1,sz:18,color:'2A78D6'}),{after:40}));
  body.push(dxP(dxRun(LB(titleKo,titleEn),{b:1,sz:36}),{after:40}));
  body.push(dxP(dxRun(MONTHS[0]+'–'+MONTHS[MONTHS.length-1]+' · '+LB('국제선 '+DIRK+' · 유임+환승여객','International '+DIRES+' · Paid + Transit')+
-  ' · '+LB('생성','Generated')+' '+stamp+' · AVIAREPS Korea',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
+  ' · '+LB('생성','Generated')+' '+stamp+' · EJ Park',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
  body.push(dxP('',{after:60}));
  if(secAny('s1')){
   body.push(dxP(dxRun(secTitle('s1'),{b:1,sz:28}),{before:220,after:80,bdr:8}));
@@ -2023,7 +2023,7 @@ function buildDocx(imgMap){
   }
   chartPara('s4','chart');
  }
- body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+' · AVIAREPS Korea',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
+ body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템(airportal.go.kr) 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+' · EJ Park',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
   '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'+
   ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'+

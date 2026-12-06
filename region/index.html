@@ -346,7 +346,7 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
     <div class="masthead">
       <div class="eyebrow">항공정보포털시스템 · 항공통계 상세조회</div>
       <div class="byline">
-        <span class="by-lab">Prepared by</span><span class="by-mail">AVIAREPS Korea</span>
+        <span class="by-lab">Prepared by</span><span class="by-mail">EJ Park</span>
       </div>
     </div>
     <h1><span id="h1-dir">출발</span> 기준 항공 운송 추이<br><span data-p="range"></span></h1>
@@ -631,7 +631,7 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
   </section>
 
   <div class="colophon">
-    <span class="co-lab">Prepared by</span><span class="co-org">AVIAREPS Korea</span><span class="dot">·</span><span data-p="written"></span>
+    <span class="co-lab">Prepared by</span><span class="co-org">EJ Park</span><span class="dot">·</span><span data-p="written"></span>
   </div>
   <footer>
     <span id="foot-text"></span>
@@ -2282,7 +2282,7 @@ function buildDoc(imgMap){
  h.push('<div class="fh"><div class="fh-b">Air Portal System · Detailed Air Transport Statistics</div>'+
   '<h1>'+LB(titleKo,titleEn)+'</h1><div class="fh-m">'+RANGE_C+' · '+
   LB(DIRTXT[dir].name+' · '+BASISTXT[basis].name,(dir==='dep'?'Departures':'Arrivals')+' · '+(basis==='paid'?'Paid Passengers':'Paid + Transit'))+
-  ' · '+LB('추출일 '+XMETA.extracted,'Extracted '+XMETA.extracted)+' · '+LB('생성','Generated')+' '+stamp+' · AVIAREPS Korea</div></div>');
+  ' · '+LB('추출일 '+XMETA.extracted,'Extracted '+XMETA.extracted)+' · '+LB('생성','Generated')+' '+stamp+' · EJ Park</div></div>');
  if(secAny('s1'))h.push('<div class="find">'+kpiItems().map(function(it){
   return '<div>'+esc(it[0])+'<b>'+esc(it[1])+'</b>'+esc(it[2])+' '+LB('전년비','YoY')+'</div>';}).join('')+'</div>');
 
@@ -2356,7 +2356,7 @@ function buildDoc(imgMap){
   h.push('</div></div>');
  }
  h.push('<div class="ffoot">'+LB('출처: 국토교통부 항공정보포털시스템 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+
-  ' · AVIAREPS Korea'+
+  ' · EJ Park'+
   '<br>'+LB('계정 태그·섹션 구분과 달리 이 수치는 항공정보포털 원자료를 그대로 재집계한 것입니다.','Unlike editorial framing, these figures are a direct re-aggregation of Air Portal source data.')+'</div>');
  h.push('</div>');
  return {title:LB(titleKo,titleEn),body:h.join('')};
@@ -2415,7 +2415,7 @@ function buildMail(imgMap){
  h.push(mrow(msp('AIR PORTAL SYSTEM','font-size:8pt;font-weight:bold;color:'+CACC+';letter-spacing:1.5px;'),'0 0 6px 0'));
  h.push(mrow(msp(LB(titleKo,titleEn),'font-size:18pt;font-weight:bold;color:'+CHEAD+';'),'0 0 6px 0'));
  h.push(mrow(msp(RANGE_C+' &middot; '+LB(DIRTXT[dir].name+' &middot; '+BASISTXT[basis].name,(dir==='dep'?'Departures':'Arrivals')+' &middot; '+(basis==='paid'?'Paid Passengers':'Paid + Transit'))+
-  ' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; AVIAREPS Korea','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
+  ' &middot; '+LB('생성','Generated')+' '+stamp+' &middot; EJ Park','font-size:8.5pt;color:'+CMUT+';'),'0 0 12px 0','border-bottom:2px solid '+CACC));
  if(secAny('s1'))h.push(mrow('<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse"><tr>'+
   kpiItems().map(function(it,n){
    return '<td width="25%" bgcolor="'+CBOX+'" style="padding:10px 12px;vertical-align:top;border:1px solid '+CLINE+(n?';border-left:0':'')+'">'+
@@ -2468,7 +2468,7 @@ function buildMail(imgMap){
    if(LANG!=='ko')h.push(mrow(msp(fe[2].replace(/<\/?b>/g,''),'font-size:9pt;color:'+CMUT+';line-height:150%;'),'4px 0 0 0'));
   });
  }
- h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; AVIAREPS Korea','font-size:8pt;color:'+CFAINT+';'),
+ h.push(mrow(msp('Air Portal System · Ministry of Land, Infrastructure and Transport &middot; EJ Park','font-size:8pt;color:'+CFAINT+';'),
   '14px 0 0 0','border-top:1px solid '+CLINE));
  h.push('</table>');
  return h.join('');
@@ -2574,7 +2574,7 @@ function buildDocx(imgMap){
  body.push(dxP(dxRun('AIR PORTAL SYSTEM',{b:1,sz:18,color:'2A78D6'}),{after:40}));
  body.push(dxP(dxRun(LB(titleKo,titleEn),{b:1,sz:36}),{after:40}));
  body.push(dxP(dxRun(RANGE_C+' · '+LB(DIRTXT[dir].name+' · '+BASISTXT[basis].name,(dir==='dep'?'Departures':'Arrivals')+' · '+(basis==='paid'?'Paid Passengers':'Paid + Transit'))+
-  ' · '+LB('생성','Generated')+' '+stamp+' · AVIAREPS Korea',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
+  ' · '+LB('생성','Generated')+' '+stamp+' · EJ Park',{sz:18,color:'5A6A76'}),{after:160,bdr:12}));
  if(secAny('s1')){
   kpiItems().forEach(function(it){
    body.push(dxP(dxRun(it[0]+': ',{b:1,sz:20})+dxRun(it[1]+'  ',{b:1,sz:20})+dxRun('('+it[2]+')',{sz:18,color:'5A6A76'}),{after:40}));});
@@ -2650,7 +2650,7 @@ function buildDocx(imgMap){
    if(LANG!=='ko')body.push(dxP(dxRun(plain(fe[2]),{sz:19,color:LANG==='both'?'5A6A76':undefined}),{after:20}));
   });
  }
- body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+' · AVIAREPS Korea',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
+ body.push(dxP(dxRun(LB('출처: 국토교통부 항공정보포털시스템 항공통계 상세조회','Source: Air Portal System, Ministry of Land, Infrastructure and Transport (Korea)')+' · EJ Park',{sz:16,color:'8494A0'}),{before:220,after:0,bdr:8}));
  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
   '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'+
   ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'+
@@ -3029,7 +3029,7 @@ function buildBook(v,raw){
     ['조건',(isDep?'출발(D)':'도착(A)')+' · 정기+부정기 · 여객기+화물기 · 여객 '+(isMix?'유임+환승':'유임여객(환승 제외)')+' · 화물 순화물+수하물+우편물'],
     ['추출일',(window.XMETA&&XMETA.extracted)||''],
     ['검증',LY+'년 '+N+'월 국제선 '+(isDep?'출발':'도착')+' 합계 = 운항 '+(meta.f||lt[0]).toLocaleString()+'편 / '+(isMix?'유임+환승':'유임여객')+' '+(meta.p||lt[1]).toLocaleString()+'명 / 화물 '+(meta.c||lt[2]).toLocaleString()+'톤 — 포털 조회 결과와 일치'],
-    ['생성','출발편 항공 통계(국가, 도시별) 브리프 페이지에서 생성 · Prepared by AVIAREPS Korea'],[],
+    ['생성','출발편 항공 통계(국가, 도시별) 브리프 페이지에서 생성 · Prepared by EJ Park'],[],
     ['시트','내용'],['1_월별총계','국제선 월별 운항·여객·화물, 편당 여객, 전년동월 증감'],['지역국가_월별','원자료 — 연월·지역·국가별'],
     ['도시별_월별','원자료 — 연월·'+cityLab+'별'],['국내선_월별','원자료 — 연월·국내 노선별'],['2_지역별_여객추이','7개 지역 × 월별 여객'],
     ['3_국가별_연간','국가별 연간·'+PNX+' 누계·전년비'],['4_도시별_연간','도시별 연간·'+PNX+' 누계·전년비 ('+LY+' '+PNX+' 여객 순)'],
