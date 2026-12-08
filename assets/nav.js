@@ -17,9 +17,9 @@
   var BASE = { '': 1.06, 'outbound/': 1.15, 'airline/': 1.15, 'routes/': 1.12, 'region/': 1.11, 'fuel/': 1.12, 'fx/': 1.13 };
   var NAV_BASE = 1.15; /* 상단 메뉴는 어느 보드에서나 같은 크기(아웃바운드 기준) — 페이지 배율을 되돌려 맞춘다 */
   var FS = [{ k: 'm', z: 1, n: '보통' }, { k: 'l', z: 1.15, n: '크게' }, { k: 'xl', z: 1.3, n: '아주 크게' }];
-  /* 언어(2026-12-09 EJ): 한국어 원문 + Google 번역(영어·번체 중국어). 고른 값은 localStorage mdLang, 모든 보드 공통.
+  /* 언어(2026-12-09 EJ): 한국어 원문 + Google 번역(영어·번체 중국어·간체 중국어). 고른 값은 localStorage mdLang, 모든 보드 공통.
      한국어일 때는 Google 스크립트를 아예 불러오지 않는다. 번역은 googtrans 쿠키(/ko/en 등)로 페이지를 열 때 적용된다. */
-  var LANGS = [{ k: 'ko', t: '한', n: '한국어' }, { k: 'en', t: 'EN', n: 'English' }, { k: 'zh-TW', t: '中', n: '繁體中文' }];
+  var LANGS = [{ k: 'ko', t: '한', n: '한국어' }, { k: 'en', t: 'EN', n: 'English' }, { k: 'zh-TW', t: '繁', n: '繁體中文' }, { k: 'zh-CN', t: '简', n: '简体中文' }];
   var me = document.currentScript;
   if (!me || !document.body) return;
   var base = me.src.replace(/assets\/nav\.js(\?.*)?$/, '');
@@ -58,7 +58,7 @@
     box.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
     document.body.appendChild(box);
     window.mdGtInit = function () {
-      try { new google.translate.TranslateElement({ pageLanguage: 'ko', includedLanguages: 'en,zh-TW', autoDisplay: false }, 'md-gt'); } catch (e) {}
+      try { new google.translate.TranslateElement({ pageLanguage: 'ko', includedLanguages: 'en,zh-TW,zh-CN', autoDisplay: false }, 'md-gt'); } catch (e) {}
       /* 가끔 첫 번역 요청이 실패해 한국어가 그대로 남는다 → 제목에 한글이 남아 있으면 몇 번 다시 요청한다 */
       var tries = 0;
       (function retry() {
