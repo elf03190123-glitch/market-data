@@ -1724,9 +1724,10 @@ function findQA(o){
   }
   // 3) 최다 증가 / 감소 노선
   { const base=R.filter(x=>x.p>0), dTot=a.pax-p.pax;
-    const fast=R.slice(0,15).filter(x=>x.p>=MINB).sort((x,z)=>pct(z.v,z.p)-pct(x.v,x.p))[0];
-    if(fast) out[2].push(['증가율로 가장 빠르게 큰 노선은?',
-      `상위 15개 노선 중에서는 ${nm(ga(fast.name))} ${pctS(pct(fast.v,fast.p))}(${signed(fast.v-fast.p)}명)로 가장 빨랐습니다.`]);
+    // 2026-12-08 EJ: 질문을 'TOP3'로 — 증가한 노선 중 증가율 1~3위
+    const fast=R.slice(0,15).filter(x=>x.p>=MINB && x.v>x.p).sort((x,z)=>pct(z.v,z.p)-pct(x.v,x.p)).slice(0,3);
+    if(fast.length) out[2].push(['증가율로 가장 빠르게 큰 노선 TOP3는?',
+      `상위 15개 노선 중에서는 `+fast.map((x,i)=>`${i+1}위 ${nm(x.name)} ${pctS(pct(x.v,x.p))}(${signed(x.v-x.p)}명)`).join(', ')+'입니다.']);
     const up=base.filter(x=>x.v>x.p).sort((x,z)=>(z.v-z.p)-(x.v-x.p));
     if(dTot>0 && up.length){
       const t3=up.slice(0,3), s3=t3.reduce((s,x)=>s+x.v-x.p,0), nm3=t3.map(x=>x.name).join('·');
