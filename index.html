@@ -13,7 +13,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system
 main{max-width:960px;margin:0 auto;padding:40px 16px 56px}
 .eyebrow{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
 h1{font-size:26px;margin:10px 0 6px}
-.lead{color:var(--ink2);margin:0 0 28px}
+.lead{color:var(--ink2);margin:0 0 4px}
+.by{font-size:11px;line-height:1.45;color:var(--ink3);margin:0 0 28px} /* 보드 상단 PREPARED BY EJ와 같은 모양 (2026-12-09 EJ) */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
 a.card:hover{border-color:var(--accent)}
@@ -29,6 +30,7 @@ footer{margin-top:32px;font-size:12px;color:var(--ink3)}
   <div class="eyebrow">Market Data</div>
   <h1>시장 통계 대시보드</h1>
   <p class="lead">공개 통계를 매월 자동으로 받아 갱신합니다. 카드의 기준월은 각 데이터 파일에서 읽어 옵니다.</p>
+  <div class="by">PREPARED BY EJ</div>
   <div class="grid" id="grid"></div>
   <footer>원자료: 한국관광공사 데이터랩, 국토교통부 항공정보포털(airportal.go.kr), 국적사 유류할증료 공지. 각 대시보드 하단에 출처와 갱신일이 있습니다.</footer>
 </main>
