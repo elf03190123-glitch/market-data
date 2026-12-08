@@ -85,16 +85,64 @@
     setGt('/ko/' + k);
     var combo = document.querySelector('#md-gt select.goog-te-combo');
     if (combo) {  // 이미 번역 중이면 다시 불러오지 않고 바로 바꾼다
-      lang = k; markLang();
+      lang = k; markLang(); zhFont(k);
       combo.value = k; combo.dispatchEvent(new Event('change'));
     } else location.reload();
+  }
+  /* 중국어 글꼴(2026-12-09 EJ: "중국어 폰트가 이상하다"): 보드 글꼴(IBM Plex Sans KR)에는 중국어 글자가 없어
+     윈도우 기본 글꼴이 섞여 보인다 → 중국어일 때만 Noto Sans TC(번체)·SC(간체)를 불러와 본문 전체에 쓴다.
+     숫자용 고정폭(IBM Plex Mono)을 쓰는 규칙은 찾아서 그대로 둔다. 그래프(SVG) 글자는 건드리지 않는다. */
+  var ZH = { 'zh-TW': { c: 'md-zh-tw', f: 'Noto Sans TC', q: 'Noto+Sans+TC' }, 'zh-CN': { c: 'md-zh-cn', f: 'Noto Sans SC', q: 'Noto+Sans+SC' } };
+  var monoSeen = {};
+  function keepMono() {  // 처음 한 번 + 페이지가 다 열린 뒤(나중에 붙는 masthead.css 등) 한 번 더. 새로 찾은 규칙만 더한다
+    var sels = [];
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules;
+      try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }  // 다른 도메인(Google Fonts) 시트는 읽을 수 없다
+      if (!rules) continue;
+      for (var j = 0; j < rules.length; j++) {
+        var r = rules[j];
+        if (r.style && /Mono|monospace/i.test(r.style.fontFamily || '') && r.selectorText) {
+          r.selectorText.split(',').forEach(function (x) {
+            x = x.trim();
+            if (x && !monoSeen[x] && !/::|^html|^:root|^body$|^svg/.test(x)) { monoSeen[x] = 1; sels.push(x); }
+          });
+        }
+      }
+    }
+    if (!sels.length) return;
+    var css = '';
+    ['md-zh-tw', 'md-zh-cn'].forEach(function (c) {
+      var f = c === 'md-zh-tw' ? '"Noto Sans TC"' : '"Noto Sans SC"';
+      css += sels.map(function (x) { return 'html.' + c + ':root ' + x; }).join(',') +
+        '{font-family:"IBM Plex Mono",ui-monospace,' + f + ',monospace!important}';
+    });
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+  function zhFont(k) {
+    var de = document.documentElement;
+    de.classList.remove('md-zh-tw', 'md-zh-cn');
+    var z = ZH[k];
+    if (!z) return;
+    de.classList.add(z.c);
+    if (!document.getElementById('md-font-' + z.c)) {
+      var ln = document.createElement('link');
+      ln.id = 'md-font-' + z.c;
+      ln.rel = 'stylesheet';
+      ln.href = 'https://fonts.googleapis.com/css2?family=' + z.q + ':wght@400;500;600;700&display=swap';
+      document.head.appendChild(ln);
+    }
+    keepMono();
+    if (document.readyState !== 'complete') window.addEventListener('load', keepMono);
   }
   function markLang() {
     var bs = document.querySelectorAll('.mdnav-lang button');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-lang') === lang));
   }
   if (lang === 'ko') { if (/(^|;\s*)googtrans=/.test(document.cookie)) setGt(''); }
-  else { setGt('/ko/' + lang); loadGt(); }
+  else { setGt('/ko/' + lang); loadGt(); zhFont(lang); }
 
   var css =
     '.mdnav{all:initial;display:block;background:#11233A;border-bottom:1px solid #22364C;' +
@@ -119,6 +167,8 @@
     /* Google 번역의 위쪽 띠·말풍선·마우스 강조를 숨긴다 */
     'iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important;visibility:hidden!important}' +
     'body{top:0!important}' +
+    'html.md-zh-tw body *:not(svg):not(svg *){font-family:"Noto Sans TC","IBM Plex Sans KR","Microsoft JhengHei","PingFang TC",sans-serif!important}' +
+    'html.md-zh-cn body *:not(svg):not(svg *){font-family:"Noto Sans SC","IBM Plex Sans KR","Microsoft YaHei","PingFang SC",sans-serif!important}' +
     '.goog-text-highlight,.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q{background:none!important;box-shadow:none!important}' +
     '.mdnav .mdnav-fs{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
     '.mdnav .mdnav-fs button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-weight:700;line-height:1}' +

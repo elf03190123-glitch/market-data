@@ -3,6 +3,7 @@
   python run_monthly.py --check    # 새 달 자료가 하나라도 있으면 exit 0, 없으면 1 (precheck)
   python run_monthly.py --update   # 새 자료가 있는 것만 --update → 성공한 데이터만 커밋·푸시
   python run_monthly.py --update --no-push   # 커밋·푸시 없이 갱신만
+  python run_monthly.py --update --only usd-krw   # 한 데이터셋만 (환율 주간 자동화가 씀)
 
 환율(usd-krw)은 영업일마다 새 값이 생기므로 --check(사전 점검) 통과 조건에는 넣지 않는다.
 다른 자료로 실행될 때 --update에서 함께 갱신된다(NO_TRIGGER).
@@ -53,9 +54,18 @@ def git(*args):
     return p.stdout.strip()
 
 
+def only_ids():
+    if "--only" not in sys.argv:
+        return None
+    return set(sys.argv[sys.argv.index("--only") + 1].split(","))
+
+
 def check_all():
     res = []
+    only = only_ids()
     for did, script, files, name in DATASETS:
+        if only and did not in only:
+            continue
         path = os.path.join(HERE, script)
         if not os.path.exists(path):
             res.append({"id": did, "name": name, "status": "not-installed"})
@@ -72,7 +82,8 @@ def check_all():
 def main():
     checks = check_all()
     if "--check" in sys.argv:
-        new = [c["id"] for c in checks if c["status"] == "new" and c["id"] not in NO_TRIGGER]
+        # --only로 고른 데이터셋은 NO_TRIGGER여도 새 값이 있으면 통과
+        new = [c["id"] for c in checks if c["status"] == "new" and (only_ids() or c["id"] not in NO_TRIGGER)]
         print(json.dumps({"mode": "check", "new": new, "checks": checks}, ensure_ascii=False))
         sys.exit(0 if new else 1)
     if "--update" not in sys.argv:
