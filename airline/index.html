@@ -209,6 +209,8 @@ td.name-cell{font-family:"Noto Sans KR",sans-serif;display:flex;align-items:cent
 .cmp-ck{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer;}
 .cmp-ck:disabled{cursor:not-allowed;opacity:.35;}
 .cmp-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+#dataTable tbody tr.cmp-picked td{background:var(--accent-wash);}
+#dataTable tbody tr.cmp-picked td.name-cell{box-shadow:inset 3px 0 0 var(--cmp-c,var(--accent));font-weight:700;}
 .cmp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;padding:9px 12px;border:1px dashed var(--border);border-radius:9px;font-size:12.5px;color:var(--text-secondary);}
 .cmp-bar.on{border-style:solid;border-color:var(--accent);background:var(--accent-wash);}
 .cmp-bar .cmp-lab{font-weight:700;color:var(--text-primary);}
@@ -997,13 +999,9 @@ function renderCmpBar(){
       (cmpMsg?'<span class="cmp-msg">'+cmpMsg+'</span>':'');
     return;
   }
-  var chips = cmpSel.map(function(full){
-    var a = airlineByFull(full); if(!a) return '';
-    return '<div class="chip"><span class="dot" style="background:'+cmpColor(full)+'"></span>'+escapeHtml(a.name)+
-      '<button type="button" data-cmp-rm="'+encodeURIComponent(full)+'" aria-label="비교에서 빼기">×</button></div>';
-  }).join('');
-  bar.innerHTML = '<span class="cmp-lab">'+(inCmp?'비교 중':'비교할 항공사')+'</span><div class="chips">'+chips+'</div>'+
-    '<span class="cmp-n">'+cmpSel.length+'/'+CMP_MAX+'</span>'+
+  // 고른 항공사는 위로 올리지 않고 표 안에서 체크·색 표시로만 보여 준다 (2026-12-09 EJ)
+  bar.innerHTML = '<span class="cmp-lab">'+(inCmp?'비교 중':'비교할 항공사')+' <b>'+cmpSel.length+'개</b></span>'+
+    '<span class="cmp-n">최대 '+CMP_MAX+'개</span>'+
     (cmpMsg?'<span class="cmp-msg">'+cmpMsg+'</span>':(cmpSel.length<CMP_MIN?'<span>'+(CMP_MIN-cmpSel.length)+'개 더 고르세요</span>':''))+
     '<span class="cmp-act">'+
       (inCmp ? '<button type="button" class="clear-btn" data-cmp="back">전체 목록으로</button>'
@@ -1049,7 +1047,7 @@ function renderDataTable(){
     return lastI>=0 && a._periods[lastI].value!=null ? a._periods[lastI].value : -Infinity;
   }
   rows.sort(function(a,b){
-    if(tableSortCol==='__cmp') return cmpSel.indexOf(a.full)-cmpSel.indexOf(b.full);   // 비교 시작 시 고른 순서
+    if(tableSortCol==='__cmp' && tableCatFilter==='compare') return cmpSel.indexOf(a.full)-cmpSel.indexOf(b.full);   // 비교 중일 때만 고른 순서 (그 밖엔 아래 기본 정렬 = 최신 구간 여객 순)
     var va = sortVal(a), vb = sortVal(b);
     if(typeof va === 'string') return va.localeCompare(vb) * tableSortDir * -1;
     return (va-vb) * tableSortDir;
@@ -1076,7 +1074,8 @@ function renderDataTable(){
       var yoyCell = '<td class="'+(isYtd?'ytd-col':'')+'">'+yoyInner+'</td>';
       return valCell + yoyCell;
     }).join('');
-    var rowHtml = '<tr data-full="'+encodeURIComponent(a.full)+'" class="'+(a.full===tableExpandedFull?'row-expanded':'')+'">' +
+    var rowHtml = '<tr data-full="'+encodeURIComponent(a.full)+'" class="'+(a.full===tableExpandedFull?'row-expanded':'')+(cmpSel.indexOf(a.full)>=0?' cmp-picked':'')+'"'+
+      (cmpColor(a.full)?' style="--cmp-c:'+cmpColor(a.full)+'"':'')+'>' +
       '<td class="name-cell"><input type="checkbox" class="cmp-ck" data-cmp-full="'+encodeURIComponent(a.full)+'" aria-label="'+escapeHtml(a.name)+' 비교에 넣기"'+
         (cmpSel.indexOf(a.full)>=0?' checked':(cmpSel.length>=CMP_MAX?' disabled title="최대 '+CMP_MAX+'개"':''))+'>'+
         (cmpColor(a.full)?'<span class="cmp-dot" style="background:'+cmpColor(a.full)+'"></span>':'')+
