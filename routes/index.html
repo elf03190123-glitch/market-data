@@ -545,7 +545,13 @@ td.hl{background:var(--accent-soft);}
     <div class="sec-head"><span class="sec-n">03</span><h2>항공사</h2></div>
     <p class="sec-note" id="note3"></p>
     <div class="card">
-      <p class="card-title"><span class="card-n">3.1</span>국적사 여객 점유율</p><p class="card-sub">국적 항공사 15개사 합계 ÷ 선택 공항 전체 · 단위: %</p>
+      <div class="row-between">
+        <div><p class="card-title"><span class="card-n">3.1</span>국적사 여객 점유율</p><p class="card-sub" id="s-kr">국적 항공사 15개사 합계 ÷ 선택 공항 전체 · 단위: %</p></div>
+        <div class="seg sm" role="group" aria-label="국적사 점유율 보기 방식">
+          <button type="button" data-krview="year" aria-pressed="true">연도별 겹쳐보기</button>
+          <button type="button" data-krview="cont" aria-pressed="false">전체 기간</button>
+        </div>
+      </div>
       <div class="chart-box" id="c-kr"></div><div class="legend" id="l-kr"></div>
     </div>
     <div class="card">
@@ -880,7 +886,8 @@ function yearChart(id, vals, opts){
     let rows=series.map((o,si)=>{
       const v=o.v[i]; if(v===null) return '';
       const prevY=String(+o.y-1), po=series.find(x=>x.y===prevY);
-      const dv=(po && po.v[i]!==null && po.v[i]!==0 && !opts.noDelta) ? ` <span class="delta">${pctS((v/po.v[i]-1)*100)}</span>` : '';
+      const dv=(po && po.v[i]!==null && po.v[i]!==0 && !opts.noDelta)
+        ? ` <span class="delta">${opts.dpp ? ((v-po.v[i])>=0?'+':'')+(v-po.v[i]).toFixed(1)+'%p' : pctS((v/po.v[i]-1)*100)}</span>` : '';
       return `<div class="t-r"><span style="display:flex;align-items:center;gap:7px"><i class="sw" style="background:${cvar(YCOL[o.y])}"></i>${o.y}</span><b>${opts.ft?opts.ft(v):fmt(v)}${dv}</b></div>`;
     }).join('');
     tip.innerHTML=`<div class="t-h">${MLAB_KO[i]}</div>`+rows;
@@ -1513,12 +1520,29 @@ function renderAirlineTrend(){
   lineChart('c-airline', an.map((n,i)=>({name:trAirline(n),v:D.airMonthly[n],color:SER[i],label:trAirline(n)})),{h:270,r:80});
   document.getElementById('l-airline').innerHTML=an.map((n,i)=>`<span><i class="sw" style="background:${cvar(SER[i])}"></i>${trAirline(n)}</span>`).join('');
 }
+/* 3.1 국적사 점유율 — 1.2처럼 「연도별 겹쳐보기 / 전체 기간」 전환 (2026-12-08 EJ). 겹쳐보기 툴팁의 전년 차이는 %p */
+let viewKr='year';
 function renderKrShareChart(){
-  lineChart('c-kr',[{name:DOCCAP?LB('국적사 점유율','Korean Carrier Share'):'국적사 점유율',v:D.krShare,color:'--s3'}],
-    {h:210,lo:Math.floor(Math.min(...D.krShare)-2),hi:Math.ceil(Math.max(...D.krShare)+2),ticks:4,
-     fy:v=>v.toFixed(0)+'%',ft:v=>v.toFixed(1)+'%'});
-  document.getElementById('l-kr').innerHTML='';
+  document.querySelectorAll('.seg button[data-krview]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.krview===viewKr)));
+  // 눈금 4칸이 정수 %로 떨어지게 (68.5%가 '68%'로 보이지 않도록)
+  const lo0=Math.floor(Math.min(...D.krShare)-2), hi0=Math.min(100,Math.ceil(Math.max(...D.krShare)+2));
+  const st=Math.max(1,Math.ceil((hi0-lo0)/4));
+  let lo=Math.max(0,lo0-Math.floor((4*st-(hi0-lo0))/2)), hi=lo+4*st;      // 남는 여백은 위아래로 나눈다
+  if(hi>100){ hi=100; lo=Math.max(0,100-4*st); }                          // 점유율은 100%를 넘지 않는다
+  const sub=document.getElementById('s-kr');
+  if(viewKr==='year'){
+    if(sub) sub.textContent='국적 항공사 15개사 합계 ÷ 선택 공항 전체 · 단위: % · 같은 달끼리 연도를 겹쳐 비교';
+    yearLegend('l-kr', yearChart('c-kr', D.krShare, {h:230,lo,hi,ticks:4,dpp:true,fy:v=>v.toFixed(0)+'%',ft:v=>v.toFixed(1)+'%'}));
+  } else {
+    if(sub) sub.textContent='국적 항공사 15개사 합계 ÷ 선택 공항 전체 · 단위: % · '+D.months.length+'개월 연속';
+    lineChart('c-kr',[{name:DOCCAP?LB('국적사 점유율','Korean Carrier Share'):'국적사 점유율',v:D.krShare,color:'--s3'}],
+      {h:210,lo,hi,ticks:4,fy:v=>v.toFixed(0)+'%',ft:v=>v.toFixed(1)+'%'});
+    document.getElementById('l-kr').innerHTML='';
+  }
 }
+document.querySelectorAll('.seg button[data-krview]').forEach(b=>{
+  b.addEventListener('click',()=>{ if(b.dataset.krview===viewKr) return; viewKr=b.dataset.krview; renderKrShareChart(); });
+});
 /* 2.1 노선 TOP 30 — 집계 기간(2024/2025 전체, 2026 1~9월 누적) 전환 */
 function renderRouteTop30(){
   document.querySelectorAll('.seg button[data-rtp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rtp===routeTopPeriod)));
@@ -2418,7 +2442,7 @@ function docStateChanged(){
  var pv=document.getElementById('docpv');
  if(pv&&!pv.hidden)doDocPreview();
 }
-Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-ap], .seg button[data-kpi], .seg button[data-view], .seg button[data-ra], .seg button[data-apcmp], .seg button[data-rtp], .seg button[data-atp], #kpi-showall, #apcmp-showall'),function(el){
+Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-ap], .seg button[data-kpi], .seg button[data-view], .seg button[data-krview], .seg button[data-ra], .seg button[data-apcmp], .seg button[data-rtp], .seg button[data-atp], #kpi-showall, #apcmp-showall'),function(el){
  el.addEventListener('click',function(){setTimeout(docStateChanged,0);});
 });
 (function(){var rtSel=document.getElementById('rt-sel');if(rtSel)rtSel.addEventListener('change',function(){setTimeout(docStateChanged,0);});})();
