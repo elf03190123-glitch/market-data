@@ -125,6 +125,11 @@ tbody tr:hover{background:var(--card-2);}
 .find .k em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-top:2px;}
 .find p{margin:0;font-size:13.5px;color:var(--ink-2);}
 .find p b{color:var(--ink);font-weight:600;}
+.f-body{min-width:0;}
+.f-qa{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px;}
+.f-qa li{position:relative;padding-left:16px;font-size:13px;line-height:1.6;color:var(--ink-2);}
+.f-qa li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent);}
+.f-qa li b{color:var(--ink);font-weight:600;}
 @media(max-width:600px){.find{grid-template-columns:1fr;gap:6px}}
 footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);}
 footer a{color:var(--accent)}
@@ -1382,8 +1387,116 @@ function renderAll(){
   /* 06 국내선 */
   renderDom();
 
-  /* 07 정리 */
-  document.getElementById('finds').innerHTML=T.finds.map(([k,l,t])=>`<div class="find"><div class="k">${k}<em>${l}</em></div><p>${t}</p></div>`).join('');
+  /* 07 정리 — 스크립트가 만든 인사이트 6개 + 화면에서 계산한 핵심 글머리표(findQA) */
+  const qa=findQA();
+  document.getElementById('finds').innerHTML=T.finds.map(([k,l,t],i)=>`<div class="find"><div class="k">${k}<em>${l}</em></div><div class="f-body"><p>${t}</p>${
+    (qa[i]||[]).length?'<ul class="f-qa">'+qa[i].map(x=>`<li>${x}</li>`).join('')+'</ul>':''}</div></div>`).join('');
+}
+/* 07 정리 — 인사이트 6개마다 핵심 글머리표 최대 3개 (2026-12-08 EJ: 공항별 노선 04 정리와 같은 형식)
+   글머리표 하나 = "<b>핵심 한 줄</b> — 근거 수치". 방향(출발·도착)·기준(유임/유임+환승)과 새 달 자료에 따라
+   데이터에서 계산한다. 근거가 모자라는 줄은 빠진다. 인사이트 순서는 narr.py의 finds 6개와 같다:
+   ① 여객 전년비 ② 일본+중국 ③ 괌·동남아 ④ 장거리(유럽·미주) ⑤ 화물 ⑥ 국내선 */
+function findQA(){
+  const out=[[],[],[],[],[],[]], y=D.ytd, a=y[LY], p=y[PY], b=y[Y0];
+  const B=(lead,rest)=>`<b>${lead}</b>`+(rest?` — ${rest}`:'');
+  const man=n=>{ const v=Math.abs(n); return v>=1e5 ? fmt(Math.round(v/1e4))+'만' : fmt(Math.round(v)); };
+  const sman=n=>(n>=0?'+':'-')+man(n);
+  const manP=n=>man(n)+(Math.abs(n)>=1e5?' 명':'명'), smanP=n=>sman(n)+(Math.abs(n)>=1e5?' 명':'명');
+  const nat=(d,nm,yy)=>{ const x=d.topNations.find(o=>o.name===nm); return x?(x['y'+yy]||0):0; };
+  const PAX=BASISTXT[basis].pax, DN=DIRTXT[dir].name;
+  // 최근 3개월 vs 누계 (월별 배열)
+  const mom=arr=>{ const g=byYear(arr), c=g[LY]||[], q=g[PY]||[], ms=[];
+    for(let i=0;i<NM;i++) if(c[i]!=null && q[i]) ms.push(i);
+    if(ms.length<5) return null;
+    const k=ms.slice(-3), sc=k.reduce((s,i)=>s+c[i],0), sq=k.reduce((s,i)=>s+q[i],0);
+    return {r3:pct(sc,sq), from:k[0]+1, to:k[2]+1}; };
+  const momLead=(r3,ytd,what)=>Math.abs(r3-ytd)<1 ? `${what} ${ytd>=0?'성장 속도는':'감소폭은'} 연중 비슷하게 유지`
+    : (r3>ytd ? `최근 3개월 ${what} ${ytd>=0?'성장세가 빨라지는 중':'감소폭이 줄어드는 중'}`
+              : `최근 3개월 ${what} ${r3>=0?'성장세가 누그러지는 중':'감소폭이 커지는 중'}`);
+  // ① 여객 전년비
+  if(p.pass>0 && p.flight>0){
+    const fl=pct(a.flight,p.flight), pf=pct(a.pass/a.flight,p.pass/p.flight);
+    const lead = a.pass<p.pass ? (fl<pf?`${PAX} 감소는 주로 감편 탓`:`${PAX} 감소는 주로 한 편에 덜 태운 탓`)
+      : fl>0&&pf<0 ? `${PAX} 증가는 증편 덕(편당 ${PAX}은 감소)` : pf>0&&fl<0 ? `${PAX} 증가는 한 편에 더 태운 덕(운항은 감소)`
+      : Math.abs(fl-pf)<0.5 ? `증편과 편당 탑승이 비슷하게 ${PAX} 증가를 이끔` : fl>pf ? `${PAX} 증가는 주로 증편 덕` : `${PAX} 증가는 주로 한 편에 더 많이 태운 덕`;
+    out[0].push(B(lead, `운항 ${pctS(fl)}, 편당 ${PAX} ${pctS(pf)}(${PY}년 ${fmt(Math.round(p.pass/p.flight))}명 → ${fmt(Math.round(a.pass/a.flight))}명). 운항편에는 화물기도 포함됩니다.`));
+  }
+  { const m=mom(D.total.pass);
+    if(m) out[0].push(B(momLead(m.r3,pct(a.pass,p.pass),PAX), `최근 3개월(${m.from}~${m.to}월) ${pctS(m.r3)}, ${PER} 누계 ${pctS(pct(a.pass,p.pass))}.`)); }
+  { const ys=YEARS.filter(yy=>y[yy]&&y[yy].pass);
+    if(ys.length>=3 && b.pass>0) out[0].push(B(`${Y0}년 같은 기간의 ${(a.pass/b.pass).toFixed(2)}배 규모`,
+      ys.map((yy,i)=>`${yy} ${man(y[yy].pass)}`+(i?`(${pctS(pct(y[yy].pass,y[ys[i-1]].pass))})`:'')).join(' → ')+` (${PER} 기준).`)); }
+  // ② 일본 + 중국
+  { const dT=a.pass-p.pass, dJ=nat(D,'일본',LY)-nat(D,'일본',PY), dC=nat(D,'중국',LY)-nat(D,'중국',PY);
+    if(dT>0 && dJ+dC>0) out[1].push(dJ+dC<=dT
+      ? B(`늘어난 ${PAX}의 ${((dJ+dC)/dT*100).toFixed(0)}%가 일본·중국`, `전체 ${smanP(dT)} 중 일본 ${smanP(dJ)}, 중국 ${smanP(dC)}.`)
+      : B(`일본·중국만 ${smanP(dJ+dC)} 늘어 다른 시장의 감소를 메움`, `전체 증가는 ${smanP(dT)}.`));
+    const dv=D.drivers||{};
+    [['일본','일본'],['중국','중국']].forEach(([ar,lab])=>{ const o=dv[ar];
+      if(o && o.top && o.top.length && o.delta>0 && o.share<=100)
+        out[1].push(B(`${lab} 증가의 ${o.share}%는 ${o.top.map(t=>t.name).join('·')}`, o.top.map(t=>`${t.name} ${smanP(t.d)}`).join(', ')+'.'));
+    });
+  }
+  // ③ 괌 · 동남아
+  { const SEA=['필리핀','태국','말레이시아','베트남','괌'].filter(n=>nat(D,n,PY)>0);
+    const sC=SEA.reduce((s,n)=>s+nat(D,n,LY),0), sP=SEA.reduce((s,n)=>s+nat(D,n,PY),0);
+    if(sP>0){
+      out[2].push(B(`5개 시장 합계 ${smanP(sC-sP)}(${pctS(pct(sC,sP))})`, `${PY}년 ${manP(sP)} → ${LY}년 ${manP(sC)}. 가장 큰 시장은 `+
+        SEA.slice().sort((x,z)=>nat(D,z,LY)-nat(D,x,LY)).slice(0,2).map(n=>`${n} ${manP(nat(D,n,LY))}(${pctS(pct(nat(D,n,LY),nat(D,n,PY)))})`).join(', ')+'.'));
+      const sum=new Array(D.months.length).fill(0);
+      SEA.forEach(n=>{ const arr=D.natMonthly[n]; if(arr) arr.forEach((v,i)=>sum[i]+=v||0); });
+      const m=mom(sum);
+      if(m) out[2].push(B(momLead(m.r3,pct(sC,sP),'괌·동남아'), `최근 3개월(${m.from}~${m.to}월) ${pctS(m.r3)}, ${PER} 누계 ${pctS(pct(sC,sP))}.`));
+    }
+    const alt=D.topNations.filter(x=>x.area==='아시아' && !SEA.includes(x.name) && x['y'+PY]>=100000 && x['y'+LY]>x['y'+PY])
+      .sort((x,z)=>(z['y'+LY]-z['y'+PY])-(x['y'+LY]-x['y'+PY])).slice(0,3);
+    if(alt.length) out[2].push(B(`같은 아시아에서 늘어난 곳은 ${alt.map(x=>x.name).join('·')}`,
+      alt.map(x=>`${x.name} ${smanP(x['y'+LY]-x['y'+PY])}(${pctS(pct(x['y'+LY],x['y'+PY]))})`).join(', ')+'.'));
+  }
+  // ④ 장거리 (유럽 · 미주) — 환승 비중은 같은 방향의 유임/유임+환승 자료를 비교
+  { const MX=DATA[dir+'_mix'], PD=DATA[dir+'_paid'];
+    const tr=ar=>{ const m=MX.areaYtd[ar], q=PD.areaYtd[ar]; if(!m||!q||!m[LY]||!m[PY]||!q[PY]) return null;
+      return {sh:(1-q[LY]/m[LY])*100, gm:pct(m[LY],m[PY]), gp:pct(q[LY],q[PY])}; };
+    const trB=ar=>{ const t=tr(ar); return t ? B(`${ar}${dir==='dep'?'행':'발'} 여객의 ${t.sh.toFixed(1)}%가 환승객`, `유임 기준 ${ar} ${pctS(t.gp)}, 환승 포함 ${pctS(t.gm)}.`) : null; };
+    const LH=D.topNations.filter(x=>(x.area==='유럽'||x.area==='미주') && x['y'+LY]>0);
+    const big=ar=>LH.filter(x=>x.area===ar).sort((x,z)=>z['y'+LY]-x['y'+LY])[0];
+    const bigB=()=>{ const am=big('미주'), eu=big('유럽'); if(!am&&!eu) return null;
+      const s=x=>`${x.name} ${manP(x['y'+LY])}`+(x['y'+PY]?`(${pctS(pct(x['y'+LY],x['y'+PY]))})`:'');
+      return B(`장거리 최대 시장은 ${(am&&(!eu||am['y'+LY]>=eu['y'+LY])?am:eu).name}`, [am&&('미주 1위 '+s(am)), eu&&('유럽 1위 '+s(eu))].filter(Boolean).join(', ')+'.'); };
+    if(basis==='mix'){ [trB('유럽'), trB('미주'), bigB()].forEach(x=>x&&out[3].push(x)); }
+    else {
+      [trB('유럽'), bigB()].forEach(x=>x&&out[3].push(x));
+      const up=LH.filter(x=>x['y'+LY]>=100000 && x['y'+PY]).sort((x,z)=>pct(z['y'+LY],z['y'+PY])-pct(x['y'+LY],x['y'+PY])).slice(0,3);
+      if(up.length) out[3].push(B(`유임 기준 장거리 증가율 상위: ${up.map(x=>`${x.name} ${pctS(pct(x['y'+LY],x['y'+PY]))}`).join(', ')}`, `10만 명 이상 국가 기준.`));
+    }
+  }
+  // ⑤ 화물 (여객 기준과 무관)
+  if(p.cargo>0){
+    const cg=pct(a.cargo,p.cargo), pg=pct(a.pass,p.pass);
+    out[4].push(B(cg<0?'화물은 여객과 달리 감소':Math.abs(cg-pg)<1?'화물도 여객과 비슷하게 증가':(cg>pg?'화물은 여객보다 빠르게 증가':'화물은 여객보다 느리게 증가'),
+      `화물 ${pctS(cg)}, ${PAX} ${pctS(pg)}.`));
+    const AC=D.areaCargoYtd, ars=D.areas.filter(r=>AC[r]&&AC[r][LY]>0), tot=ars.reduce((s,r)=>s+AC[r][LY],0);
+    const ord=ars.slice().sort((x,z)=>AC[z][LY]-AC[x][LY]).slice(0,3);
+    if(ord.length && tot>0) out[4].push(B(`화물의 ${(AC[ord[0]][LY]/tot*100).toFixed(0)}%가 ${ord[0]}${dir==='dep'?'행':'발'}`,
+      (ord.length>1?'이어 '+ord.slice(1).map(r=>`${r} ${(AC[r][LY]/tot*100).toFixed(0)}%`).join(', ')+'. ':'')+`${PER} 누계 ${man(tot)}${tot>=1e5?' 톤':'톤'}.`));
+    const dn=ars.filter(r=>AC[r][PY]>0 && AC[r][LY]<AC[r][PY]).sort((x,z)=>pct(AC[x][LY],AC[x][PY])-pct(AC[z][LY],AC[z][PY]));
+    out[4].push(dn.length ? B(`화물이 줄어든 지역: ${dn.map(r=>`${r} ${pctS(pct(AC[r][LY],AC[r][PY]))}`).join(', ')}`, '')
+                          : B('모든 지역에서 화물 증가', ''));
+  }
+  // ⑥ 국내선 (환승 집계 없음)
+  if(p.dpass>0){
+    const dg=pct(a.dpass,p.dpass), ig=pct(a.pass,p.pass);
+    out[5].push(B(dg<0&&ig>0?'국제선은 늘고 국내선은 줄어드는 중':(dg>=0&&ig>=0?'국내선·국제선 모두 증가':'국내선 '+pctS(dg)+', 국제선 '+pctS(ig)),
+      `국내선 ${pctS(dg)}(${manP(a.dpass)}), 국제선 ${DN} ${pctS(ig)}(${manP(a.pass)}).`));
+    if(p.dflight>0){
+      const fl=pct(a.dflight,p.dflight), pf=pct(a.dpass/a.dflight,p.dpass/p.dflight);
+      out[5].push(B(a.dpass<p.dpass ? (fl<pf?'국내선 감소는 주로 감편 탓':'국내선 감소는 주로 한 편에 덜 태운 탓') : (fl>pf?'국내선 증가는 주로 증편 덕':'국내선 증가는 주로 한 편에 더 태운 덕'),
+        `운항 ${pctS(fl)}, 편당 여객 ${pctS(pf)}(${PY}년 ${fmt(Math.round(p.dpass/p.dflight))}명 → ${fmt(Math.round(a.dpass/a.dflight))}명).`));
+    }
+    const m=mom(D.domestic.pass);
+    if(m) out[5].push(B(momLead(m.r3,dg,'국내선'), `최근 3개월(${m.from}~${m.to}월) ${pctS(m.r3)}, ${PER} 누계 ${pctS(dg)}.`));
+  }
+  return out;
 }
 
 function renderArea(){
