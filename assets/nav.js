@@ -17,6 +17,9 @@
   var BASE = { '': 1.06, 'outbound/': 1.15, 'airline/': 1.15, 'routes/': 1.12, 'region/': 1.11, 'fuel/': 1.12, 'fx/': 1.13 };
   var NAV_BASE = 1.15; /* 상단 메뉴는 어느 보드에서나 같은 크기(아웃바운드 기준) — 페이지 배율을 되돌려 맞춘다 */
   var FS = [{ k: 'm', z: 1, n: '보통' }, { k: 'l', z: 1.15, n: '크게' }, { k: 'xl', z: 1.3, n: '아주 크게' }];
+  /* 언어(2026-12-09 EJ): 한국어 원문 + Google 번역(영어·번체 중국어). 고른 값은 localStorage mdLang, 모든 보드 공통.
+     한국어일 때는 Google 스크립트를 아예 불러오지 않는다. 번역은 googtrans 쿠키(/ko/en 등)로 페이지를 열 때 적용된다. */
+  var LANGS = [{ k: 'ko', t: '한', n: '한국어' }, { k: 'en', t: 'EN', n: 'English' }, { k: 'zh-TW', t: '中', n: '繁體中文' }];
   var me = document.currentScript;
   if (!me || !document.body) return;
   var base = me.src.replace(/assets\/nav\.js(\?.*)?$/, '');
@@ -36,6 +39,63 @@
   }
   document.documentElement.style.zoom = String(Math.round(fsZoom(fsKey) * 1000) / 1000);
 
+  /* ---- 언어 ---- */
+  var lang = 'ko';
+  try { lang = localStorage.getItem('mdLang') || 'ko'; } catch (e) {}
+  if (!LANGS.some(function (l) { return l.k === lang; })) lang = 'ko';
+  function setGt(v) {
+    var paths = ['/', location.pathname.replace(/[^\/]*$/, ''), base.replace(/^https?:\/\/[^\/]+/, '')];
+    paths.forEach(function (p) {
+      if (v) document.cookie = 'googtrans=' + v + '; path=' + p + '; max-age=31536000; SameSite=Lax';
+      else document.cookie = 'googtrans=; path=' + p + '; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    });
+  }
+  function loadGt() {
+    if (window.__mdGtLoaded) return;
+    window.__mdGtLoaded = true;
+    var box = document.createElement('div');
+    box.id = 'md-gt';
+    box.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
+    document.body.appendChild(box);
+    window.mdGtInit = function () {
+      try { new google.translate.TranslateElement({ pageLanguage: 'ko', includedLanguages: 'en,zh-TW', autoDisplay: false }, 'md-gt'); } catch (e) {}
+      /* 가끔 첫 번역 요청이 실패해 한국어가 그대로 남는다 → 제목에 한글이 남아 있으면 몇 번 다시 요청한다 */
+      var tries = 0;
+      (function retry() {
+        setTimeout(function () {
+          if (lang === 'ko') return;
+          var h = document.querySelector('h1') || document.body;
+          var combo = document.querySelector('#md-gt select.goog-te-combo');
+          if (!/[가-힣]/.test(h.textContent || '')) return;
+          tries++;
+          if (combo) { combo.value = lang; combo.dispatchEvent(new Event('change')); }
+          if (tries < 4) retry();
+        }, 3000);
+      })();
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://translate.google.com/translate_a/element.js?cb=mdGtInit';
+    sc.async = true;
+    document.head.appendChild(sc);
+  }
+  function applyLang(k) {
+    if (k === lang) return;
+    try { localStorage.setItem('mdLang', k); } catch (e) {}
+    if (k === 'ko') { setGt(''); location.reload(); return; }
+    setGt('/ko/' + k);
+    var combo = document.querySelector('#md-gt select.goog-te-combo');
+    if (combo) {  // 이미 번역 중이면 다시 불러오지 않고 바로 바꾼다
+      lang = k; markLang();
+      combo.value = k; combo.dispatchEvent(new Event('change'));
+    } else location.reload();
+  }
+  function markLang() {
+    var bs = document.querySelectorAll('.mdnav-lang button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-lang') === lang));
+  }
+  if (lang === 'ko') { if (/(^|;\s*)googtrans=/.test(document.cookie)) setGt(''); }
+  else { setGt('/ko/' + lang); loadGt(); }
+
   var css =
     '.mdnav{all:initial;display:block;background:#11233A;border-bottom:1px solid #22364C;' +
     'font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;}' +
@@ -50,12 +110,23 @@
     '.mdnav a.mdnav-b[aria-current="page"]{background:#fff;color:#11233A;border-color:#fff;font-weight:700}' +
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav{background:#0A131C;border-bottom-color:#22313F}}' +
     ':root[data-theme="dark"] .mdnav{background:#0A131C;border-bottom-color:#22313F}' +
+    '.mdnav .mdnav-lang{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
+    '.mdnav .mdnav-lang button{all:unset;box-sizing:border-box;cursor:pointer;min-width:30px;height:26px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1}' +
+    '.mdnav .mdnav-lang button:hover{background:#1C3550;color:#fff}' +
+    '.mdnav .mdnav-lang button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
+    '.mdnav .mdnav-lang button[aria-pressed="true"]{background:#fff;color:#11233A}' +
+    '.mdnav .mdnav-lang + .mdnav-fs{margin-left:0}' +
+    /* Google 번역의 위쪽 띠·말풍선·마우스 강조를 숨긴다 */
+    'iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important;visibility:hidden!important}' +
+    'body{top:0!important}' +
+    '.goog-text-highlight,.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q{background:none!important;box-shadow:none!important}' +
     '.mdnav .mdnav-fs{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
     '.mdnav .mdnav-fs button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-weight:700;line-height:1}' +
     '.mdnav .mdnav-fs button:hover{background:#1C3550;color:#fff}' +
     '.mdnav .mdnav-fs button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
     '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#11233A}' +
-    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}}' +
+    /* 휴대폰 폭: 보드 단추는 첫 줄 전체, 언어·글자 크기는 둘째 줄 오른쪽 */
+    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:8px;flex-wrap:wrap;row-gap:7px}.mdnav .mdnav-list{flex:1 1 100%}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
     '@media print{.mdnav{display:none}}';
   var style = document.createElement('style');
   style.textContent = css;
@@ -70,7 +141,11 @@
   BOARDS.forEach(function (b) {
     html += '<a class="mdnav-b" href="' + base + b.p + '"' + (b.p === cur ? ' aria-current="page"' : '') + '>' + b.t + '</a>';
   });
-  html += '</div><div class="mdnav-fs" role="group" aria-label="글자 크기">';
+  html += '</div><div class="mdnav-lang notranslate" translate="no" role="group" aria-label="언어 Language">';
+  LANGS.forEach(function (l) {
+    html += '<button type="button" data-lang="' + l.k + '" aria-pressed="' + (l.k === lang) + '" title="' + l.n + '" aria-label="' + l.n + '" lang="' + l.k + '">' + l.t + '</button>';
+  });
+  html += '</div><div class="mdnav-fs notranslate" translate="no" role="group" aria-label="글자 크기">';
   FS.forEach(function (f, i) {
     html += '<button type="button" data-fs="' + f.k + '" aria-pressed="' + (f.k === fsKey) + '" title="글자 ' + f.n + '" aria-label="글자 ' + f.n + '" style="font-size:' + [12, 15, 18][i] + 'px">가</button>';
   });
@@ -78,6 +153,10 @@
   bar.querySelector('.mdnav-fs').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-fs]');
     if (b) applyFs(b.getAttribute('data-fs'));
+  });
+  bar.querySelector('.mdnav-lang').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-lang]');
+    if (b) applyLang(b.getAttribute('data-lang'));
   });
   document.body.insertBefore(bar, document.body.firstChild);
   var on = bar.querySelector('[aria-current="page"]');

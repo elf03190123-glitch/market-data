@@ -195,7 +195,9 @@ section{scroll-margin-top:58px;}
 .ix-bar > .seg{align-self:center;}
 .ix-main{scroll-margin-top:64px;}
 .ix-main > section{margin-top:26px;}
-.ix-pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);}
+.ix-pager{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);}
+.ix-pg{display:flex;justify-content:space-between;gap:12px;}
+.ix-pg[hidden]{display:none;}
 .ix-pager a{display:flex;flex-direction:column;gap:2px;max-width:48%;padding:9px 14px;border:1px solid var(--rule);border-radius:3px;
   background:var(--card);text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;}
 .ix-pager a span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
@@ -1843,9 +1845,13 @@ function ixApply(scroll){
   });
   ixSetW();
   ixFixCharts(document.getElementById(ixCur));
-  const i=IX_TABS.indexOf(ixCur), pv=IX_TABS[i-1], nx=IX_TABS[i+1];
-  const lnk=(id,cls,lab)=>id?`<a class="${cls}" href="#t${id.slice(1)}" data-tab="${id}"><span>${lab}</span>0${id.slice(1)} ${IX_NAME[id]}</a>`:'';
-  document.getElementById('ix-pager').innerHTML=lnk(pv,'pv','← 이전')+lnk(nx,'nx','다음 →');
+  // 이전·다음 링크는 처음에 한 번 다 만들어 두고 보이기만 바꾼다(다시 쓰면 Google 번역이 풀린다)
+  const pg=document.getElementById('ix-pager');
+  if(!pg.childElementCount){
+    const lnk=(id,cls,lab)=>id?`<a class="${cls}" href="#t${id.slice(1)}" data-tab="${id}"><span>${lab}</span>0${id.slice(1)} ${IX_NAME[id]}</a>`:'';
+    pg.innerHTML=IX_TABS.map((id,k)=>`<div class="ix-pg" data-for="${id}" hidden>${lnk(IX_TABS[k-1],'pv','← 이전')}${lnk(IX_TABS[k+1],'nx','다음 →')}</div>`).join('');
+  }
+  pg.querySelectorAll('.ix-pg').forEach(d=>{ d.hidden=d.dataset.for!==ixCur; });
   if(scroll){
     const bar=document.getElementById('ix-bar');
     // 탭 바가 이미 위에 붙어 있으면(스크롤해 내려온 상태) 새 섹션의 처음으로 올려 준다

@@ -216,7 +216,9 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
 .ix-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto;padding:6px 0;}
 .ix-main{scroll-margin-top:64px;}
 .ix-main > section{margin-top:26px;}
-.ix-pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);}
+.ix-pager{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);}
+.ix-pg{display:flex;justify-content:space-between;gap:12px;}
+.ix-pg[hidden]{display:none;}
 .ix-pager a{display:flex;flex-direction:column;gap:2px;max-width:48%;padding:9px 14px;border:1px solid var(--rule);border-radius:3px;
   background:var(--card);text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;}
 .ix-pager a span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
@@ -441,7 +443,7 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
   <div id="ix-anchor" aria-hidden="true"></div>
   <div class="sticky-basis ix-bar" id="ix-bar">
     <nav class="ix-tabs" id="ix-tabs" role="tablist" aria-label="섹션">
-      <a href="#t1" data-tab="s1" role="tab"><em>01</em><span id="ix-t1">출발 총량</span></a>
+      <a href="#t1" data-tab="s1" role="tab"><em>01</em><span id="ix-t1"><span data-t1="dep">출발 총량</span><span data-t1="arr" hidden>도착 총량</span></span></a>
       <a href="#t2" data-tab="s2" role="tab"><em>02</em>비교</a>
       <a href="#t3" data-tab="s3" role="tab"><em>03</em>지역별 구성</a>
       <a href="#t4" data-tab="s4" role="tab"><em>04</em>국가별</a>
@@ -2081,7 +2083,8 @@ const IX_NAME={s1:'총량',s2:'비교',s3:'지역별 구성',s4:'국가별',s5:'
 // 섹션 → 그 섹션 그래프를 다시 그리는 함수 (숨긴 채 그리면 폭이 틀어지므로 보일 때 다시 그림)
 const IX_REDRAW={s1:renderSec1,s2:renderCompare,s3:renderArea,s4:renderSec4,s5:renderCityCmpChart,s6:renderDom};
 let ixCur='s1';
-const ixName=id=>id==='s1'?DIRTXT[dir].name+' 총량':IX_NAME[id];
+// 01 탭 이름(출발/도착 총량): 글자를 바꿔 쓰지 않고 두 개 중 하나만 보인다
+function ixT1Show(){ document.querySelectorAll('[data-t1]').forEach(e=>{ e.hidden=e.dataset.t1!==dir; }); }
 function ixFixCharts(ids){
   ids.forEach(id=>{
     const f=IX_REDRAW[id], sec=document.getElementById(id); if(!f||!sec) return;
@@ -2110,9 +2113,15 @@ function ixApply(scroll){
   });
   ixSetW();
   ixFixCharts([ixCur]);
-  const i=IX_TABS.indexOf(ixCur), pv=IX_TABS[i-1], nx=IX_TABS[i+1];
-  const lnk=(id,cls,lab)=>id?`<a class="${cls}" href="#t${id.slice(1)}" data-tab="${id}"><span>${lab}</span>0${id.slice(1)} ${ixName(id)}</a>`:'';
-  document.getElementById('ix-pager').innerHTML=lnk(pv,'pv','← 이전')+lnk(nx,'nx','다음 →');
+  // 이전·다음 링크는 처음에 한 번 다 만들어 두고 보이기만 바꾼다(다시 쓰면 Google 번역이 풀린다)
+  const pg=document.getElementById('ix-pager');
+  if(!pg.childElementCount){
+    const nm=id=>id==='s1'?document.getElementById('ix-t1').innerHTML:IX_NAME[id];
+    const lnk=(id,cls,lab)=>id?`<a class="${cls}" href="#t${id.slice(1)}" data-tab="${id}"><span>${lab}</span>0${id.slice(1)} ${nm(id)}</a>`:'';
+    pg.innerHTML=IX_TABS.map((id,k)=>`<div class="ix-pg" data-for="${id}" hidden>${lnk(IX_TABS[k-1],'pv','← 이전')}${lnk(IX_TABS[k+1],'nx','다음 →')}</div>`).join('');
+  }
+  pg.querySelectorAll('.ix-pg').forEach(d=>{ d.hidden=d.dataset.for!==ixCur; });
+  ixT1Show();
   if(scroll){
     const bar=document.getElementById('ix-bar');
     // 탭 바가 이미 위에 붙어 있으면(스크롤해 내려온 상태) 새 섹션의 처음으로 올려 준다
@@ -2150,7 +2159,6 @@ function ixCapEnd(){
 }
 (function(){
   ixCur=ixFromHash()||'s1';
-  document.getElementById('ix-t1').textContent=ixName('s1');
   ixApply(false);
   if(location.hash && ixFromHash()) requestAnimationFrame(()=>document.getElementById('ix-anchor').scrollIntoView({block:'start'}));
   document.addEventListener('click',e=>{
@@ -2161,7 +2169,7 @@ function ixCapEnd(){
   addEventListener('hashchange',()=>{ const id=ixFromHash(); if(id && id!==ixCur){ ixCur=id; ixApply(true); } });
   // 방향·기준·창 크기가 바뀌어 전부 다시 그리면, 탭 이름과 지금 보이는 섹션 그래프 폭을 다시 맞춘다
   const _ra=renderAll;
-  renderAll=function(){ _ra(); document.getElementById('ix-t1').textContent=ixName('s1'); ixApply(false); };
+  renderAll=function(){ _ra(); ixApply(false); };
 })();
 
 </script>
