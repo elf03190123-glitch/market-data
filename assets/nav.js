@@ -9,9 +9,12 @@
     { p: 'region/',   t: '국가·도시별' },
     { p: 'fuel/',     t: '유류할증료' }
   ];
-  /* 글자 크기 (2026-12-06 EJ): 유류할증료 보드의 글자 크기를 '보통'으로 맞춘 페이지별 기본 배율 × 알약 단추 배율.
-     페이지들이 글자 크기를 px로 정해 두어 페이지 전체 배율(zoom)로 조절한다. 고른 값은 모든 보드에 같이 적용(브라우저에 기억). */
-  var BASE = { '': 1, 'outbound/': 1.15, 'airline/': 1.08, 'routes/': 1.04, 'region/': 1.03, 'fuel/': 1 };
+  /* 글자 크기: 페이지별 기본 배율 × 알약 단추 배율. 페이지들이 글자 크기를 px로 정해 두어 페이지 전체 배율(zoom)로 조절한다.
+     기준은 한국인 아웃바운드 보드(2026-12-08 EJ: "아웃바운드가 가장 보기 좋다") — 본문(표·설명) 글자가 화면에서 약 14.4px(12.5px × 1.15)가 되도록
+     각 보드 본문 글자(11.5~14.5px 구간의 글자 수 가중 평균)를 재서 맞췄다. 새 보드도 같은 방법으로 재서 넣는다.
+     고른 값은 모든 보드에 같이 적용(브라우저에 기억). */
+  var BASE = { '': 1.06, 'outbound/': 1.15, 'airline/': 1.15, 'routes/': 1.12, 'region/': 1.11, 'fuel/': 1.12 };
+  var NAV_BASE = 1.15; /* 상단 메뉴는 어느 보드에서나 같은 크기(아웃바운드 기준) — 페이지 배율을 되돌려 맞춘다 */
   var FS = [{ k: 'm', z: 1, n: '보통' }, { k: 'l', z: 1.15, n: '크게' }, { k: 'xl', z: 1.3, n: '아주 크게' }];
   var me = document.currentScript;
   if (!me || !document.body) return;
@@ -59,6 +62,7 @@
 
   var bar = document.createElement('div');
   bar.className = 'mdnav';
+  bar.style.zoom = String(Math.round(NAV_BASE / (BASE[cur] || 1) * 1000) / 1000);
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', '시장 통계 대시보드 이동');
   var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-list">';
