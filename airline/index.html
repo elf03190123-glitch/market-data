@@ -31,6 +31,8 @@
   --series-6: #4a3aa7;
   --series-7: #008300;
   --series-8: #e34948;
+  --series-9: #0e9bb0;  /* 9·10번은 04 표 「골라서 비교」 전용 (최대 10개, 2026-12-09 EJ) */
+  --series-10: #8a5a2b;
   --grid-line: #e3e7ec;
   --shadow: 0 1px 2px rgba(20,24,31,.04), 0 8px 24px -12px rgba(20,24,31,.12);
 }
@@ -57,6 +59,8 @@
     --series-6: #8f7fe0;
     --series-7: #3fae3f;
     --series-8: #e97a79;
+    --series-9: #3cbfd3;
+    --series-10: #c4925f;
     --grid-line: #2a303a;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
   }
@@ -83,6 +87,8 @@
   --series-6: #8f7fe0;
   --series-7: #3fae3f;
   --series-8: #e97a79;
+  --series-9: #3cbfd3;
+  --series-10: #c4925f;
   --grid-line: #2a303a;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
 }
@@ -199,7 +205,7 @@ tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-detail-tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-expanded td{background:var(--accent-wash);}
 td.name-cell{font-family:"Noto Sans KR",sans-serif;display:flex;align-items:center;gap:8px;}
-/* 04 표 — 골라서 비교 (2~7개, 2026-12-09 EJ) */
+/* 04 표 — 골라서 비교 (2~10개, 2026-12-09 EJ) */
 .cmp-ck{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer;}
 .cmp-ck:disabled{cursor:not-allowed;opacity:.35;}
 .cmp-dot{width:9px;height:9px;border-radius:50%;flex:none;}
@@ -944,10 +950,11 @@ var tablePeriodMode = 'recent'; // 'recent' | 'yearly'
 var tableSortCol = RECENT_PERIODS.length ? RECENT_PERIODS[RECENT_PERIODS.length-1].key : 'name';
 var tableSortDir = -1;
 var tableExpandedFull = null;
-/* 골라서 비교 — 표 왼쪽 체크박스로 2~7개를 고른 뒤 「비교 보기」 (2026-12-09 EJ)
+/* 골라서 비교 — 표 왼쪽 체크박스로 2~10개를 고른 뒤 「비교 보기」 (2026-12-09 EJ)
    출발↔도착 전환은 페이지를 다시 읽으므로, 고른 항공사와 비교 중 여부를 sessionStorage에 두고 이어 쓴다.
    항공사 키(full, 예: 대한항공(KAL))는 출발·도착 자료에서 같다. 한쪽에만 있는 항공사는 빠지고 안내한다. */
-var CMP_MIN = 2, CMP_MAX = 7;
+var CMP_MIN = 2, CMP_MAX = 10;
+var CMP_COLORS = SERIES_COLORS.concat(['--series-9','--series-10']);   // 10개까지 색이 겹치지 않게
 var CMP_KEY = 'md-airline-cmp';
 var cmpSel = [];          // 고른 항공사 full 키, 고른 순서
 var cmpMsg = '';
@@ -965,7 +972,7 @@ var cmpRestoreOn = false;
 function cmpSave(){
   try{ sessionStorage.setItem(CMP_KEY, JSON.stringify({sel:cmpSel, on:tableCatFilter==='compare'})); }catch(e){}
 }
-function cmpColor(full){ var i = cmpSel.indexOf(full); return i<0 ? null : 'var('+SERIES_COLORS[i % SERIES_COLORS.length]+')'; }
+function cmpColor(full){ var i = cmpSel.indexOf(full); return i<0 ? null : 'var('+CMP_COLORS[i % CMP_COLORS.length]+')'; }
 function setTableCat(cat){
   tableCatFilter = cat;
   document.querySelectorAll('#tableCatSeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-cat')===cat); });
