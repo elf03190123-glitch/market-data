@@ -199,7 +199,7 @@ tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-detail-tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-expanded td{background:var(--accent-wash);}
 td.name-cell{font-family:"Noto Sans KR",sans-serif;display:flex;align-items:center;gap:8px;}
-/* 04 표 — 골라서 비교 (2~5개, 2026-12-09 EJ) */
+/* 04 표 — 골라서 비교 (2~7개, 2026-12-09 EJ) */
 .cmp-ck{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer;}
 .cmp-ck:disabled{cursor:not-allowed;opacity:.35;}
 .cmp-dot{width:9px;height:9px;border-radius:50%;flex:none;}
@@ -944,10 +944,27 @@ var tablePeriodMode = 'recent'; // 'recent' | 'yearly'
 var tableSortCol = RECENT_PERIODS.length ? RECENT_PERIODS[RECENT_PERIODS.length-1].key : 'name';
 var tableSortDir = -1;
 var tableExpandedFull = null;
-/* 골라서 비교 — 표 왼쪽 체크박스로 2~5개를 고른 뒤 「비교 보기」 (2026-12-09 EJ) */
-var CMP_MIN = 2, CMP_MAX = 5;
+/* 골라서 비교 — 표 왼쪽 체크박스로 2~7개를 고른 뒤 「비교 보기」 (2026-12-09 EJ)
+   출발↔도착 전환은 페이지를 다시 읽으므로, 고른 항공사와 비교 중 여부를 sessionStorage에 두고 이어 쓴다.
+   항공사 키(full, 예: 대한항공(KAL))는 출발·도착 자료에서 같다. 한쪽에만 있는 항공사는 빠지고 안내한다. */
+var CMP_MIN = 2, CMP_MAX = 7;
+var CMP_KEY = 'md-airline-cmp';
 var cmpSel = [];          // 고른 항공사 full 키, 고른 순서
 var cmpMsg = '';
+var cmpRestoreOn = false;
+(function(){
+  try{
+    var o = JSON.parse(sessionStorage.getItem(CMP_KEY)||'null');
+    if(!o || !o.sel || !o.sel.length) return;
+    var miss = [];
+    o.sel.forEach(function(f){ if(airlineByFull(f)){ if(cmpSel.length<CMP_MAX) cmpSel.push(f); } else miss.push(f.replace(/\([^)]*\)$/,'')); });
+    if(miss.length) cmpMsg = miss.join(', ')+'은(는) 이 방향 자료에 없어 비교에서 빠졌습니다.';
+    cmpRestoreOn = !!o.on && cmpSel.length>=CMP_MIN;
+  }catch(e){}
+})();
+function cmpSave(){
+  try{ sessionStorage.setItem(CMP_KEY, JSON.stringify({sel:cmpSel, on:tableCatFilter==='compare'})); }catch(e){}
+}
 function cmpColor(full){ var i = cmpSel.indexOf(full); return i<0 ? null : 'var('+SERIES_COLORS[i % SERIES_COLORS.length]+')'; }
 function setTableCat(cat){
   tableCatFilter = cat;
@@ -962,6 +979,7 @@ function toggleCmp(full){
   renderDataTable();
 }
 function renderCmpBar(){
+  cmpSave();
   var bar = document.getElementById('cmpBar'); if(!bar) return;
   var inCmp = tableCatFilter==='compare';
   var btn = document.getElementById('tableCmpBtn');
@@ -1067,7 +1085,7 @@ function renderDataTable(){
   var tableEl = document.getElementById('dataTable');
   tableEl.innerHTML = thead + tbody;
   var periodLabelSummary = periods.map(function(p){ return p.label; }).join(' · ');
-  document.getElementById('trendTableHint').textContent = rows.length + '개 항공사 표시 · '+periodLabelSummary+' 실적 + 전년동기대비(YoY) · 열 헤더 클릭시 정렬 · 행 클릭시 연도별·월별 그래프 · 체크박스로 2~5개 골라 비교';
+  document.getElementById('trendTableHint').textContent = rows.length + '개 항공사 표시 · '+periodLabelSummary+' 실적 + 전년동기대비(YoY) · 열 헤더 클릭시 정렬 · 행 클릭시 연도별·월별 그래프 · 체크박스로 '+CMP_MIN+'~'+CMP_MAX+'개 골라 비교';
   renderCmpBar();
   renderCmpChart();
 
@@ -2536,6 +2554,7 @@ renderYearlyKpiTable();
 renderTrendList();
 renderTrendChips();
 renderTrendChart();
+if(cmpRestoreOn){ setTableCat('compare'); tableSortCol='__cmp'; }   // 출발↔도착 전환 전 비교 중이었으면 그대로
 renderDataTable();
 
 }
