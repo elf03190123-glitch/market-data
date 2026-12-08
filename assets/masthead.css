@@ -1,5 +1,5 @@
 /* 보드 공용 상단(제목 블록) — 한국인 아웃바운드 보드 상단과 같은 모양 (2026-12-06 EJ)
-   순서: 영문 머리말 → 제목 → 파란 기간 줄 → 설명·출처 → PREPARED BY EJ
+   순서: 영문 머리말 → 제목 → 파란 기간 줄 → 설명·출처 → Prepared by EJ
    아웃바운드 보드는 이 파일을 쓰지 않고 자체 스타일(같은 값)을 쓴다. */
 :root{--mh-ink:#11233A;--mh-ink3:#8698A8;--mh-blue:#1F6FB2}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mh-ink:#E6EDF3;--mh-ink3:#8494A3;--mh-blue:#6FAEE8}}
