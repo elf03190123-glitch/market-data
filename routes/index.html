@@ -126,11 +126,10 @@ tbody tr:hover{background:var(--card-2);}
 .find .k em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-top:2px;}
 .find p{margin:0;font-size:13.5px;color:var(--ink-2);}
 .f-body{min-width:0;}
-.f-qa{list-style:none;margin:12px 0 2px;padding:12px 0 0;border-top:1px dashed var(--rule);display:grid;gap:9px;}
+.f-qa{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:5px;}
 .f-qa li{position:relative;padding-left:16px;font-size:13px;line-height:1.6;color:var(--ink-2);}
 .f-qa li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent);}
-.f-qa .q{display:block;color:var(--ink);font-weight:600;font-size:13px;}
-.f-qa li b:not(.q){color:var(--ink);font-weight:600;}
+.f-qa li b{color:var(--ink);font-weight:600;}
 .find p b{color:var(--ink);font-weight:600;}
 @media(max-width:600px){.find{grid-template-columns:1fr;gap:6px}}
 footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);}
@@ -1653,142 +1652,136 @@ function renderAll(){
   ];
   const qa=findQA({a,p,b,R,AI,A,T,where});
   document.getElementById('finds').innerHTML=items.map(([k,l,t],i)=>`<div class="find"><div class="k">${k}<em>${l}</em></div><div class="f-body"><p>${t}</p>${
-    (qa[i]||[]).length?'<ul class="f-qa">'+qa[i].map(([q,ans])=>`<li><b class="q">${q}</b><span>${ans}</span></li>`).join('')+'</ul>':''}</div></div>`).join('');
+    (qa[i]||[]).length?'<ul class="f-qa">'+qa[i].map(t=>`<li>${t}</li>`).join('')+'</ul>':''}</div></div>`).join('');
 }
-/* 04 정리 — 인사이트마다 누구나 물을 만한 질문(최대 3개)과 답. 모두 데이터에서 계산한다 (2026-12-08 EJ)
-   공항 선택·새 달 자료에 따라 문장이 바뀐다. 근거가 모자라는 질문은 빼고 보여 준다. */
+/* 04 정리 — 인사이트마다 핵심 글머리표 최대 3개. 모두 데이터에서 계산한다 (2026-12-08 EJ)
+   글머리표 하나 = "<b>핵심 한 줄</b> — 근거 수치". 질문·답을 따로 쓰지 않는다(EJ: "너무 복잡해 보인다").
+   공항 선택·새 달 자료에 따라 문장이 바뀌고, 근거가 모자라는 항목은 빠진다. */
 function findQA(o){
   const {a,p,R,AI,A,T,where}=o;
   const n=NM, out=[[],[],[],[],[],[]];
-  const nm=x=>`<b>${x}</b>`, signed=v=>(v>=0?'+':'-')+fmt(Math.abs(Math.round(v)));
+  const signed=v=>(v>=0?'+':'-')+fmt(Math.abs(Math.round(v)));
+  const B=(lead,rest)=>`<b>${lead}</b>`+(rest?` — ${rest}`:'');
   // 받침에 따라 이/가 (노선·항공사 이름이 데이터에서 오므로)
   const ga=w=>{ const t=String(w).replace(/\([^)]*\)$/,'').trim(), c=t.slice(-1), k=c.charCodeAt(0);
     if(k>=0xAC00&&k<=0xD7A3) return w+((k-0xAC00)%28?'이':'가');
     if(/[0-9]/.test(c)) return w+('013678'.includes(c)?'이':'가');
     return w+'가'; };
-  const pp=v=>(v>=0?'+':'')+v.toFixed(1)+'%p';
   const yo=(arr)=>{ const g=byYear(arr); return {c:g[CY]||[], p:g[PY]||[]}; };
-  // 1) 여객 전년비
+  const MINB=Math.max(1000, p.pax*0.005);   // 전년 여객이 이보다 적은 노선은 증감률 비교에서 뺀다(기저가 작아 %가 튐)
+  // ① 여객 전년비
   if(p.pax>0 && p.flight>0){
     const fl=pct(a.flight,p.flight), pf=pct(a.pax/a.flight,p.pax/p.flight);
-    const up=a.pax>=p.pax;
-    let why;
-    if(up) why = fl>0&&pf<0 ? '<b>증편</b> 덕입니다(편당 여객은 오히려 줄었습니다).'
-             : pf>0&&fl<0 ? '<b>한 편에 더 많이 태운 것</b> 덕입니다(운항은 오히려 줄었습니다).'
-             : Math.abs(fl-pf)<0.5 ? '두 요인이 비슷하게 기여했습니다.'
-             : fl>pf ? '<b>증편</b>이 더 큰 몫입니다.' : '<b>한 편에 더 많이 태운 것</b>이 더 큰 몫입니다.';
-    else why = Math.abs(fl-pf)<0.5 ? '두 요인이 비슷하게 작용했습니다.'
-             : fl<pf ? '<b>감편</b>이 더 큰 원인입니다.' : '<b>한 편에 덜 태운 것</b>이 더 큰 원인입니다.';
-    out[0].push([up?'늘어난 여객은 증편 덕인가, 한 편에 더 많이 태운 덕인가?':'여객이 준 건 감편 때문인가, 한 편에 덜 태워서인가?',
-      `전년 같은 기간보다 운항 ${pctS(fl)}, 편당 여객 ${pctS(pf)}(${PY}년 ${fmt(Math.round(p.pax/p.flight))}명 → ${fmt(Math.round(a.pax/a.flight))}명). `+why]);
+    const ev=`운항 ${pctS(fl)}, 편당 여객 ${pctS(pf)}(${PY}년 ${fmt(Math.round(p.pax/p.flight))}명 → ${fmt(Math.round(a.pax/a.flight))}명)`;
+    let lead;
+    if(a.pax>=p.pax) lead = fl>0&&pf<0 ? '여객 증가는 증편 덕(편당 여객은 감소)'
+             : pf>0&&fl<0 ? '여객 증가는 한 편에 더 태운 덕(운항은 감소)'
+             : Math.abs(fl-pf)<0.5 ? '증편과 편당 탑승이 비슷하게 여객 증가를 이끔'
+             : fl>pf ? '여객 증가는 주로 증편 덕' : '여객 증가는 주로 한 편에 더 많이 태운 덕';
+    else lead = Math.abs(fl-pf)<0.5 ? '감편과 편당 탑승 감소가 비슷하게 여객 감소로 이어짐'
+             : fl<pf ? '여객 감소는 주로 감편 탓' : '여객 감소는 주로 한 편에 덜 태운 탓';
+    out[0].push(B(lead, ev+'.'));
   }
   { const g=yo(D.total.pax), ms=[];
     for(let i=0;i<n;i++) if(g.c[i]!=null && g.p[i]) ms.push({i,v:pct(g.c[i],g.p[i])});
     if(ms.length>=2){
       const hiM=ms.reduce((x,z)=>z.v>x.v?z:x), loM=ms.reduce((x,z)=>z.v<x.v?z:x);
-      let t='';
+      const mm=`전년비 최고 ${MLAB_KO[hiM.i]} ${pctS(hiM.v)}, 최저 ${MLAB_KO[loM.i]} ${pctS(loM.v)}.`;
       if(ms.length>=5){
         const k=ms.slice(-3), sc=k.reduce((s,m)=>s+g.c[m.i],0), sp=k.reduce((s,m)=>s+g.p[m.i],0), r3=pct(sc,sp), ytd=pct(a.pax,p.pax);
-        t=`최근 3개월(${k[0].i+1}~${k[2].i+1}월)은 ${pctS(r3)}로 누적 ${pctS(ytd)}`+
-          (Math.abs(r3-ytd)<1?'와 비슷합니다. ':(r3>ytd?'보다 <b>높아 성장세가 빨라지고 있습니다.</b> ':'보다 <b>낮아 성장세가 누그러지고 있습니다.</b> '));
-      }
-      t+=`전년비가 가장 높은 달은 ${MLAB_KO[hiM.i]}(${pctS(hiM.v)}), 가장 낮은 달은 ${MLAB_KO[loM.i]}(${pctS(loM.v)})입니다.`;
-      out[0].push(['성장세는 빨라지고 있나, 꺾이고 있나?', t]);
+        const lead = Math.abs(r3-ytd)<1 ? '성장 속도는 연중 비슷하게 유지' : (r3>ytd ? '최근 성장세가 빨라지는 중' : '최근 성장세가 누그러지는 중');
+        out[0].push(B(lead, `최근 3개월(${k[0].i+1}~${k[2].i+1}월) ${pctS(r3)}, 누적 ${pctS(ytd)}. `+mm));
+      } else out[0].push(B(`전년비는 ${MLAB_KO[hiM.i]}이 가장 높음`, mm));
     }
   }
   if(p.cargo>0){
     const cg=pct(a.cargo,p.cargo), pg=pct(a.pax,p.pax);
-    out[0].push(['화물도 여객만큼 늘었나?',
-      `화물은 ${fmt(a.cargo)}톤으로 ${pctS(cg)}입니다. `+(Math.abs(cg-pg)<1?'여객과 비슷한 속도입니다.':(cg>pg?'여객보다 <b>빠르게</b> 늘었습니다.':'여객보다 <b>느립니다</b>.'))]);
+    const lead = cg<0 ? '화물은 오히려 감소' : Math.abs(cg-pg)<1 ? '화물도 여객과 비슷하게 증가' : (cg>pg ? '화물은 여객보다 빠르게 증가' : '화물은 여객보다 느리게 증가');
+    out[0].push(B(lead, `${fmt(a.cargo)}톤, ${pctS(cg)}(여객 ${pctS(pg)}).`));
   }
-  // 2) 1위 노선
+  // ② 1위 노선
   if(R.length>=2 && a.pax>0){
     const r1=R[0], r2=R[1];
-    out[1].push(['1위 노선은 얼마나 앞서 있나?',
-      `${nm(r1.name)} 한 노선이 ${where} 여객의 <b>${(r1.v/a.pax*100).toFixed(1)}%</b>를 차지하고, 2위 ${r2.name}보다 ${(r1.v/r2.v).toFixed(2)}배 많습니다.`]);
+    out[1].push(B(`${r1.name} 한 노선이 ${where} 여객의 ${(r1.v/a.pax*100).toFixed(1)}%`, `2위 ${r2.name}의 ${(r1.v/r2.v).toFixed(2)}배.`));
   }
   if(R.length && D.routeGroups){
     const G={}, map={}; D.routeGroups.forEach(g=>g.routes.forEach(r=>{ if(!(r in map)) map[r]=g.label; }));
     const tot=R.reduce((s,x)=>s+x.v,0);
-    R.forEach(x=>{ const l=map[x.name]||'기타'; G[l]=G[l]||{v:0,n:0}; G[l].v+=x.v; G[l].n++; });
-    const lab=l=>l==='기타'?'그 밖의 지역(동남아 등)':l;
-    const ord=Object.entries(G).sort((x,z)=>z[1].v-x[1].v).slice(0,3);
-    if(ord.length && tot>0) out[1].push(['상위 노선은 어느 나라에 몰려 있나?',
-      `상위 ${R.length}개 노선 여객 중 `+ord.map(([l,g],i)=>`${i?'':'<b>'}${lab(l)} ${(g.v/tot*100).toFixed(0)}%(${g.n}개)${i?'':'</b>'}`).join(', ')+'입니다.']);
+    R.forEach(x=>{ const l=map[x.name]||'기타'; G[l]=(G[l]||0)+x.v; });
+    const lab=l=>l==='기타'?'동남아 등 그 밖의 지역':l;
+    const ord=Object.entries(G).sort((x,z)=>z[1]-x[1]).slice(0,3);
+    if(ord.length && tot>0) out[1].push(B(`상위 ${R.length}개 노선 여객의 ${(ord[0][1]/tot*100).toFixed(0)}%가 ${lab(ord[0][0])}`,
+      ord.length>1 ? '이어 '+ord.slice(1).map(([l,v])=>`${lab(l)} ${(v/tot*100).toFixed(0)}%`).join(', ')+'.' : ''));
   }
-  const MINB=Math.max(1000, p.pax*0.005);   // 전년 여객이 이보다 적은 노선은 증감률 비교에서 뺀다(기저가 작아 %가 튐)
-  { const top=R.slice(0,10).filter(x=>x.p>0), dn=top.filter(x=>x.v<x.p).sort((x,z)=>pct(x.v,x.p)-pct(z.v,z.p));
-    if(top.length) out[1].push([`상위 ${Math.min(10,R.length)}개 노선 중 뒷걸음친 곳은?`,
-      dn.length? dn.slice(0,3).map(x=>`${nm(x.name)} ${pctS(pct(x.v,x.p))}`).join(', ')+(dn.length>3?` 등 ${dn.length}곳이`:'로')+' 전년보다 줄었습니다.'
-               : '상위 노선은 모두 전년보다 늘었습니다.']);
+  { const top=R.slice(0,10).filter(x=>x.p>0), dn=top.filter(x=>x.v<x.p).sort((x,z)=>pct(x.v,x.p)-pct(z.v,z.p)), N=Math.min(10,R.length);
+    if(top.length) out[1].push(dn.length
+      ? B(`상위 ${N}개 노선 중 ${dn.length}곳 감소`, dn.slice(0,3).map(x=>`${x.name} ${pctS(pct(x.v,x.p))}`).join(', ')+(dn.length>3?' 등':'')+'.')
+      : B(`상위 ${N}개 노선은 모두 증가`));
   }
-  // 3) 최다 증가 / 감소 노선
+  // ③ 최다 증가 노선
   { const base=R.filter(x=>x.p>0), dTot=a.pax-p.pax;
-    // 2026-12-08 EJ: 질문을 'TOP3'로 — 증가한 노선 중 증가율 1~3위
+    // 2026-12-08 EJ: 증가율 TOP3 (상위 15개 노선 중 늘어난 노선)
     const fast=R.slice(0,15).filter(x=>x.p>=MINB && x.v>x.p).sort((x,z)=>pct(z.v,z.p)-pct(x.v,x.p)).slice(0,3);
-    if(fast.length) out[2].push(['증가율로 가장 빠르게 큰 노선 TOP3는?',
-      `상위 15개 노선 중에서는 `+fast.map((x,i)=>`${i+1}위 ${nm(x.name)} ${pctS(pct(x.v,x.p))}(${signed(x.v-x.p)}명)`).join(', ')+'입니다.']);
-    const up=base.filter(x=>x.v>x.p).sort((x,z)=>(z.v-z.p)-(x.v-x.p));
+    if(fast.length) out[2].push(B(`증가율 TOP${fast.length}: `+fast.map(x=>`${x.name} ${pctS(pct(x.v,x.p))}`).join(', '), `상위 15개 노선 기준.`));
+    const up=base.filter(x=>x.v>x.p).sort((x,z)=>(z.v-z.p)-(x.v-x.p)), nDn=base.filter(x=>x.v<x.p).length;
     if(dTot>0 && up.length){
       const t3=up.slice(0,3), s3=t3.reduce((s,x)=>s+x.v-x.p,0), nm3=t3.map(x=>x.name).join('·');
-      out[2].push(['늘어난 여객은 몇몇 노선에 몰렸나?',
-        (s3<=dTot
-          ? `전체 증가분 ${fmt(dTot)}명 중 <b>${(s3/dTot*100).toFixed(0)}%</b>가 ${nm3} ${t3.length}개 노선에서 나왔습니다.`
-          : `${nm3} ${t3.length}개 노선만 합쳐 ${signed(s3)}명 늘었지만, 줄어든 노선이 상당 부분을 깎아 <b>전체 증가는 ${fmt(dTot)}명</b>에 그쳤습니다.`)+
-        ` 전년 실적이 있는 상위 노선 ${base.length}개 중 ${up.length}개가 늘고 ${base.filter(x=>x.v<x.p).length}개가 줄었습니다.`]);
+      const cnt=`상위 노선 ${base.length}개 중 ${up.length}개 증가, ${nDn}개 감소.`;
+      out[2].push(s3<=dTot
+        ? B(`늘어난 여객의 ${(s3/dTot*100).toFixed(0)}%가 ${nm3}`, `전체 증가 ${fmt(dTot)}명. `+cnt)
+        : B(`${nm3}만 ${signed(s3)}명 늘었지만 감소 노선이 깎아 전체 증가는 ${fmt(dTot)}명`, cnt));
     }
     const down=base.filter(x=>x.v<x.p && x.p>=MINB).sort((x,z)=>(x.v-x.p)-(z.v-z.p));
-    out[2].push(['어느 노선이 가장 많이 줄었나?',
-      down.length? down.slice(0,3).map(x=>`${nm(x.name)} ${signed(x.v-x.p)}명(${pctS(pct(x.v,x.p))})`).join(', ')+(down.length>1?' 순입니다.':'입니다.')
-                 : `상위 ${R.length}개 노선 중 줄어든 곳은 없습니다.`]);
+    out[2].push(down.length
+      ? B(`가장 많이 줄어든 노선은 ${down[0].name}(${signed(down[0].v-down[0].p)}명, ${pctS(pct(down[0].v,down[0].p))})`,
+          down.length>1 ? '이어 '+down.slice(1,3).map(x=>`${x.name} ${signed(x.v-x.p)}명`).join(', ')+'.' : '')
+      : B(`상위 ${R.length}개 노선 중 줄어든 곳 없음`));
   }
-  // 4) 국적사 점유율
+  // ④ 국적사 점유율
   { const fr=a.pax-a.kr, frp=p.pax-p.kr;
     if(p.kr>0 && frp>0){
       const kg=pct(a.kr,p.kr), fg=pct(fr,frp), cs=(a.kr/a.pax*100).toFixed(1), ps=(p.kr/p.pax*100).toFixed(1);
-      out[3].push(['국적사와 외항사 중 어느 쪽이 더 빨리 크나?',
-        `전년 같은 기간보다 국적사 ${pctS(kg)}(${fmt(a.kr)}명), 외항사 ${pctS(fg)}(${fmt(fr)}명). `+
-        (Math.abs(kg-fg)<0.5?`비슷한 속도라 국적사 점유율은 ${PY}년 ${ps}% → ${cs}%로 거의 그대로입니다.`
-          :(kg>fg?`<b>국적사</b>가 더 빨라 점유율이 ${PY}년 ${ps}% → ${cs}%로 올라갔습니다.`:`<b>외항사</b>가 더 빨라 국적사 점유율이 ${PY}년 ${ps}% → ${cs}%로 내려갔습니다.`))]);
+      const lead = Math.abs(kg-fg)<0.5 ? '국적사·외항사가 비슷하게 늘어 점유율은 거의 그대로'
+                 : kg>fg ? '국적사가 외항사보다 빨리 늘어 점유율 상승' : '외항사가 국적사보다 빨리 늘어 국적사 점유율 하락';
+      out[3].push(B(lead, `국적사 ${pctS(kg)}, 외항사 ${pctS(fg)}(점유율 ${PY}년 ${ps}% → ${cs}%).`));
     }
     const g=yo(D.krShare), ms=[]; for(let i=0;i<n;i++) if(g.c[i]!=null) ms.push({i,v:g.c[i]});
     if(ms.length>=2){
       const hiM=ms.reduce((x,z)=>z.v>x.v?z:x), loM=ms.reduce((x,z)=>z.v<x.v?z:x);
-      out[3].push(['점유율은 달마다 얼마나 달라지나?',
-        `${CY}년에는 ${MLAB_KO[hiM.i]} ${hiM.v.toFixed(1)}%가 가장 높고 ${MLAB_KO[loM.i]} ${loM.v.toFixed(1)}%가 가장 낮아 <b>${(hiM.v-loM.v).toFixed(1)}%p</b> 차이가 났습니다.`]);
+      out[3].push(B(`달마다 점유율 차이는 최대 ${(hiM.v-loM.v).toFixed(1)}%p`, `${CY}년 최고 ${MLAB_KO[hiM.i]} ${hiM.v.toFixed(1)}%, 최저 ${MLAB_KO[loM.i]} ${loM.v.toFixed(1)}%.`));
     }
-    if(AI.length>=2 && a.pax>0) out[3].push(['가장 큰 항공사는 전체의 몇 %를 실어 나르나?',
-      `${nm(AI[0].name)} ${(AI[0].v/a.pax*100).toFixed(1)}%, ${AI[1].name} ${(AI[1].v/a.pax*100).toFixed(1)}%로 두 항공사가 ${where} 여객의 ${((AI[0].v+AI[1].v)/a.pax*100).toFixed(1)}%를 맡고 있습니다.`]);
+    if(AI.length>=2 && a.pax>0) out[3].push(B(`${AI[0].name}·${AI[1].name} 두 곳이 ${where} 여객의 ${((AI[0].v+AI[1].v)/a.pax*100).toFixed(1)}%`,
+      `각각 ${(AI[0].v/a.pax*100).toFixed(1)}%, ${(AI[1].v/a.pax*100).toFixed(1)}%.`));
   }
-  // 5) 유형별 (국적/외항 × FSC/LCC)
+  // ⑤ 유형별 (국적/외항 × FSC/LCC)
   { const ty=T.filter(t=>A.ytd[t][CY]>0||A.ytd[t][PY]>0);
     const gr=ty.filter(t=>A.ytd[t][PY]>0).map(t=>({t,g:pct(A.ytd[t][CY],A.ytd[t][PY]),d:A.ytd[t][CY]-A.ytd[t][PY]})).sort((x,z)=>z.g-x.g);
-    if(gr.length>=2) out[4].push(['어느 유형이 가장 빨리 크나?',
-      gr.map((x,i)=>`${i?'':'<b>'}${x.t} ${pctS(x.g)}${i?'':'</b>'}`).join(' &gt; ')]);
+    if(gr.length>=2) out[4].push(B(`가장 빨리 큰 유형은 ${gr[0].t}(${pctS(gr[0].g)})`, gr.slice(1).map(x=>`${x.t} ${pctS(x.g)}`).join(', ')+'.'));
     const dTot=gr.reduce((s,x)=>s+x.d,0), big=gr.slice().sort((x,z)=>z.d-x.d)[0];
-    if(dTot>0 && big && big.d>0) out[4].push(['늘어난 여객은 어느 유형이 가져갔나?',
-      `늘어난 ${fmt(dTot)}명 중 <b>${ga(big.t)} ${(big.d/dTot*100).toFixed(0)}%</b>(${signed(big.d)}명)를 가져갔습니다.`]);
+    if(dTot>0 && big && big.d>0) out[4].push(big.d<=dTot
+      ? B(`늘어난 여객의 ${(big.d/dTot*100).toFixed(0)}%를 ${ga(big.t)} 가져감`, `${signed(big.d)}명(전체 증가 ${fmt(dTot)}명).`)
+      : B(`${big.t} 혼자 ${signed(big.d)}명 늘어 다른 유형의 감소를 메움`, `전체 증가는 ${fmt(dTot)}명.`));
     const F=A.monthly['국적 FSC'], L=A.monthly['국적 LCC'];
     if(F && L){
       const gF=byYear(F)[CY]||[], gL=byYear(L)[CY]||[]; let k=0, m=0;
       for(let i=0;i<n;i++) if(gF[i]!=null && gL[i]!=null && (gF[i]+gL[i])>0){ m++; if(gL[i]>gF[i]) k++; }
-      if(m) out[4].push(['국적 LCC가 국적 FSC를 앞질렀나?',
-        k===m?`네. ${CY}년 ${m}개월 내내 국적 LCC 여객이 더 많았습니다(누적으로 ${fmt(Math.abs(A.ytd['국적 LCC'][CY]-A.ytd['국적 FSC'][CY]))}명 더 많음).`
-        : k===0?`아직입니다. ${CY}년 ${m}개월 모두 국적 FSC 여객이 더 많았습니다(누적 차이 ${fmt(Math.abs(A.ytd['국적 FSC'][CY]-A.ytd['국적 LCC'][CY]))}명).`
-        : `${m}개월 중 <b>${k}개월</b>은 국적 LCC가 더 많았고, 누적으로는 ${A.ytd['국적 LCC'][CY]>=A.ytd['국적 FSC'][CY]?'LCC':'FSC'}가 ${fmt(Math.abs(A.ytd['국적 LCC'][CY]-A.ytd['국적 FSC'][CY]))}명 더 많습니다.`]);
+      const dif=A.ytd['국적 LCC'][CY]-A.ytd['국적 FSC'][CY], cum=`누적으로 ${dif>=0?'LCC':'FSC'}가 ${fmt(Math.abs(dif))}명 더 많음.`;
+      if(m) out[4].push(k===m ? B(`국적 LCC가 ${m}개월 내내 국적 FSC보다 많음`, cum)
+                     : k===0 ? B(`국적 FSC가 ${m}개월 모두 국적 LCC보다 많음`, cum)
+                     : B(`국적 LCC가 ${m}개월 중 ${k}개월 국적 FSC를 앞섬`, cum));
     }
   }
-  // 6) 신규 / 중단 노선 · 항공사
+  // ⑥ 신규 / 중단 노선 · 항공사
   { const nw=D.newRoutes.slice().sort((x,z)=>z.v-x.v), gn=D.goneRoutes.slice().sort((x,z)=>z.v-x.v);
     const sNew=nw.reduce((s,x)=>s+x.v,0), sGone=gn.reduce((s,x)=>s+x.v,0);
-    if(nw.length) out[5].push(['새로 생긴 노선 중 가장 큰 곳은?',
-      nw.slice(0,3).map(x=>`${nm(x.name)} ${fmt(x.v)}명(${fmt(x.f)}편)`).join(', ')+`. 신규 노선 ${nw.length}개를 다 합쳐도 ${fmt(sNew)}명으로 전체의 ${(sNew/a.pax*100).toFixed(2)}%입니다.`]);
-    if(gn.length) out[5].push(['끊긴 노선 중 가장 컸던 곳은?',
-      gn.slice(0,3).map(x=>`${nm(x.name)} ${fmt(x.v)}명`).join(', ')+`(${PY}년 같은 기간). 끊긴 ${gn.length}개 노선의 전년 여객은 합쳐 ${fmt(sGone)}명입니다.`]);
+    if(nw.length) out[5].push(B(`새 노선 중 가장 큰 곳은 ${nw[0].name}(${fmt(nw[0].v)}명)`,
+      (nw.length>1?'이어 '+nw.slice(1,3).map(x=>`${x.name} ${fmt(x.v)}명`).join(', ')+'. ':'')+`신규 ${nw.length}개 합계는 전체의 ${(sNew/a.pax*100).toFixed(2)}%.`));
+    if(gn.length) out[5].push(B(`끊긴 노선 중 가장 컸던 곳은 ${gn[0].name}(${PY}년 ${fmt(gn[0].v)}명)`,
+      (gn.length>1?'이어 '+gn.slice(1,3).map(x=>x.name).join(', ')+'. ':'')+`끊긴 ${gn.length}개의 전년 여객 합계 ${fmt(sGone)}명.`));
     const adn=AI.filter(x=>x.p>0 && x.v<x.p).sort((x,z)=>pct(x.v,x.p)-pct(z.v,z.p));
-    if(AI.some(x=>x.p>0)) out[5].push([`상위 ${AI.length}개 항공사 중 줄어든 곳은?`,
-      adn.length? adn.slice(0,3).map(x=>`${nm(x.name)} ${pctS(pct(x.v,x.p))}`).join(', ')+(adn.length>3?` 등 ${adn.length}곳이`:'로')+' 전년보다 줄었습니다.'
-                : `상위 ${AI.length}개 항공사는 모두 전년보다 늘었습니다.`]);
+    if(AI.some(x=>x.p>0)) out[5].push(adn.length
+      ? B(`상위 ${AI.length}개 항공사 중 ${adn.length}곳 감소`, adn.slice(0,3).map(x=>`${x.name} ${pctS(pct(x.v,x.p))}`).join(', ')+(adn.length>3?' 등':'')+'.')
+      : B(`상위 ${AI.length}개 항공사는 모두 증가`));
   }
   return out;
 }
