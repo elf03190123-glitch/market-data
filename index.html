@@ -32,7 +32,7 @@ footer{margin-top:32px;font-size:12px;color:var(--ink3)}
   <p class="lead">공개 통계를 매월 자동으로 받아 갱신합니다. 카드의 기준월은 각 데이터 파일에서 읽어 옵니다.</p>
   <div class="by">Prepared by EJ</div>
   <div class="grid" id="grid"></div>
-  <footer>원자료: 한국관광공사 데이터랩, 국토교통부 항공정보포털(airportal.go.kr), 국적사 유류할증료 공지. 각 대시보드 하단에 출처와 갱신일이 있습니다.</footer>
+  <footer>원자료: 한국관광공사 데이터랩, 국토교통부 항공정보포털(airportal.go.kr), 국적사 유류할증료 공지, 하나은행 기간별 환율 조회. 각 대시보드 하단에 출처와 갱신일이 있습니다.</footer>
 </main>
 <script>
 const BOARDS = [
@@ -41,6 +41,7 @@ const BOARDS = [
   {href:'routes/',   json:'data/airport-routes.json', title:'주요 공항별 노선 분석', desc:'인천·김해·김포·청주·대구 국제선 출발 노선·항공사 (airportal)', cycle:'매월 중순'},
   {href:'region/',   json:'data/region-country.json', title:'출발편 항공 통계 (국가·도시별)', desc:'지역·국가·도시별 국제선 여객, 엑셀 내려받기 (airportal)', cycle:'매월 중순'},
   {href:'fuel/',     json:'data/fuel-surcharge.json', title:'국제선 유류할증료 (한국 출발)', desc:'대한항공·트리니티항공 거리 구간별 월별 추이와 대표 도시·국가 (원·달러)', cycle:'매월 15일 전후'},
+  {href:'fx/',       json:'data/usd-krw.json', title:'원/달러 환율 (USD/KRW)', desc:'하나은행 매매기준율(최종 고시) 영업일별 추이 · 연도별 겹쳐보기 · 월평균', cycle:'월간 자동화 때 함께 갱신', asofLab:'기준일'},
 ];
 const grid = document.getElementById('grid');
 BOARDS.forEach(b => {
@@ -49,7 +50,7 @@ BOARDS.forEach(b => {
   a.innerHTML = `<h2>${b.title}</h2><p>${b.desc}</p><div class="meta"><span class="asof">기준월 확인 중…</span><span>${b.cycle}</span></div>`;
   grid.appendChild(a);
   fetch(b.json, {cache:'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(j => { a.querySelector('.asof').textContent = `기준월 ${j.meta.as_of} · 갱신 ${j.meta.updated_at}`; })
+    .then(j => { a.querySelector('.asof').textContent = `${b.asofLab||'기준월'} ${j.meta.as_of} · 갱신 ${j.meta.updated_at}`; })
     .catch(() => { a.querySelector('.asof').textContent = '준비 중'; a.querySelector('.asof').style.color = 'var(--ink3)'; });
 });
 </script>

@@ -4,6 +4,9 @@
   python run_monthly.py --update   # 새 자료가 있는 것만 --update → 성공한 데이터만 커밋·푸시
   python run_monthly.py --update --no-push   # 커밋·푸시 없이 갱신만
 
+환율(usd-krw)은 영업일마다 새 값이 생기므로 --check(사전 점검) 통과 조건에는 넣지 않는다.
+다른 자료로 실행될 때 --update에서 함께 갱신된다(NO_TRIGGER).
+
 각 데이터셋 스크립트는 같은 규약을 따른다: --check (0 새 자료 / 1 없음 / 2 오류), --update (0 성공).
 stdout 마지막 줄은 JSON 요약.
 """
@@ -26,7 +29,9 @@ DATASETS = [
     ("airport-routes", "airportal_routes.py", ["data/airport-routes.json", "data/airport-routes-raw.json"], "주요 공항별 노선 분석"),
     ("region-country", "airportal_region.py", ["data/region-country.json", "data/region-country-raw.json"], "출발편 항공 통계 (국가·도시별)"),
     ("fuel-surcharge", "fuel_sync.py", ["data/fuel-surcharge.json"], "국제선 유류할증료 (한국 출발)"),
+    ("usd-krw", "fx_hana.py", ["data/usd-krw.json"], "원/달러 환율 (하나은행 매매기준율)"),
 ]
+NO_TRIGGER = {"usd-krw"}  # 새 값이 있어도 사전 점검을 통과시키지 않는 데이터셋
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 
 
@@ -67,7 +72,7 @@ def check_all():
 def main():
     checks = check_all()
     if "--check" in sys.argv:
-        new = [c["id"] for c in checks if c["status"] == "new"]
+        new = [c["id"] for c in checks if c["status"] == "new" and c["id"] not in NO_TRIGGER]
         print(json.dumps({"mode": "check", "new": new, "checks": checks}, ensure_ascii=False))
         sys.exit(0 if new else 1)
     if "--update" not in sys.argv:

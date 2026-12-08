@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>원/달러 환율</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#f5f7f8; --card:#ffffff; --card-2:#fafbfc;
+  --ink:#0f1419; --ink-2:#4a5561; --ink-3:#79838f;
+  --rule:#e3e7ea; --rule-2:#eef1f3;
+  --accent:#2a78d6; --accent-soft:#eaf2fc;
+  --up:#b3312f; --down:#1c62b8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#0a8fb0; --s9:#9a6a1f; --s10:#6b7785;
+  --grid:#edf0f2;
+  --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+    --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+    --rule:#272e36; --rule-2:#20262d;
+    --accent:#3987e5; --accent-soft:#16273c;
+    --up:#e66767; --down:#5aa0f0;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9; --s8:#3fb3d1; --s9:#c9a25a; --s10:#9aa7b5;
+    --grid:#232a31;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+  --rule:#272e36; --rule-2:#20262d;
+  --accent:#3987e5; --accent-soft:#16273c;
+  --up:#e66767; --down:#5aa0f0;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#2f9e2f; --s7:#9085e9; --s8:#3fb3d1; --s9:#c9a25a; --s10:#9aa7b5;
+  --grid:#232a31;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.num{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+header.top{border-bottom:1px solid var(--rule);background:var(--card)}
+.top-in{max-width:1120px;margin:0 auto;padding:36px 24px 26px}
+
+/* 최근 고시 + 연도 카드 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:26px}
+.kpi{background:var(--card);padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi .lab{font-size:12px;color:var(--ink-3);font-weight:600;display:flex;align-items:center;gap:8px}
+.kpi .val{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.kpi .val small{font-size:14px;color:var(--ink-2);margin-left:3px;font-weight:400}
+.kpi .sub{font-size:12.5px;color:var(--ink-2)}
+.kpi.latest{background:var(--accent-soft)}
+.kpi dl{margin:2px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
+.kpi dt{color:var(--ink-3);font-size:12px}
+.kpi dd{margin:0;text-align:right;font-size:13px}
+.kpi dd small{color:var(--ink-3);margin-left:6px}
+.sw{width:16px;height:4px;border-radius:2px;display:inline-block;flex:none}
+.up-c{color:var(--up)} .down-c{color:var(--down)}
+
+/* 카드 */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px 20px 14px;box-shadow:var(--shadow);margin-top:20px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.card .card-sub{font-size:12.5px;color:var(--ink-3);margin:0 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="false"]{color:var(--ink-3)}
+.chip[aria-pressed="false"] .sw{background:var(--rule)!important}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--card-2)}
+.seg button{font:inherit;font-size:12.5px;font-weight:500;padding:5px 12px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chartbox{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;font-size:12px;box-shadow:var(--shadow);min-width:170px;z-index:5}
+.tip .t{color:var(--ink-3);margin-bottom:4px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+.tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between;line-height:1.6}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+
+/* 월평균 표 */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule-2);text-align:right;white-space:nowrap}
+th{color:var(--ink-3);font-weight:500;font-size:12px;border-bottom-color:var(--rule)}
+th:first-child,td:first-child{text-align:left}
+td.hi{font-weight:600}
+tr.tot td{border-top:1px solid var(--rule);font-weight:600}
+footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
+.empty{color:var(--ink-3);padding:40px 0;text-align:center}
+@media (max-width:640px){
+  .wrap{padding:0 16px 64px}
+  .top-in{padding-left:16px;padding-right:16px}
+  .card{padding:14px 14px 10px}
+  .kpi .val{font-size:24px}
+}
+</style>
+</head>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
+<header class="top"><div class="top-in">
+  <div class="mh">
+    <div class="mh-eyebrow">USD/KRW Exchange Rate</div>
+    <h1 class="mh-title">원/달러 환율 (USD/KRW)</h1>
+    <div class="mh-sub" id="range">&nbsp;</div>
+    <div class="mh-src">영업일마다 마지막으로 고시된 매매기준율을 모아, 연도별 흐름을 1~12월 축에 겹쳐 보여 줍니다. 매매기준율은 송금·현찰 환율을 정할 때 기준이 되는 환율입니다.</div>
+    <div class="mh-src">출처: 하나은행 기업뱅킹 기간별 환율 조회 (USD, 고시회차 최종)</div>
+    <div class="mh-by">Prepared by EJ</div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="body"><p class="empty">불러오는 중…</p></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31], MOFF=[];MDAYS.reduce((a,d,i)=>(MOFF[i]=a,a+d),0);
+const doy=md=>{const m=+md.slice(0,2),d=+md.slice(3);return MOFF[m-1]+(m===2&&d===29?27.5:d-1);};
+const fmt=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const kd=s=>{const [y,m,d]=s.split('-');return `${y}년 ${+m}월 ${+d}일`;};
+const dot=s=>s.replace(/-/g,'.');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+fetch('../data/usd-krw.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(init).catch(e=>{
+  $('body').innerHTML='<p class="empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+'). 잠시 후 새로고침해 주세요.</p>';
+});
+
+function init(DOC){
+  const DATA=DOC.data.years, YEARS=Object.keys(DATA).sort(), LASTY=YEARS[YEARS.length-1];
+  // 연도 색: 첫 해부터 차례로 --s1, --s2 … (새해가 생겨도 코드 수정 없음)
+  const col=y=>`var(--s${YEARS.indexOf(y)%10+1})`;
+  const S={};YEARS.forEach(y=>{const pts=DATA[y].map(([md,v])=>({md,v,x:doy(md)}));const base=pts[0].v;pts.forEach(p=>p.i=(p.v/base-1)*100);S[y]=pts;});
+  const all=YEARS.flatMap(y=>S[y].map(p=>({d:y+'-'+p.md,v:p.v})));
+  const L=all[all.length-1], P=all[all.length-2], NDAYS=all.length;
+  $('range').textContent=`${dot(all[0].d)} – ${dot(L.d)} · 영업일 ${NDAYS.toLocaleString('ko-KR')}일`;
+
+  let on=new Set(YEARS), mode='abs';
+  try{const s=JSON.parse(localStorage.getItem('mdFxView'));if(s){const o=YEARS.filter(y=>s.on.includes(y)||!(s.all||[]).includes(y));if(o.length)on=new Set(o);mode=s.mode==='idx'?'idx':'abs';}}catch(e){}
+  const save=()=>{try{localStorage.setItem('mdFxView',JSON.stringify({on:[...on],all:YEARS,mode}))}catch(e){}};
+
+  /* 최근 고시 + 연도 카드 */
+  const dd=L.v-P.v;
+  const ybase=S[LASTY][0], ych=(L.v/ybase.v-1)*100;
+  let h='<section class="kpis" aria-label="최근 고시와 연도별 요약">';
+  h+=`<article class="kpi latest"><div class="lab">최근 고시 · ${dot(L.d)}</div>
+    <div class="val num">${fmt(L.v)}<small>원</small></div>
+    <div class="sub num"><span class="${dd>0?'up-c':dd<0?'down-c':''}">${dd>0?'▲':dd<0?'▼':'–'} ${fmt(Math.abs(dd))}</span> 전 영업일(${dot(P.d).slice(5)}) 대비</div>
+    <div class="sub num">연초(${dot(ybase.md)}) 대비 <span class="${ych>0?'up-c':'down-c'}">${ych>0?'+':''}${ych.toFixed(1)}%</span></div></article>`;
+  h+=YEARS.slice().reverse().map(y=>{const p=S[y];const vs=p.map(q=>q.v);const avg=vs.reduce((a,b)=>a+b)/vs.length;
+    const hi=p.reduce((a,b)=>b.v>a.v?b:a),lo=p.reduce((a,b)=>b.v<a.v?b:a),f=p[0],l=p[p.length-1],ch=(l.v/f.v-1)*100;
+    const part=y===LASTY&&l.md<'12-20';const endLbl=part?`최근 (${dot(l.md)})`:'연말';
+    return `<article class="kpi"><div class="lab"><span class="sw" style="background:${col(y)}"></span>${y}년${part?` · 1~${+l.md.slice(0,2)}월`:''}</div>
+      <dl><dt>평균</dt><dd class="num">${fmt(avg)}</dd>
+      <dt>최고</dt><dd class="num">${fmt(hi.v)}<small>${dot(hi.md)}</small></dd>
+      <dt>최저</dt><dd class="num">${fmt(lo.v)}<small>${dot(lo.md)}</small></dd>
+      <dt>${endLbl}</dt><dd class="num">${fmt(l.v)}</dd>
+      <dt>연초 대비</dt><dd class="num ${ch>0?'up-c':'down-c'}">${ch>0?'+':''}${ch.toFixed(1)}%</dd></dl></article>`;}).join('');
+  h+='</section>';
+
+  h+=`<section class="card"><h2>연도별 겹쳐보기</h2><p class="card-sub" id="chartSub"></p>
+    <div class="toolbar"><div class="chips" id="chips" role="group" aria-label="연도 표시"></div>
+      <div class="seg" role="group" aria-label="표시 방식"><button type="button" id="modeAbs">원/달러</button><button type="button" id="modeIdx">연초 대비 %</button></div></div>
+    <div class="chartbox" id="chartbox"><svg id="chart" role="img" aria-label="연도별 원/달러 매매기준율 겹침 선 그래프"></svg><div class="tip" id="tip" hidden></div></div></section>`;
+  h+=`<section class="card"><h2>월평균 매매기준율</h2><p class="card-sub">단위: 원 · 그 달 영업일 값의 평균 · 굵은 글씨는 그 달 가장 높은 해</p><div class="tblwrap"><table id="tbl"></table></div></section>`;
+  $('body').innerHTML=h;
+  $('foot').innerHTML=`출처: <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">하나은행 기업뱅킹 기간별 환율 조회</a> (USD, 고시회차 최종, 매매기준율). 영업일 기준 ${NDAYS.toLocaleString('ko-KR')}일 · 기준일 ${kd(L.d)} · 갱신 ${kd(DOC.meta.updated_at)} · 정리 EJ.`;
+
+  /* 연도 단추 · 표시 방식 */
+  const chips=$('chips');
+  YEARS.forEach(y=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.y=y;b.innerHTML=`<span class="sw" style="background:${col(y)}"></span>${y}`;
+    b.onclick=()=>{if(on.has(y)){if(on.size>1)on.delete(y);}else on.add(y);save();render();};chips.appendChild(b);});
+  $('modeAbs').onclick=()=>{mode='abs';save();render();};$('modeIdx').onclick=()=>{mode='idx';save();render();};
+
+  /* 그래프 */
+  const svg=$('chart'),tip=$('tip'),box=$('chartbox');
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  function niceTicks(lo,hi,n){const span=hi-lo,step0=span/n,mag=10**Math.floor(Math.log10(step0));const st=[1,2,2.5,5,10].map(s=>s*mag).find(s=>s>=step0);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(+v.toFixed(6));return out;}
+  function render(){
+    chips.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.y)));
+    $('modeAbs').setAttribute('aria-pressed',mode==='abs');$('modeIdx').setAttribute('aria-pressed',mode==='idx');
+    $('chartSub').textContent=mode==='abs'?'단위: 원 · 같은 날짜끼리 연도를 겹쳐 비교 · 연도 단추로 선을 켜고 끕니다':'각 연도 첫 영업일 값을 0%로 놓고 오르내린 비율';
+    const W=Math.max(320,box.clientWidth),H=W<600?300:420,M={t:16,r:W<600?50:72,b:34,l:W<600?48:58};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+    const key=mode==='abs'?'v':'i';
+    const vals=[...on].flatMap(y=>S[y].map(p=>p[key]));let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+    const ticks=niceTicks(lo,hi,6);lo=Math.min(lo,ticks[0]);hi=Math.max(hi,ticks[ticks.length-1]);
+    const sx=x=>M.l+x/364*(W-M.l-M.r),sy=v=>M.t+(1-(v-lo)/(hi-lo))*(H-M.t-M.b);
+    const g=el('g',{});
+    ticks.forEach(t=>{el('line',{x1:M.l,x2:W-M.r,y1:sy(t),y2:sy(t),stroke:mode==='idx'&&t===0?'var(--ink-3)':'var(--grid)','stroke-width':1},g);
+      const tx=el('text',{x:M.l-8,y:sy(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},g);
+      tx.textContent=mode==='abs'?t.toLocaleString('ko-KR'):(t>0?'+':'')+t+'%';});
+    for(let m=0;m<12;m++){const x=sx(MOFF[m]);if(m>0)el('line',{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:'var(--grid)','stroke-width':1},g);
+      if(W<600&&m%2)continue;
+      const tx=el('text',{x:sx(MOFF[m]+MDAYS[m]/2),y:H-M.b+20,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)'},g);tx.textContent=(m+1)+'월';}
+    el('line',{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:'var(--rule)'},g);
+    const labels=[];
+    YEARS.filter(y=>on.has(y)).forEach(y=>{const p=S[y];
+      el('path',{d:p.map((q,i)=>(i?'L':'M')+sx(q.x).toFixed(1)+','+sy(q[key]).toFixed(1)).join(''),fill:'none',stroke:col(y),'stroke-width':y===LASTY?2.25:1.75,'stroke-linejoin':'round','stroke-linecap':'round'});
+      const l=p[p.length-1];el('circle',{cx:sx(l.x),cy:sy(l[key]),r:4,fill:col(y),stroke:'var(--card)','stroke-width':2});
+      labels.push({y,x:sx(l.x)+8,ty:sy(l[key])});});
+    const LH=W<600?20:22;labels.sort((a,b)=>a.ty-b.ty);for(let i=1;i<labels.length;i++)if(labels[i].ty-labels[i-1].ty<LH+2&&Math.abs(labels[i].x-labels[i-1].x)<60)labels[i].ty=labels[i-1].ty+LH+2;
+    labels.forEach(Lb=>{const fs=W<600?11.5:13,bw=W<600?40:46,x=Math.min(Lb.x+2,W-bw-2);
+      el('rect',{x,y:Lb.ty-LH/2,width:bw,height:LH,rx:LH/2,fill:col(Lb.y)});
+      const t=el('text',{x:x+bw/2,y:Lb.ty+fs*0.36,'text-anchor':'middle','font-size':fs,'font-weight':700,fill:'#ffffff','font-family':'IBM Plex Mono, monospace'});t.textContent=Lb.y;});
+    const cross=el('line',{y1:M.t,y2:H-M.b,stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+    const dots=YEARS.map(y=>el('circle',{r:4.5,fill:col(y),stroke:'var(--card)','stroke-width':2,visibility:'hidden'}));
+    const hit=el('rect',{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b,fill:'transparent'});
+    const hide=()=>{tip.hidden=true;cross.setAttribute('visibility','hidden');dots.forEach(d=>d.setAttribute('visibility','hidden'));};
+    const move=cx=>{const r=svg.getBoundingClientRect();const px=(cx-r.left)*W/r.width;let x=(px-M.l)/(W-M.l-M.r)*364;x=Math.max(0,Math.min(364,x));
+      const rows=[];YEARS.forEach((y,k)=>{dots[k].setAttribute('visibility','hidden');if(!on.has(y))return;let best=null;for(const q of S[y]){if(!best||Math.abs(q.x-x)<Math.abs(best.x-x))best=q;}
+        if(best&&Math.abs(best.x-x)<=4){dots[k].setAttribute('cx',sx(best.x));dots[k].setAttribute('cy',sy(best[key]));dots[k].setAttribute('visibility','visible');rows.push({y,q:best});}});
+      if(!rows.length){hide();return;}
+      cross.setAttribute('x1',sx(x));cross.setAttribute('x2',sx(x));cross.setAttribute('visibility','visible');
+      let m=0;for(let i=0;i<12;i++)if(MOFF[i]<=x)m=i;const d=Math.floor(x-MOFF[m])+1;
+      tip.innerHTML=`<div class="t">${m+1}월 ${d}일 전후</div>`+rows.map(({y,q})=>`<div class="r"><span><span class="sw" style="background:${col(y)}"></span>${y}.${dot(q.md)}</span><span class="num">${fmt(q.v)}${mode==='idx'?` <small style="color:var(--ink-3)">${q.i>0?'+':''}${q.i.toFixed(1)}%</small>`:''}</span></div>`).join('');
+      tip.hidden=false;const bw=box.clientWidth,tw=tip.offsetWidth;const zx=sx(x)*r.width/W;let left=zx+14;if(left+tw>bw)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px';};
+    hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerleave',hide);
+    hit.addEventListener('pointerdown',e=>move(e.clientX));
+  }
+  render();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150);});
+
+  /* 월평균 표 */
+  const mo={};YEARS.forEach(y=>{mo[y]=Array.from({length:12},()=>[]);S[y].forEach(p=>mo[y][+p.md.slice(0,2)-1].push(p.v));});
+  const avg=a=>a.length?a.reduce((x,z)=>x+z)/a.length:null;
+  const n=YEARS.length, PREVY=YEARS[n-2];
+  const dc=df=>df==null?'var(--ink-3)':df>0?'var(--up)':'var(--down)';
+  const ds=df=>df==null?'–':(df>0?'+':'')+df.toFixed(1)+'%';
+  let t=`<thead><tr><th>월</th>${YEARS.map(y=>`<th><span class="sw" style="background:${col(y)};margin-right:6px;vertical-align:middle"></span>${y}</th>`).join('')}${n>1?`<th>${LASTY} vs ${PREVY}</th>`:''}</tr></thead><tbody>`;
+  for(let m=0;m<12;m++){const a=YEARS.map(y=>avg(mo[y][m]));const have=a.filter(v=>v!=null);const mx=have.length?Math.max(...have):null;
+    const df=n>1&&a[n-1]!=null&&a[n-2]!=null?(a[n-1]/a[n-2]-1)*100:null;
+    t+=`<tr><td>${m+1}월</td>${a.map(v=>`<td class="num${v!=null&&v===mx&&have.length>1?' hi':''}">${v==null?'–':fmt(v)}</td>`).join('')}${n>1?`<td class="num" style="color:${dc(df)}">${ds(df)}</td>`:''}</tr>`;}
+  const ya=YEARS.map(y=>avg(S[y].map(p=>p.v)));const ydf=n>1?(ya[n-1]/ya[n-2]-1)*100:null;
+  t+=`<tr class="tot"><td>연평균</td>${ya.map((v,i)=>`<td class="num">${fmt(v)}${YEARS[i]===LASTY&&S[LASTY][S[LASTY].length-1].md<'12-20'?' <small style="color:var(--ink-3);font-weight:400">(1~'+(+S[LASTY][S[LASTY].length-1].md.slice(0,2))+'월)</small>':''}</td>`).join('')}${n>1?`<td class="num" style="color:${dc(ydf)}">${ds(ydf)}</td>`:''}</tr></tbody>`;
+  $('tbl').innerHTML=t;
+}
+})();
+</script>
+</body>
+</html>
