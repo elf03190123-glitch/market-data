@@ -175,6 +175,56 @@ section{scroll-margin-top:58px;}
 @media(max-width:860px){.sb-nav{display:none}}
 @media(max-width:560px){.sb-now{white-space:normal;flex:1 1 100%}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* 목차(인덱스) 레이아웃 — 왼쪽 목차에서 고른 항목만 보여 준다 (2026-12-08 EJ) */
+.wrap,.top-in{max-width:1240px;}
+.ix-lay{display:grid;grid-template-columns:208px minmax(0,1fr);gap:30px;align-items:start;margin-top:26px;scroll-margin-top:64px;}
+.ix-main{min-width:0;}
+.ix-main > section:first-child{margin-top:0;}
+.ix-side{position:sticky;top:62px;max-height:var(--ix-vh,calc(100vh - 80px));overflow-y:auto;overscroll-behavior:contain;
+  background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:8px 0 6px;box-shadow:var(--shadow);}
+.ix-grp + .ix-grp{border-top:1px solid var(--rule-2);margin-top:4px;padding-top:4px;}
+.ix-a{display:flex;align-items:baseline;gap:8px;padding:5px 14px 5px 12px;font-size:12.5px;line-height:1.45;color:var(--ink-2);
+  text-decoration:none;border-left:2px solid transparent;}
+.ix-a em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink-3);flex:none;min-width:22px;}
+.ix-a.h{font-weight:600;color:var(--ink);font-size:13px;padding-top:7px;padding-bottom:6px;}
+.ix-a.h em{color:var(--accent);}
+.ix-a.sub{padding-left:22px;}
+.ix-a:hover{color:var(--accent);background:var(--card-2);}
+.ix-a.in{color:var(--ink);}
+.ix-a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600;}
+.ix-a.active em{color:var(--accent);}
+.ix-a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.ix-mode{display:flex;gap:0;margin:8px 12px 2px;padding-top:8px;border-top:1px solid var(--rule-2);}
+.ix-mode button{flex:1;font:inherit;font-size:11.5px;padding:5px 6px;border:1px solid var(--rule);background:var(--card-2);color:var(--ink-3);cursor:pointer;}
+.ix-mode button:first-child{border-radius:3px 0 0 3px;border-right:0;}
+.ix-mode button:last-child{border-radius:0 3px 3px 0;}
+.ix-mode button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card);}
+.ix-mode button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.ix-pager{display:none;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--rule);}
+.ix-one .ix-pager{display:flex;}
+.ix-pager a{display:flex;flex-direction:column;gap:2px;max-width:48%;padding:9px 14px;border:1px solid var(--rule);border-radius:3px;
+  background:var(--card);text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;}
+.ix-pager a span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
+.ix-pager a.nx{margin-left:auto;text-align:right;}
+.ix-pager a:hover{border-color:var(--accent);color:var(--accent);}
+.ix-pager a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ix-msel{display:none;align-items:center;gap:8px;flex:1 1 100%;}
+.ix-msel span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);flex:none;}
+.ix-msel select{flex:1;min-width:0;font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);
+  border:1px solid var(--rule);border-radius:3px;padding:6px 8px;}
+/* 한 항목씩 보기 */
+.ix-one .ix-hide{display:none!important;}
+.ix-one .ix-main section{margin-top:0;}
+.ix-one .ix-main .grid2{display:block;margin-top:0!important;}
+.ix-one .ix-main .card{margin-top:0;}
+/* 문서 만들기 캡처 중: 숨긴 항목도 화면 밖에서 그려 둔다 */
+.ix-cap .ix-hide{display:block!important;}
+.ix-cap .ix-main{position:absolute;left:-99999px;top:0;width:var(--ix-w,820px);}
+@media(max-width:860px){
+  .ix-lay{grid-template-columns:minmax(0,1fr);margin-top:18px;}
+  .ix-side{display:none;}
+  .ix-msel{display:flex;}
+}
 /* 견인 요인 주석 */
 .drv{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);display:grid;gap:7px;}
 .drv-r{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;font-size:12.5px;color:var(--ink-2);}
@@ -390,12 +440,7 @@ td.hl{background:var(--accent-soft);}
 
   <div class="stickybar">
     <span class="sb-now" id="sb-now"></span>
-    <nav class="sb-nav" id="sb-nav">
-      <a href="#s1" data-sec="s1"><em>01</em> 총량</a>
-      <a href="#s2" data-sec="s2"><em>02</em> 노선</a>
-      <a href="#s3" data-sec="s3"><em>03</em> 항공사</a>
-      <a href="#s4" data-sec="s4"><em>04</em> 정리</a>
-    </nav>
+    <label class="ix-msel"><span>목차</span><select id="ix-msel" aria-label="목차에서 항목 고르기"></select></label>
     <div class="seg sm" role="group" aria-label="출발 공항">
       <button type="button" data-ap="ALL" aria-pressed="true">전체</button>
       <button type="button" data-ap="ICN" aria-pressed="false">인천</button>
@@ -406,7 +451,12 @@ td.hl{background:var(--accent-soft);}
     </div>
   </div>
 
-  <div class="basis" id="kpi-basis" style="margin-top:26px">
+  <div class="ix-lay" id="ix-lay">
+  <aside class="ix-side" id="ix-side" aria-label="목차"></aside>
+  <div class="ix-main" id="ix-main">
+  <section id="s0">
+    <div class="sec-head"><span class="sec-n">00</span><h2>핵심 지표</h2></div>
+  <div class="basis" id="kpi-basis" style="margin-top:18px">
     <span class="basis-lab">집계 기간</span>
     <div class="seg sm" role="group" aria-label="집계 기간">
       <button type="button" data-kpi="yb" aria-pressed="false" data-plbl="yb"></button>
@@ -418,6 +468,7 @@ td.hl{background:var(--accent-soft);}
   </div>
 
   <div class="kpis" id="kpis"></div>
+  </section>
 
   <section id="s1">
     <div class="sec-head"><span class="sec-n">01</span><h2 id="h-s1">출발 총량</h2></div>
@@ -560,6 +611,9 @@ td.hl{background:var(--accent-soft);}
     <div class="sec-head"><span class="sec-n">04</span><h2>정리</h2></div>
     <div class="finds" id="finds"></div>
   </section>
+  <nav class="ix-pager" id="ix-pager" aria-label="이전·다음 항목"></nav>
+  </div>
+  </div>
 
   <div class="colophon">
     <span class="co-lab">Prepared by</span><span>EJ</span><span class="dot">·</span><span id="colo-upd"></span>
@@ -1612,24 +1666,177 @@ renderAll();
 let rt,lastW=window.innerWidth;
 window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;renderAll();}},450);});
 
-/* 섹션 내비 — 현재 위치 표시 (스크롤 위치 기준: 마지막으로 지나친 섹션) */
+/* ---------- 목차(인덱스) — 왼쪽 목차에서 고른 항목만 보여 준다 (2026-12-08 EJ) ----------
+   항목 = 00 핵심 지표 · 1.1~1.5 · 2.1~2.5 · 3.1~3.4 · 04 정리. 주소 #p1-2 처럼 항목을 가리킨다.
+   '전체 펼치기'를 고르면 예전처럼 한 페이지로 이어 보이고 목차는 이동 링크가 된다. */
+const IX_REDRAW={'1.2':renderSec1,'1.3':renderSec1,'1.4':renderSec1,'1.5':renderSec1,
+  '2.1':renderRouteTop30,'2.2':renderRouteTrend,'2.3':renderRouteAirline,
+  '3.1':renderKrShareChart,'3.2':renderAirType,'3.3':renderAirTop15,'3.4':renderAirlineTrend};
+const IX_SEC={s0:'핵심 지표',s1:'출발 총량',s2:'노선',s3:'항공사',s4:'정리'};
+let IX=[], ixCur=null, ixOne=true;
+try{ ixOne = localStorage.getItem(LS+'ixmode')!=='all'; }catch(e){}
+function ixBuild(){
+  IX=[];
+  ['s0','s1','s2','s3','s4'].forEach(sid=>{
+    const sec=document.getElementById(sid); if(!sec) return;
+    const n=sec.querySelector('.sec-n').textContent.trim();
+    const cards=[...sec.querySelectorAll('.card-title .card-n')].map(c=>c.closest('.card'));
+    if(!cards.length){ IX.push({id:String(+n), sec:sid, el:sec, num:n, h:true}); return; }
+    IX.push({id:null, sec:sid, num:n, h:true, grp:true});
+    cards.forEach(card=>{
+      const num=card.querySelector('.card-n').textContent.trim();
+      card.dataset.ix=num;
+      IX.push({id:num, sec:sid, el:card, num});
+    });
+  });
+}
+function ixLabel(it){
+  if(it.h) return IX_SEC[it.sec];
+  const t=it.el.querySelector('.card-title').cloneNode(true);
+  t.querySelector('.card-n').remove();
+  return t.textContent.trim();
+}
+const ixItems=()=>IX.filter(x=>x.id);
+const ixFind=id=>ixItems().find(x=>x.id===id);
+function ixRenderSide(){
+  const side=document.getElementById('ix-side'); if(!side) return;
+  const h=[]; let open=false;
+  IX.forEach(it=>{
+    if(it.h){ if(open) h.push('</div>'); h.push('<div class="ix-grp">'); open=true; }
+    const target=it.id || IX[IX.indexOf(it)+1].id;   // 섹션 제목 → 첫 하위 항목
+    h.push(`<a class="ix-a ${it.h?'h':'sub'}" href="#p${target.replace('.','-')}" data-go="${target}"${it.id?` data-ix-link="${it.id}"`:` data-ix-sec="${it.sec}"`}><em>${it.num}</em><span>${ixLabel(it)}</span></a>`);
+  });
+  if(open) h.push('</div>');
+  h.push('<div class="ix-mode" role="group" aria-label="보기 방식"><button type="button" data-ixmode="one">한 항목씩</button><button type="button" data-ixmode="all">전체 펼치기</button></div>');
+  side.innerHTML=h.join('');
+  const ms=document.getElementById('ix-msel');
+  if(ms){
+    let o='', grp=null;
+    IX.forEach(it=>{
+      if(it.grp){ if(grp) o+='</optgroup>'; grp=it; o+=`<optgroup label="${it.num} ${IX_SEC[it.sec]}">`; return; }
+      if(it.h){ if(grp){ o+='</optgroup>'; grp=null; } o+=`<option value="${it.id}">${it.num} ${ixLabel(it)}</option>`; return; }
+      o+=`<option value="${it.id}">${it.num} ${ixLabel(it)}</option>`;
+    });
+    if(grp) o+='</optgroup>';
+    ms.innerHTML=o;
+  }
+  ixMark();
+}
+function ixMark(){
+  const cur=ixFind(ixCur);
+  document.querySelectorAll('#ix-side .ix-a').forEach(a=>{
+    a.classList.toggle('active', !!a.dataset.ixLink && a.dataset.ixLink===ixCur);
+    a.classList.toggle('in', !!a.dataset.ixSec && !!cur && a.dataset.ixSec===cur.sec);
+    if(a.dataset.ixLink===ixCur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('#ix-side [data-ixmode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ixmode==='one')===ixOne)));
+  const ms=document.getElementById('ix-msel'); if(ms && ixCur) ms.value=ixCur;
+}
+function ixSetW(){
+  const m=document.getElementById('ix-main'); if(!m) return;
+  if(!document.body.classList.contains('ix-cap')) document.body.style.setProperty('--ix-w', m.clientWidth+'px');
+  const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  document.body.style.setProperty('--ix-vh', Math.max(240, Math.floor(window.innerHeight/z)-80)+'px');
+}
+// 숨겨져 있을 때 그린 그래프는 폭이 맞지 않으므로 보일 때 다시 그린다
+function ixFixCharts(it){
+  if(!it || !IX_REDRAW[it.id]) return false;
+  const bad=[...it.el.querySelectorAll('.chart-box')].some(b=>{
+    const s=b.querySelector('svg'); return s && b.clientWidth && Math.abs((+s.getAttribute('width')||0)-b.clientWidth)>2;
+  });
+  if(bad) IX_REDRAW[it.id]();
+  return bad;
+}
+function ixApply(scroll){
+  const it=ixFind(ixCur)||ixItems()[0]; ixCur=it.id;
+  document.body.classList.toggle('ix-one', ixOne);
+  document.querySelectorAll('#ix-main section, #ix-main [data-ix]').forEach(el=>{
+    const hide = ixOne && (el.tagName==='SECTION' ? el.id!==it.sec : el.dataset.ix!==it.id);
+    el.classList.toggle('ix-hide', hide);
+  });
+  ixSetW();
+  if(ixOne){
+    ixFixCharts(it);
+    const list=ixItems(), i=list.indexOf(it), pv=list[i-1], nx=list[i+1];
+    const lnk=(x,cls,lab)=>x?`<a class="${cls}" href="#p${x.id.replace('.','-')}" data-go="${x.id}"><span>${lab}</span>${x.num} ${ixLabel(x)}</a>`:'';
+    document.getElementById('ix-pager').innerHTML=lnk(pv,'pv','← 이전')+lnk(nx,'nx','다음 →');
+    if(scroll){
+      const lay=document.getElementById('ix-lay');
+      if(lay && lay.getBoundingClientRect().top<0) lay.scrollIntoView({block:'start'});
+    }
+  } else {
+    const seen=new Set();
+    ixItems().forEach(x=>{ const f=IX_REDRAW[x.id]; if(f && !seen.has(f) && ixFixCharts(x)) seen.add(f); });
+    if(scroll){ (it.h ? document.getElementById(it.sec) : it.el).scrollIntoView({block:'start'}); }
+  }
+  ixMark();
+}
+function ixGo(id, push){
+  if(!ixFind(id)) return;
+  ixCur=id;
+  const h='#p'+id.replace('.','-');
+  if(location.hash!==h){ try{ history[push&&ixOne?'pushState':'replaceState'](null,'',h); }catch(e){} }
+  ixApply(true);
+}
+function ixFromHash(){
+  const m=/^#(?:p(\d)(?:-(\d))?|s(\d))$/.exec(location.hash||'');
+  if(!m) return null;
+  if(m[3]){ const s='s'+m[3]; const f=ixItems().find(x=>x.sec===s); return f&&f.id; }
+  return m[2]? m[1]+'.'+m[2] : m[1];
+}
+// 문서 만들기(그래프 캡처) 동안에는 숨긴 항목도 화면 밖에서 그려 둔다
+function ixCapBegin(){
+  if(!ixOne || document.body.classList.contains('ix-cap')) return false;
+  const lay=document.getElementById('ix-lay');
+  ixSetW();
+  lay.style.minHeight=lay.offsetHeight+'px';
+  document.body.classList.add('ix-cap');
+  ixItems().forEach(it=>{ if(it.id!==ixCur && IX_REDRAW[it.id] && it.el.querySelector('.chart-box svg')){
+    const b=it.el.querySelector('.chart-box'); const s=b.querySelector('svg');
+    if(Math.abs((+s.getAttribute('width')||0)-b.clientWidth)>2) IX_REDRAW[it.id]();
+  }});
+  return true;
+}
+function ixCapEnd(){
+  if(!document.body.classList.contains('ix-cap')) return;
+  document.body.classList.remove('ix-cap');
+  document.getElementById('ix-lay').style.minHeight='';
+}
 (function(){
-  const links=[...document.querySelectorAll('.sb-nav a')];
-  if(!links.length) return;
-  const secs=links.map(a=>({a, el:document.getElementById(a.dataset.sec)})).filter(x=>x.el);
+  ixBuild();
+  ixCur=ixFromHash()||'0';
+  ixRenderSide();
+  ixApply(!!location.hash);
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[data-go]');
+    if(a){ e.preventDefault(); ixGo(a.dataset.go, true); return; }
+    const b=e.target.closest('#ix-side [data-ixmode]');
+    if(b){
+      const one=b.dataset.ixmode==='one'; if(one===ixOne) return;
+      ixOne=one; try{ localStorage.setItem(LS+'ixmode', one?'one':'all'); }catch(e2){}
+      ixApply(true);
+    }
+  });
+  const ms=document.getElementById('ix-msel');
+  if(ms) ms.addEventListener('change',()=>ixGo(ms.value, true));
+  addEventListener('popstate',()=>{ const id=ixFromHash()||'0'; if(id!==ixCur){ ixCur=id; ixApply(true); } });
+  addEventListener('hashchange',()=>{ const id=ixFromHash(); if(id && id!==ixCur){ ixCur=id; ixApply(true); } });
+  // 공항·기간을 바꾸면 제목(2.4·2.5 등)이 바뀔 수 있어 목차 글자를 다시 맞춘다
+  const _ra=renderAll;
+  renderAll=function(){ _ra(); if(ixOne) ixFixCharts(ixFind(ixCur)); ixRenderSide(); };
+  // 전체 펼치기: 스크롤 위치로 현재 항목 표시
   let tick=false;
   function spy(){
-    tick=false;
-    let cur=secs[0];
-    for(const s of secs) if(s.el.getBoundingClientRect().top<=80) cur=s;
-    // 문서 끝에 닿으면 마지막 섹션을 활성으로
+    tick=false; ixSetW();
+    if(ixOne) return;
+    let cur=ixItems()[0];
+    for(const it of ixItems()){ const el=it.h?document.getElementById(it.sec):it.el; if(el.getBoundingClientRect().top<=90) cur=it; }
     const de=document.documentElement;
-    if(window.innerHeight+window.scrollY>=Math.max(de.scrollHeight,document.body.scrollHeight)-4) cur=secs[secs.length-1];
-    links.forEach(a=>a.classList.toggle('active', a===cur.a));
+    if(window.innerHeight+window.scrollY>=Math.max(de.scrollHeight,document.body.scrollHeight)-4) cur=ixItems().slice(-1)[0];
+    if(cur.id!==ixCur){ ixCur=cur.id; ixMark(); try{ history.replaceState(null,'','#p'+cur.id.replace('.','-')); }catch(e){} }
   }
   addEventListener('scroll',()=>{ if(!tick){tick=true;requestAnimationFrame(spy);} },{passive:true});
   addEventListener('resize',()=>{ if(!tick){tick=true;requestAnimationFrame(spy);} });
-  spy();
 })();
 
 </script>
@@ -2212,11 +2419,14 @@ function captureOneChart(elId){
 function captureCharts(elIds){
  var need=elIds.filter(function(k){return !IMGCACHE[k];});
  if(!need.length)return Promise.resolve(IMGCACHE);
+ /* 목차 '한 항목씩' 보기에서는 숨긴 그래프도 캡처할 수 있게 잠시 화면 밖에 그린다 */
+ var cap=window.ixCapBegin?ixCapBegin():false;
+ function done(){ if(cap) ixCapEnd(); return IMGCACHE; }
  return ensureH2C().then(function(){
   return need.reduce(function(p,k){
    return p.then(function(){return captureOneChart(k).then(function(r){IMGCACHE[k]=r;});});
   },Promise.resolve());
- }).then(function(){return IMGCACHE;}).catch(function(){return IMGCACHE;});
+ }).then(done).catch(done);
 }
 function resetChartCache(){IMGCACHE={};}
 function doPdf(){
