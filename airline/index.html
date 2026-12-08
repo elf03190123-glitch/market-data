@@ -199,6 +199,22 @@ tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-detail-tr:hover td{background:var(--surface-2);}
 #dataTable tbody tr.row-expanded td{background:var(--accent-wash);}
 td.name-cell{font-family:"Noto Sans KR",sans-serif;display:flex;align-items:center;gap:8px;}
+/* 04 표 — 골라서 비교 (2~5개, 2026-12-09 EJ) */
+.cmp-ck{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer;}
+.cmp-ck:disabled{cursor:not-allowed;opacity:.35;}
+.cmp-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+.cmp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;padding:9px 12px;border:1px dashed var(--border);border-radius:9px;font-size:12.5px;color:var(--text-secondary);}
+.cmp-bar.on{border-style:solid;border-color:var(--accent);background:var(--accent-wash);}
+.cmp-bar .cmp-lab{font-weight:700;color:var(--text-primary);}
+.cmp-bar .chips{margin:0;}
+.cmp-bar .cmp-n{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--text-muted);}
+.cmp-bar .cmp-act{margin-left:auto;display:flex;gap:6px;}
+.cmp-go{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;}
+.cmp-go:disabled{opacity:.4;cursor:not-allowed;}
+.cmp-msg{color:var(--bad);font-weight:600;}
+.cmp-chart{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.cmp-chart[hidden]{display:none;}
+.cmp-chart-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px;font-size:13px;}
 td.name-cell .cat-tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);font-family:"IBM Plex Mono",monospace;}
 td.name-cell .cat-tag.iata-tag{color:var(--accent);background:var(--accent-wash);border-color:var(--accent);font-size:10px;min-width:22px;text-align:center;}
 th.sortable{cursor:pointer;user-select:none;}
@@ -396,9 +412,15 @@ footer.note{color:var(--text-muted);font-size:11.5px;margin-top:18px;text-align:
           <button data-cat="domestic">국적사</button>
           <button data-cat="foreign">외항사</button>
           <button data-cat="selected">선택된 항공사만</button>
+          <button data-cat="compare" id="tableCmpBtn">골라서 비교</button>
         </div>
       </div>
+      <div class="cmp-bar" id="cmpBar" aria-live="polite"></div>
       <div class="table-scroll"><table id="dataTable"></table></div>
+      <div class="cmp-chart" id="cmpChartBox" hidden>
+        <div class="cmp-chart-h"><b>비교 항공사 월별 여객 추이</b><span class="hint" id="cmpChartHint"></span></div>
+        <div class="chart-wrap" id="cmpChartWrap"></div>
+      </div>
     </div>
   </div>
 
@@ -922,12 +944,67 @@ var tablePeriodMode = 'recent'; // 'recent' | 'yearly'
 var tableSortCol = RECENT_PERIODS.length ? RECENT_PERIODS[RECENT_PERIODS.length-1].key : 'name';
 var tableSortDir = -1;
 var tableExpandedFull = null;
+/* 골라서 비교 — 표 왼쪽 체크박스로 2~5개를 고른 뒤 「비교 보기」 (2026-12-09 EJ) */
+var CMP_MIN = 2, CMP_MAX = 5;
+var cmpSel = [];          // 고른 항공사 full 키, 고른 순서
+var cmpMsg = '';
+function cmpColor(full){ var i = cmpSel.indexOf(full); return i<0 ? null : 'var('+SERIES_COLORS[i % SERIES_COLORS.length]+')'; }
+function setTableCat(cat){
+  tableCatFilter = cat;
+  document.querySelectorAll('#tableCatSeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-cat')===cat); });
+}
+function toggleCmp(full){
+  var i = cmpSel.indexOf(full);
+  if(i>=0) cmpSel.splice(i,1);
+  else { if(cmpSel.length>=CMP_MAX){ cmpMsg='최대 '+CMP_MAX+'개까지 비교할 수 있습니다.'; renderCmpBar(); return; } cmpSel.push(full); }
+  cmpMsg = '';
+  if(tableCatFilter==='compare' && cmpSel.length<CMP_MIN){ setTableCat('all'); }
+  renderDataTable();
+}
+function renderCmpBar(){
+  var bar = document.getElementById('cmpBar'); if(!bar) return;
+  var inCmp = tableCatFilter==='compare';
+  var btn = document.getElementById('tableCmpBtn');
+  if(btn) btn.textContent = cmpSel.length ? '골라서 비교 ('+cmpSel.length+')' : '골라서 비교';
+  bar.classList.toggle('on', inCmp);
+  if(!cmpSel.length){
+    bar.innerHTML = '<span>표 왼쪽 체크박스로 항공사를 <b>'+CMP_MIN+'~'+CMP_MAX+'개</b> 고른 뒤 「비교 보기」를 누르면 고른 항공사만 나란히 비교합니다.</span>'+
+      (cmpMsg?'<span class="cmp-msg">'+cmpMsg+'</span>':'');
+    return;
+  }
+  var chips = cmpSel.map(function(full){
+    var a = airlineByFull(full); if(!a) return '';
+    return '<div class="chip"><span class="dot" style="background:'+cmpColor(full)+'"></span>'+escapeHtml(a.name)+
+      '<button type="button" data-cmp-rm="'+encodeURIComponent(full)+'" aria-label="비교에서 빼기">×</button></div>';
+  }).join('');
+  bar.innerHTML = '<span class="cmp-lab">'+(inCmp?'비교 중':'비교할 항공사')+'</span><div class="chips">'+chips+'</div>'+
+    '<span class="cmp-n">'+cmpSel.length+'/'+CMP_MAX+'</span>'+
+    (cmpMsg?'<span class="cmp-msg">'+cmpMsg+'</span>':(cmpSel.length<CMP_MIN?'<span>'+(CMP_MIN-cmpSel.length)+'개 더 고르세요</span>':''))+
+    '<span class="cmp-act">'+
+      (inCmp ? '<button type="button" class="clear-btn" data-cmp="back">전체 목록으로</button>'
+             : '<button type="button" class="cmp-go" data-cmp="go"'+(cmpSel.length<CMP_MIN?' disabled':'')+'>비교 보기</button>')+
+      '<button type="button" class="clear-btn" data-cmp="clear">선택 해제</button></span>';
+}
+function renderCmpChart(){
+  var box = document.getElementById('cmpChartBox'); if(!box) return;
+  var on = tableCatFilter==='compare' && cmpSel.length>=CMP_MIN;
+  box.hidden = !on;
+  if(!on) return;
+  var container = document.getElementById('cmpChartWrap');
+  var series = cmpSel.map(function(full){ var a = airlineByFull(full); return {name:a.name, color:cmpColor(full), values:a.values}; });
+  buildLineChart({labels: MONTHS, series: series, width: 1100, height: 300, containerEl: container});
+  container.insertAdjacentHTML('beforeend', '<div class="legend-row">'+series.map(function(s,i){
+    return '<div class="legend-item" data-idx="'+i+'"><span class="swatch" style="background:'+s.color+'"></span>'+escapeHtml(s.name)+'</div>'; }).join('')+'</div>');
+  attachLegendHighlight(container);
+  document.getElementById('cmpChartHint').textContent = MONTHS[0]+' ~ '+MONTHS[MONTHS.length-1]+' · 선에 마우스를 올리면 월별 수치';
+}
 
 function renderDataTable(){
   var rows = AIRLINES.filter(function(a){
     if(tableCatFilter==='domestic' && a.category!=='domestic') return false;
     if(tableCatFilter==='foreign' && a.category!=='foreign') return false;
     if(tableCatFilter==='selected' && trendSelected.indexOf(a.full)<0) return false;
+    if(tableCatFilter==='compare') return cmpSel.indexOf(a.full)>=0;   // 비교 중엔 검색어와 무관하게 고른 항공사만
     return matchAirline(a, tableSearchQ);
   }).slice();
 
@@ -947,6 +1024,7 @@ function renderDataTable(){
     return lastI>=0 && a._periods[lastI].value!=null ? a._periods[lastI].value : -Infinity;
   }
   rows.sort(function(a,b){
+    if(tableSortCol==='__cmp') return cmpSel.indexOf(a.full)-cmpSel.indexOf(b.full);   // 비교 시작 시 고른 순서
     var va = sortVal(a), vb = sortVal(b);
     if(typeof va === 'string') return va.localeCompare(vb) * tableSortDir * -1;
     return (va-vb) * tableSortDir;
@@ -974,7 +1052,10 @@ function renderDataTable(){
       return valCell + yoyCell;
     }).join('');
     var rowHtml = '<tr data-full="'+encodeURIComponent(a.full)+'" class="'+(a.full===tableExpandedFull?'row-expanded':'')+'">' +
-      '<td class="name-cell"><span class="cat-tag iata-tag">'+escapeHtml(iataCode(a))+'</span>'+escapeHtml(a.name)+' <span style="color:var(--text-muted);font-weight:400;">'+escapeHtml(a.code)+'</span></td>' +
+      '<td class="name-cell"><input type="checkbox" class="cmp-ck" data-cmp-full="'+encodeURIComponent(a.full)+'" aria-label="'+escapeHtml(a.name)+' 비교에 넣기"'+
+        (cmpSel.indexOf(a.full)>=0?' checked':(cmpSel.length>=CMP_MAX?' disabled title="최대 '+CMP_MAX+'개"':''))+'>'+
+        (cmpColor(a.full)?'<span class="cmp-dot" style="background:'+cmpColor(a.full)+'"></span>':'')+
+        '<span class="cat-tag iata-tag">'+escapeHtml(iataCode(a))+'</span>'+escapeHtml(a.name)+' <span style="color:var(--text-muted);font-weight:400;">'+escapeHtml(a.code)+'</span></td>' +
       cellsHtml +
       '</tr>';
     if(a.full === tableExpandedFull){
@@ -986,7 +1067,9 @@ function renderDataTable(){
   var tableEl = document.getElementById('dataTable');
   tableEl.innerHTML = thead + tbody;
   var periodLabelSummary = periods.map(function(p){ return p.label; }).join(' · ');
-  document.getElementById('trendTableHint').textContent = rows.length + '개 항공사 표시 · '+periodLabelSummary+' 실적 + 전년동기대비(YoY) · 열 헤더 클릭시 정렬 · 행 클릭시 연도별·월별 그래프';
+  document.getElementById('trendTableHint').textContent = rows.length + '개 항공사 표시 · '+periodLabelSummary+' 실적 + 전년동기대비(YoY) · 열 헤더 클릭시 정렬 · 행 클릭시 연도별·월별 그래프 · 체크박스로 2~5개 골라 비교';
+  renderCmpBar();
+  renderCmpChart();
 
   var expandedWrap = document.getElementById('rowDetailChartWrap');
   if(expandedWrap){
@@ -1368,6 +1451,10 @@ document.getElementById('tableSearch').addEventListener('input', function(e){
 document.getElementById('tableCatSeg').addEventListener('click', function(e){
   var btn = e.target.closest('button[data-cat]');
   if(!btn) return;
+  if(btn.getAttribute('data-cat')==='compare'){
+    if(cmpSel.length<CMP_MIN){ cmpMsg='먼저 표 왼쪽 체크박스로 '+CMP_MIN+'개 이상 고르세요.'; renderCmpBar(); return; }
+    cmpMsg=''; setTableCat('compare'); tableSortCol='__cmp'; tableExpandedFull=null; renderDataTable(); return;
+  }
   tableCatFilter = btn.getAttribute('data-cat');
   document.querySelectorAll('#tableCatSeg button').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
@@ -1386,6 +1473,8 @@ document.getElementById('tablePeriodSeg').addEventListener('click', function(e){
 });
 
 document.getElementById('dataTable').addEventListener('click', function(e){
+  var ck = e.target.closest('input.cmp-ck');
+  if(ck){ toggleCmp(decodeURIComponent(ck.getAttribute('data-cmp-full'))); return; }   // 체크박스는 행 펼치기와 따로
   var tr = e.target.closest('tr[data-full]');
   if(!tr){ return; }
   var full = decodeURIComponent(tr.getAttribute('data-full'));
@@ -1393,6 +1482,16 @@ document.getElementById('dataTable').addEventListener('click', function(e){
   renderDataTable();
 });
 
+document.getElementById('cmpBar').addEventListener('click', function(e){
+  var rm = e.target.closest('button[data-cmp-rm]');
+  if(rm){ toggleCmp(decodeURIComponent(rm.getAttribute('data-cmp-rm'))); return; }
+  var b = e.target.closest('button[data-cmp]'); if(!b) return;
+  var k = b.getAttribute('data-cmp');
+  if(k==='go' && cmpSel.length>=CMP_MIN){ cmpMsg=''; setTableCat('compare'); tableSortCol='__cmp'; tableExpandedFull=null; }
+  else if(k==='back'){ setTableCat('all'); var ps = tablePeriodMode==='yearly' ? YEARLY_FULL_PERIODS : RECENT_PERIODS; tableSortCol = ps.length ? ps[ps.length-1].key : 'name'; tableSortDir=-1; }
+  else if(k==='clear'){ cmpSel=[]; cmpMsg=''; if(tableCatFilter==='compare') setTableCat('all'); }
+  renderDataTable();
+});
 document.getElementById('yearlySearch').addEventListener('input', function(e){
   yearlySearchQ = e.target.value.trim();
   renderYearlyList();
@@ -1528,7 +1627,7 @@ function periodShortEN(p){
  return MONTH_EN[p.startM-1]+'-'+MONTH_EN[p.endM-1];
 }
 function docAirlineCatLabel(){
- return tableCatFilter==='domestic'?LB('국적사','Domestic'):tableCatFilter==='foreign'?LB('외항사','Foreign'):tableCatFilter==='selected'?LB('선택된 항공사','Selected'):LB('전체','All');
+ return tableCatFilter==='domestic'?LB('국적사','Domestic'):tableCatFilter==='foreign'?LB('외항사','Foreign'):tableCatFilter==='selected'?LB('선택된 항공사','Selected'):tableCatFilter==='compare'?LB('비교 항공사','Compared'):LB('전체','All');
 }
 function docKpiTable(){
  var n=MONTHS.length;
@@ -1561,6 +1660,7 @@ function docAirlineAutoList(){
   if(tableCatFilter==='domestic')return a.category==='domestic';
   if(tableCatFilter==='foreign')return a.category==='foreign';
   if(tableCatFilter==='selected')return trendSelected.indexOf(a.full)>=0;
+  if(tableCatFilter==='compare')return cmpSel.indexOf(a.full)>=0;
   return true;
  });
  return rows.slice().sort(function(a,b){
