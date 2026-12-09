@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>방한 외래객 통계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#f5f7f8; --card:#ffffff; --card-2:#fafbfc;
+  --ink:#0f1419; --ink-2:#4a5561; --ink-3:#79838f;
+  --rule:#e3e7ea; --rule-2:#eef1f3;
+  --accent:#2a78d6; --accent-soft:#eaf2fc;
+  --up:#b3312f; --down:#1c62b8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#8a5cd1; --s5:#d1a21f; --s6:#d0457f; --base:#9aa3ad;
+  --bar:#2a78d6; --bar-soft:#a9c8ee;
+  --grid:#edf0f2;
+  --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+    --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+    --rule:#272e36; --rule-2:#20262d;
+    --accent:#3987e5; --accent-soft:#16273c;
+    --up:#e66767; --down:#5aa0f0;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9b72e0; --s5:#c99a1a; --s6:#d9628f; --base:#66707b;
+    --bar:#3987e5; --bar-soft:#2b4b72;
+    --grid:#232a31;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+  --rule:#272e36; --rule-2:#20262d;
+  --accent:#3987e5; --accent-soft:#16273c;
+  --up:#e66767; --down:#5aa0f0;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9b72e0; --s5:#c99a1a; --s6:#d9628f; --base:#66707b;
+  --bar:#3987e5; --bar-soft:#2b4b72;
+  --grid:#232a31;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.num{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+header.top{border-bottom:1px solid var(--rule);background:var(--card)}
+.top-in{max-width:1120px;margin:0 auto;padding:36px 24px 26px}
+
+/* 핵심 지표 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:26px}
+.kpi{background:var(--card);padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi .lab{font-size:12px;color:var(--ink-3);font-weight:600}
+.kpi .val{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.kpi .val small{font-size:14px;color:var(--ink-2);margin-left:4px;font-weight:400;font-family:"IBM Plex Sans KR",-apple-system,"Malgun Gothic",sans-serif}
+.kpi .sub{font-size:12.5px;color:var(--ink-2)}
+.kpi.hl{background:var(--accent-soft)}
+.up-c{color:var(--up)} .down-c{color:var(--down)}
+.sw{width:16px;height:4px;border-radius:2px;display:inline-block;flex:none}
+.sw.dash{background:repeating-linear-gradient(90deg,var(--base) 0 5px,transparent 5px 8px)!important}
+.sq{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+
+/* 섹션 탭 */
+.ix-bar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--rule);margin-top:28px;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:6px 16px}
+.ix-tabs{display:flex;gap:0;flex-wrap:wrap}
+.ix-tabs a{display:inline-flex;align-items:baseline;gap:8px;padding:13px 18px 11px;font-size:15px;font-weight:500;color:var(--ink-3);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.ix-tabs a em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.05em}
+.ix-tabs a:hover{color:var(--accent)}
+.ix-tabs a[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.ix-tabs a[aria-selected="true"] em{color:var(--accent)}
+.ix-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ix-hide{display:none!important}
+.ctl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);align-self:center}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rule);border-radius:3px;background:var(--card);color:var(--ink)}
+input[type=search]{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rule);border-radius:3px;background:var(--card);color:var(--ink);width:170px}
+select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* 카드 */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px 20px 14px;box-shadow:var(--shadow);margin-top:20px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.card h2 em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:12px;color:var(--accent);margin-right:8px;font-weight:600}
+.card .card-sub{font-size:12.5px;color:var(--ink-3);margin:0 0 12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--card-2)}
+.seg button{font:inherit;font-size:12.5px;font-weight:500;padding:5px 12px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pill{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:999px;padding:3px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pill.y{font-family:"IBM Plex Mono",monospace}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.y[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--ink-3)}
+.pill.y .sw{width:12px}
+.pill.y[aria-pressed="false"] .sw{opacity:.25}
+.toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}
+.toolrow .pills{margin:0}
+.chartbox{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;font-size:12px;box-shadow:var(--shadow);min-width:180px;z-index:5}
+.tip .t{color:var(--ink-3);margin-bottom:4px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+.tip .r{display:flex;align-items:center;gap:10px;justify-content:space-between;line-height:1.6}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--card-2);border:1px solid var(--rule-2);border-radius:3px;padding:10px 12px;margin:0 0 12px;line-height:1.6}
+
+/* 지역 막대 */
+.rbars{display:grid;grid-template-columns:minmax(110px,150px) 1fr auto auto;gap:8px 12px;align-items:center;font-size:13px}
+.rbars .nm{color:var(--ink)}
+.rbars .tr{height:14px;background:var(--rule-2);border-radius:2px;overflow:hidden}
+.rbars .tr i{display:block;height:100%;background:var(--bar);border-radius:2px}
+.rbars .v{text-align:right}
+.rbars .g{text-align:right;min-width:64px}
+
+/* 표 */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule-2);text-align:right;white-space:nowrap}
+th{color:var(--ink-3);font-weight:500;font-size:12px;border-bottom-color:var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th.l,td.l{text-align:left}
+tr.tot td{border-top:1px solid var(--rule);font-weight:600}
+tr.sub td{color:var(--ink-2)}
+td.muted{color:var(--ink-3)}
+td.cur{font-weight:700}
+table.rank{min-width:860px}
+table.rank th[data-sort]{cursor:pointer;user-select:none}
+table.rank th[data-sort]:hover{color:var(--accent)}
+table.rank th[aria-sort]{color:var(--ink)}
+table.rank th[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+table.rank th[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
+table.rank tbody tr{cursor:pointer}
+table.rank tbody tr:hover td{background:var(--accent-soft)}
+.share{display:inline-block;height:6px;background:var(--bar-soft);border-radius:2px;vertical-align:middle;margin-right:6px}
+table.yr{min-width:900px}
+table.yr td,table.yr th{padding:7px 8px}
+.more{margin-top:10px}
+.btn{font:inherit;font-size:12.5px;font-weight:500;border:1px solid var(--rule);background:var(--card-2);color:var(--ink-2);border-radius:3px;padding:5px 12px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:0 0 14px}
+.dk div{background:var(--card-2);padding:10px 14px}
+.dk b{display:block;font-size:20px;font-weight:500;font-family:"IBM Plex Mono",monospace;margin-top:2px}
+.dk span{font-size:12px;color:var(--ink-3)}
+.dk small{font-size:12px;color:var(--ink-2)}
+footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
+.empty{color:var(--ink-3);padding:40px 0;text-align:center}
+@media (max-width:860px){
+  .ix-tabs{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ix-tabs::-webkit-scrollbar{display:none}
+  .ix-tabs a{padding:10px 12px 9px;font-size:13.5px;gap:5px}
+  .ix-tabs a em{font-size:10px}
+  .ix-bar .ctl{margin:0 0 8px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px 64px}
+  .top-in{padding-left:16px;padding-right:16px}
+  .card{padding:14px 14px 10px}
+  .kpi .val{font-size:24px}
+  .rbars{grid-template-columns:96px 1fr auto;font-size:12.5px}
+  .rbars .g{grid-column:3;min-width:0}
+  .rbars .v{display:none}
+  input[type=search]{width:140px}
+}
+</style>
+</head>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
+<header class="top"><div class="top-in">
+  <div class="mh">
+    <div class="mh-eyebrow">Inbound Visitors to Korea</div>
+    <h1 class="mh-title">방한 외래객 — 국적별 입국자</h1>
+    <div class="mh-sub" id="range">&nbsp;</div>
+    <div class="mh-src">한국에 들어온 외국인(교포 포함)을 국적별로 모았습니다. 월별은 2015년 1월부터, 연간은 1984년부터입니다. 입국 목적(관광·업무·유학 등) 구분은 없습니다.</div>
+    <div class="mh-src">출처: 한국관광공사 한국관광 데이터랩 「전체국가통계」(입국) — 법무부 출입국 자료를 바탕으로 한 한국관광통계.</div>
+    <div class="mh-by">Prepared by EJ</div>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="기준월 요약"><p class="empty">불러오는 중…</p></section>
+
+  <div class="ix-bar" id="ix-bar">
+    <nav class="ix-tabs" id="ix-tabs" role="tablist" aria-label="섹션">
+      <a href="#t1" data-tab="s1" role="tab"><em>01</em>전체 추이</a>
+      <a href="#t2" data-tab="s2" role="tab"><em>02</em>지역별</a>
+      <a href="#t3" data-tab="s3" role="tab"><em>03</em>국가별 순위</a>
+      <a href="#t4" data-tab="s4" role="tab"><em>04</em>국가 상세</a>
+    </nav>
+    <label class="ctl">기준월 <select id="month" aria-label="기준월"></select></label>
+  </div>
+
+  <div id="s1" class="ix-sec">
+    <section class="card"><h2><em>1.1</em>월별 입국자, 연도별 겹쳐보기</h2>
+      <p class="card-sub">단위: 명 · 전체(외래객 + 교포) · 점선은 코로나 이전 기준선 2019년 · 연도를 눌러 켜고 끌 수 있습니다</p>
+      <div class="pills" id="t-years" role="group" aria-label="겹쳐 볼 연도"></div>
+      <div class="chartbox" id="t-box"><svg id="t-chart" role="img" aria-label="월별 입국자 연도별 선 그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>1.2</em>연간 입국자</h2>
+      <p class="card-sub">단위: 만 명 · 전체(외래객 + 교포) · 마지막 막대(옅은 색)는 올해 기준월까지 누계</p>
+      <div class="chartbox" id="a-box"><svg id="a-chart" role="img" aria-label="연간 입국자 막대그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>1.3</em>월별 입국자 표</h2>
+      <p class="card-sub">단위: 명 · 증감률은 전년 같은 달 대비 · 회복률은 2019년 같은 달 = 100% · 연도를 고르면 그해 달이 나옵니다</p>
+      <div class="pills" id="m-years" role="group" aria-label="연도"></div>
+      <div id="m-tables"></div>
+    </section>
+  </div>
+
+  <div id="s2" class="ix-sec">
+    <section class="card"><h2><em>2.1</em>지역별 입국자 · <span class="mlab"></span></h2>
+      <p class="card-sub">막대 = 그달 입국자 · 오른쪽 = 전년 같은 달 대비 · 아시아는 중동·중앙아시아를 뺀 값</p>
+      <div class="rbars" id="r-bars"></div>
+    </section>
+    <section class="card"><h2><em>2.2</em>지역별 표 · <span class="mlab"></span></h2>
+      <p class="card-sub">단위: 명 · 점유율은 전체 입국자 대비 · 누계는 그해 1월부터 기준월까지</p>
+      <div class="tblwrap"><table id="r-table"></table></div>
+    </section>
+    <section class="card"><h2><em>2.3</em>지역별 연간 입국자</h2>
+      <p class="card-sub">단위: 명 · 올해는 기준월까지 누계</p>
+      <div class="tblwrap"><table id="r-annual"></table></div>
+    </section>
+  </div>
+
+  <div id="s3" class="ix-sec">
+    <section class="card"><h2><em>3.1</em>국가별 순위 · <span class="mlab"></span></h2>
+      <p class="card-sub">행을 누르면 04 국가 상세로 넘어갑니다 · 머리글을 누르면 정렬(증감률·회복률 정렬에서는 비교 기준이 1,000명 미만인 나라를 아래로) · 증감률은 전년 같은 달(누계는 같은 기간), 점유율은 전체 입국자 대비</p>
+      <div class="toolrow">
+        <input type="search" id="c-q" placeholder="국가 이름 검색" aria-label="국가 이름 검색">
+        <div class="pills" id="c-reg" role="group" aria-label="지역"></div>
+      </div>
+      <div class="tblwrap"><table class="rank" id="c-table"></table></div>
+      <div class="more"><button type="button" class="btn" id="c-more" aria-pressed="false"><span class="m-off">전체 국가 보기</span><span class="m-on" hidden>상위 20개국만</span></button></div>
+    </section>
+  </div>
+
+  <div id="s4" class="ix-sec">
+    <section class="card"><h2><em>4.1</em>국가 상세</h2>
+      <div class="toolrow" style="margin-top:10px"><label class="ctl">국가 <select id="d-sel" aria-label="국가"></select></label></div>
+      <div class="dk" id="d-kpi"></div>
+      <h2 style="margin-top:6px"><em>4.2</em>월별 입국자, 연도별 겹쳐보기</h2>
+      <p class="card-sub">단위: 명 · 점선은 2019년 · 위 1.1에서 고른 연도와 같습니다</p>
+      <div class="legend" id="dt-leg"></div>
+      <div class="chartbox" id="dt-box"><svg id="dt-chart" role="img" aria-label="국가별 월별 입국자 선 그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>4.3</em>연간 입국자</h2>
+      <p class="card-sub">단위: 명 · 2000년부터 · 마지막 막대(옅은 색)는 올해 기준월까지 누계</p>
+      <div class="chartbox" id="da-box"><svg id="da-chart" role="img" aria-label="국가별 연간 입국자 막대그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fN=v=>v==null?'–':Math.round(v).toLocaleString('ko-KR');
+const man=v=>{const m=v/1e4;return m>=100?Math.round(m).toLocaleString('ko-KR'):m.toLocaleString('ko-KR',{maximumFractionDigits:1});};
+const pct=v=>v==null||!isFinite(v)?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const pc=v=>v==null||!isFinite(v)?'muted':v>0?'up-c':v<0?'down-c':'';
+const gr=(a,b)=>a==null||!b?null:(a/b-1)*100;
+const ymK=m=>`${m.slice(0,4)}년 ${+m.slice(5)}월`;
+const ymD=m=>m.replace('-','.');
+const RN={'아시아':'아시아','중동':'중동·중앙아시아','미주':'미주','구주':'유럽','대양주':'대양주','아프리카':'아프리카','기타':'기타'};
+const REGS=['아시아','중동','미주','구주','대양주','아프리카'];
+
+fetch('../data/korea-inbound.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(init).catch(e=>{
+  $('kpis').innerHTML='<p class="empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+'). 잠시 후 새로고침해 주세요.</p>';
+});
+
+function init(DOC){
+  const D=DOC.data, MS=D.months, YS=D.years, MI={}, YI={};
+  MS.forEach((m,i)=>MI[m]=i); YS.forEach((y,i)=>YI[y]=i);
+  const BY={}; D.rows.forEach(r=>BY[r.n]=r);
+  const TOT=BY['전체'];
+  /* 화면용 지역: 아시아 = 원자료 아시아 − 중동 */
+  const regRow=k=>k==='아시아'?{n:'아시아',m:BY['아시아'].m.map((v,i)=>v==null?null:v-(BY['중동'].m[i]||0)),y:BY['아시아'].y.map((v,i)=>v==null?null:v-(BY['중동'].y[i]||0))}:BY[k];
+  const COUNTRIES=D.rows.filter(r=>r.k==='국가'&&r.n!=='무국적');
+  const LAST=MS[MS.length-1], FIRSTY=+MS[0].slice(0,4), LASTY=+LAST.slice(0,4);
+  const v=(row,m)=>{const i=MI[m];return i==null?null:row.m[i];};
+  const prevY=m=>(+m.slice(0,4)-1)+m.slice(4);
+  /* 누계: 그해 1월~m. 자료 범위 밖 달이 끼면 null, 범위 안의 빈칸은 0명(작은 나라는 빈칸이 0) */
+  const ytd=(row,m)=>{const y=m.slice(0,4);let s=0;for(let k=1;k<=+m.slice(5);k++){const mm=y+'-'+String(k).padStart(2,'0');if(MI[mm]==null)return null;s+=row.m[MI[mm]]||0;}return s;};
+  const annual=(row,y)=>{const i=YI[String(y)];if(i!=null&&row.y[i]!=null)return row.y[i];if(+y===LASTY)return ytd(row,LAST);return null;};
+  $('range').textContent=`월별 ${ymD(MS[0])} – ${ymD(LAST)} · 연간 ${YS[0]} – ${LASTY}${LAST.endsWith('-12')?'':` (${LASTY}년은 ${+LAST.slice(5)}월까지)`}`;
+
+  let M=LAST, tab='s1', sortK='cur', sortDir=-1, regF='', q='', more=false, detail='중국';
+  try{const s=JSON.parse(localStorage.getItem('mdInboundView')||'{}');if(s.detail&&BY[s.detail])detail=s.detail;}catch(e){}
+  /* 기준월 */
+  $('month').innerHTML=MS.slice().reverse().map(m=>`<option value="${m}">${ymK(m)}</option>`).join('');
+  $('month').value=M;
+  $('month').onchange=()=>{M=$('month').value;renderAll();};
+
+  /* ---- 핵심 지표 ---- */
+  function kpis(){
+    const cur=v(TOT,M),py=v(TOT,prevY(M)),y19=v(TOT,'2019'+M.slice(4)),yt=ytd(TOT,M),ypt=ytd(TOT,prevY(M));
+    const rk=COUNTRIES.map(r=>({r,x:v(r,M)||0})).sort((a,b)=>b.x-a.x)[0];
+    $('kpis').innerHTML=
+     `<article class="kpi hl"><div class="lab">입국자 · ${ymK(M)}</div><div class="val num">${fN(cur)}<small>명</small></div>
+       <div class="sub">전년 같은 달 대비 <span class="num ${pc(gr(cur,py))}">${pct(gr(cur,py))}</span></div></article>`+
+     `<article class="kpi"><div class="lab">${M.slice(0,4)}년 1~${+M.slice(5)}월 누계</div><div class="val num">${fN(yt)}<small>명</small></div>
+       <div class="sub">전년 같은 기간 대비 <span class="num ${pc(gr(yt,ypt))}">${pct(gr(yt,ypt))}</span></div></article>`+
+     `<article class="kpi"><div class="lab">2019년 같은 달 대비 회복률</div><div class="val num">${y19?(cur/y19*100).toFixed(1):'–'}<small>%</small></div>
+       <div class="sub">2019년 ${+M.slice(5)}월 <span class="num">${fN(y19)}</span>명 = 100%</div></article>`+
+     `<article class="kpi"><div class="lab">입국자 1위 국가 · ${ymK(M)}</div><div class="val">${esc(rk.r.n)}</div>
+       <div class="sub"><span class="num">${fN(rk.x)}</span>명 · 전체의 <span class="num">${cur?(rk.x/cur*100).toFixed(1):'–'}%</span></div></article>`;
+    document.querySelectorAll('.mlab').forEach(e=>e.textContent=ymK(M));
+  }
+
+  /* ---- 1.3 월별 표 (연도마다 미리 만들어 hidden으로 고름 — 번역 유지) ---- */
+  const YEARS=[...new Set(MS.map(m=>m.slice(0,4)))].reverse();
+  $('m-tables').innerHTML=YEARS.map(y=>{
+    const ms=MS.filter(m=>m.startsWith(y));
+    const H=`<thead><tr><th>월</th><th>전체</th><th>전년 대비</th><th>외래객(교포 제외)</th><th>전년 대비</th><th>교포</th><th>2019년 대비 회복률</th></tr></thead>`;
+    const F=BY['외래객(교포 제외)'],K=BY['교포'];
+    let r=ms.map(m=>{const t=v(TOT,m),f=v(F,m),b=v(TOT,'2019'+m.slice(4));
+      return `<tr><td>${+m.slice(5)}월</td><td class="num">${fN(t)}</td><td class="num ${pc(gr(t,v(TOT,prevY(m))))}">${pct(gr(t,v(TOT,prevY(m))))}</td><td class="num">${fN(f)}</td><td class="num ${pc(gr(f,v(F,prevY(m))))}">${pct(gr(f,v(F,prevY(m))))}</td><td class="num">${fN(v(K,m))}</td><td class="num muted">${b&&y!=='2019'?(t/b*100).toFixed(1)+'%':'–'}</td></tr>`;}).join('');
+    const lm=ms[ms.length-1],t=ytd(TOT,lm),pt=ytd(TOT,prevY(lm)),f=ytd(F,lm),pf=ytd(F,prevY(lm)),b=ytd(TOT,'2019'+lm.slice(4));
+    r+=`<tr class="tot"><td>${ms.length===12?'합계':`1~${ms.length}월 누계`}</td><td class="num">${fN(t)}</td><td class="num ${pc(gr(t,pt))}">${pct(gr(t,pt))}</td><td class="num">${fN(f)}</td><td class="num ${pc(gr(f,pf))}">${pct(gr(f,pf))}</td><td class="num">${fN(ytd(K,lm))}</td><td class="num muted">${b&&y!=='2019'?(t/b*100).toFixed(1)+'%':'–'}</td></tr>`;
+    return `<div class="tblwrap" data-y="${y}" hidden><table>${H}<tbody>${r}</tbody></table></div>`;}).join('');
+  $('m-years').innerHTML=YEARS.map(y=>`<button type="button" class="pill y" data-y="${y}">${y}</button>`).join('');
+  const pickMY=y=>{document.querySelectorAll('#m-years .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===y));
+    document.querySelectorAll('#m-tables [data-y]').forEach(d=>d.hidden=d.dataset.y!==y);};
+  $('m-years').onclick=e=>{const b=e.target.closest('.pill');if(b)pickMY(b.dataset.y);};
+  pickMY(YEARS[0]);
+
+  /* ---- 02 지역별 ---- */
+  function regions(){
+    const cur=v(TOT,M);
+    const rs=REGS.map(k=>{const r=regRow(k);return {k,x:v(r,M),p:v(r,prevY(M)),yt:ytd(r,M),pyt:ytd(r,prevY(M))};}).sort((a,b)=>b.x-a.x);
+    const mx=Math.max(...rs.map(r=>r.x));
+    $('r-bars').innerHTML=rs.map(r=>`<span class="nm">${RN[r.k]}</span><span class="tr"><i style="width:${(r.x/mx*100).toFixed(1)}%"></i></span><span class="v num">${fN(r.x)}</span><span class="g num ${pc(gr(r.x,r.p))}">${pct(gr(r.x,r.p))}</span>`).join('');
+    const ct=ytd(TOT,M);
+    let h=`<thead><tr><th>지역</th><th>${+M.slice(5)}월</th><th>전년 같은 달 대비</th><th>점유율</th><th>1~${+M.slice(5)}월 누계</th><th>누계 전년 대비</th><th>누계 점유율</th></tr></thead><tbody>`;
+    rs.forEach(r=>{h+=`<tr><td>${RN[r.k]}</td><td class="num">${fN(r.x)}</td><td class="num ${pc(gr(r.x,r.p))}">${pct(gr(r.x,r.p))}</td><td class="num">${(r.x/cur*100).toFixed(1)}%</td><td class="num">${fN(r.yt)}</td><td class="num ${pc(gr(r.yt,r.pyt))}">${pct(gr(r.yt,r.pyt))}</td><td class="num">${(r.yt/ct*100).toFixed(1)}%</td></tr>`;});
+    const K=BY['교포'],S=BY['무국적'];
+    [['교포',K],['무국적',S]].forEach(([n,r])=>{const x=v(r,M),yt=ytd(r,M);h+=`<tr class="sub"><td>${n}</td><td class="num">${fN(x)}</td><td class="num ${pc(gr(x,v(r,prevY(M))))}">${pct(gr(x,v(r,prevY(M))))}</td><td class="num">${(x/cur*100).toFixed(1)}%</td><td class="num">${fN(yt)}</td><td class="num ${pc(gr(yt,ytd(r,prevY(M))))}">${pct(gr(yt,ytd(r,prevY(M))))}</td><td class="num">${(yt/ct*100).toFixed(1)}%</td></tr>`;});
+    h+=`<tr class="tot"><td>전체</td><td class="num">${fN(cur)}</td><td class="num ${pc(gr(cur,v(TOT,prevY(M))))}">${pct(gr(cur,v(TOT,prevY(M))))}</td><td class="num">100%</td><td class="num">${fN(ct)}</td><td class="num ${pc(gr(ct,ytd(TOT,prevY(M))))}">${pct(gr(ct,ytd(TOT,prevY(M))))}</td><td class="num">100%</td></tr>`;
+    $('r-table').innerHTML=h+'</tbody>';
+    /* 2.3 연간: 최근 8년 + 2019 */
+    const ys=[];for(let y=Math.max(FIRSTY,LASTY-7);y<=LASTY;y++)ys.push(y);if(!ys.includes(2019))ys.unshift(2019);
+    let a=`<thead><tr><th>지역</th>${ys.map(y=>`<th>${y}${y===LASTY&&!LAST.endsWith('-12')?` <small>(1~${+LAST.slice(5)}월)</small>`:''}</th>`).join('')}</tr></thead><tbody>`;
+    REGS.forEach(k=>{const r=regRow(k);a+=`<tr><td>${RN[k]}</td>${ys.map(y=>`<td class="num">${fN(annual(r,y))}</td>`).join('')}</tr>`;});
+    a+=`<tr class="sub"><td>교포</td>${ys.map(y=>`<td class="num">${fN(annual(BY['교포'],y))}</td>`).join('')}</tr>`;
+    a+=`<tr class="tot"><td>전체</td>${ys.map(y=>`<td class="num">${fN(annual(TOT,y))}</td>`).join('')}</tr>`;
+    $('r-annual').innerHTML=a+'</tbody>';
+  }
+
+  /* ---- 03 국가별 순위 ---- */
+  $('c-reg').innerHTML=[['','모든 지역'],...REGS.map(k=>[k,RN[k]])].map(([k,n])=>`<button type="button" class="pill" data-r="${k}">${n}</button>`).join('');
+  $('c-reg').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;regF=b.dataset.r;countries();};
+  $('c-q').oninput=()=>{q=$('c-q').value.trim().toLowerCase();countries();};
+  $('c-more').onclick=()=>{more=!more;$('c-more').setAttribute('aria-pressed',more);$('c-more').querySelector('.m-off').hidden=more;$('c-more').querySelector('.m-on').hidden=!more;countries();};
+  const MINB=1000;
+  const COLS=[['rank','순위'],['n','국가','l'],['r','지역','l'],['cur','당월'],['g','전년 동월 대비'],['yt','누계'],['yg','누계 전년 대비'],['sh','점유율'],['rc','2019년 동월 대비']];
+  function countries(){
+    document.querySelectorAll('#c-reg .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===regF));
+    const cur=v(TOT,M);
+    let rows=COUNTRIES.map(r=>{const x=v(r,M)||0,p=v(r,prevY(M)),yt=ytd(r,M)||0,pyt=ytd(r,prevY(M)),b=v(r,'2019'+M.slice(4));
+      return {row:r,n:r.n,r:r.r,cur:x,g:gr(x,p),yt,yg:gr(yt,pyt),sh:cur?x/cur*100:0,rc:b?x/b*100:null,bg:p||0,byg:pyt||0,brc:b||0};});
+    rows.sort((a,b)=>b.cur-a.cur).forEach((r,i)=>r.rank=i+1);
+    /* 증감률·회복률로 정렬할 때 비교 기준이 1,000명 미만인 나라는 아래로(몇 명 → 수십 명 같은 튀는 값 방지) */
+    const small=r=>({g:r.bg,yg:r.byg,rc:r.brc}[sortK]??1e9)<MINB;
+    rows.sort((a,b)=>{if(small(a)!==small(b))return small(a)?1:-1;const A=a[sortK],B=b[sortK];if(A==null&&B==null)return a.rank-b.rank;if(A==null)return 1;if(B==null)return -1;
+      const c=typeof A==='string'?A.localeCompare(B,'ko'):A-B;return c*sortDir||a.rank-b.rank;});
+    if(regF)rows=rows.filter(r=>r.r===regF);
+    if(q)rows=rows.filter(r=>r.n.toLowerCase().includes(q)||r.row.e.toLowerCase().includes(q));
+    rows=rows.filter(r=>r.cur>0||q);
+    const shown=more||q?rows:rows.slice(0,20);
+    const mx=Math.max(1,...rows.map(r=>r.sh));
+    $('c-table').innerHTML=`<thead><tr>${COLS.map(([k,n,c])=>`<th class="${c||''}" data-sort="${k}"${sortK===k?` aria-sort="${sortDir<0?'descending':'ascending'}"`:''}>${n}</th>`).join('')}</tr></thead><tbody>`+
+      (shown.length?shown.map(r=>`<tr data-n="${esc(r.n)}"><td class="num muted">${r.rank}</td><td class="l">${esc(r.n)}</td><td class="l muted">${RN[r.r]||r.r}</td><td class="num">${fN(r.cur)}</td><td class="num ${pc(r.g)}">${pct(r.g)}</td><td class="num">${fN(r.yt)}</td><td class="num ${pc(r.yg)}">${pct(r.yg)}</td><td class="num"><span class="share" style="width:${(r.sh/mx*48).toFixed(1)}px"></span>${r.sh.toFixed(1)}%</td><td class="num muted">${r.rc==null?'–':r.rc.toFixed(1)+'%'}</td></tr>`).join(''):`<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">해당하는 국가가 없습니다</td></tr>`)+'</tbody>';
+    $('c-more').parentNode.hidden=!!q||rows.length<=20;
+  }
+  $('c-table').addEventListener('click',e=>{
+    const th=e.target.closest('th[data-sort]');
+    if(th){const k=th.dataset.sort;if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='n'||k==='r'||k==='rank')?1:-1;}countries();return;}
+    const tr=e.target.closest('tr[data-n]');if(tr){setDetail(tr.dataset.n);history.replaceState(null,'','#t4');show('s4');scrollTo({top:$('ix-bar').offsetTop,behavior:'smooth'});}
+  });
+
+  /* ---- 04 국가 상세 ---- */
+  const DLIST=[['지역',REGS.map(k=>[k==='아시아'?'아시아':k,RN[k]])],...REGS.map(k=>[RN[k],D.rows.filter(r=>(r.k==='국가'||r.k==='소계'||r.k==='세부')&&r.r===k).map(r=>[r.n,r.n+(r.k==='소계'?' (소계)':'')]).sort((a,b)=>a[1].localeCompare(b[1],'ko'))])];
+  $('d-sel').innerHTML=`<option value="전체">전체 (외래객 + 교포)</option><option value="교포">교포</option>`+DLIST.map(([g,os])=>`<optgroup label="${g}">${os.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  const dRow=n=>REGS.includes(n)?regRow(n):BY[n];
+  function setDetail(n){if(!dRow(n))return;detail=n;$('d-sel').value=n;try{localStorage.setItem('mdInboundView',JSON.stringify({detail:n,years:selYears}))}catch(e){}if(tab==='s4')drawDetail();}
+  $('d-sel').onchange=()=>setDetail($('d-sel').value);
+  function detailKpi(){
+    const r=dRow(detail),x=v(r,M),p=v(r,prevY(M)),yt=ytd(r,M),pyt=ytd(r,prevY(M)),b=v(r,'2019'+M.slice(4)),cur=v(TOT,M);
+    const rank=COUNTRIES.some(c=>c.n===detail)?COUNTRIES.map(c=>({n:c.n,x:v(c,M)||0})).sort((a,b)=>b.x-a.x).findIndex(c=>c.n===detail)+1:null;
+    $('d-kpi').innerHTML=`<div><span>${ymK(M)} 입국자</span><b>${fN(x)}</b><small>전년 대비 <span class="num ${pc(gr(x,p))}">${pct(gr(x,p))}</span></small></div>`+
+      `<div><span>1~${+M.slice(5)}월 누계</span><b>${fN(yt)}</b><small>전년 대비 <span class="num ${pc(gr(yt,pyt))}">${pct(gr(yt,pyt))}</span></small></div>`+
+      `<div><span>2019년 같은 달 대비</span><b>${b?(x/b*100).toFixed(1)+'%':'–'}</b><small>2019년 ${fN(b)}명</small></div>`+
+      `<div><span>전체 대비 점유율${rank?' · 순위':''}</span><b>${cur?(x/cur*100).toFixed(1)+'%':'–'}</b><small>${rank?rank+'위 / '+COUNTRIES.length+'개국':' '}</small></div>`;
+  }
+
+  /* ---- 그래프 ---- */
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,at,p)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);p.appendChild(e);return e;};
+  function niceTicks(lo,hi,n){const span=hi-lo,st0=span/n,mag=10**Math.floor(Math.log10(st0));const st=[1,2,2.5,5,10].map(s=>s*mag).find(s=>s>=st0);const o=[];for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st)o.push(+x.toFixed(6));return o;}
+  const axFmt=t=>t>=1e4?(t/1e4).toLocaleString('ko-KR')+'만':t.toLocaleString('ko-KR');
+  const row=(sw,lab,val)=>`<div class="r"><span>${sw}${lab}</span><span class="num">${val}</span></div>`;
+  /* 연도별 겹쳐보기 */
+  const PAL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)'];
+  const ALLY=[];for(let y=LASTY;y>=FIRSTY;y--)ALLY.push(y);
+  let selYears=[LASTY,LASTY-1,LASTY-2,2019].filter((y,i,a)=>y>=FIRSTY&&a.indexOf(y)===i);
+  try{const s=JSON.parse(localStorage.getItem('mdInboundView')||'{}');if(Array.isArray(s.years)&&s.years.length)selYears=s.years.filter(y=>ALLY.includes(y));}catch(e){}
+  const ycol=y=>y===2019?'var(--base)':PAL[ALLY.filter(x=>x!==2019).indexOf(y)%PAL.length];
+  function yearPills(){
+    $('t-years').innerHTML=ALLY.map(y=>`<button type="button" class="pill y" data-y="${y}" aria-pressed="${selYears.includes(y)}"><span class="sw${y===2019?' dash':''}" style="background:${ycol(y)}"></span>${y}</button>`).join('');
+  }
+  $('t-years').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;const y=+b.dataset.y;
+    selYears=selYears.includes(y)?selYears.filter(x=>x!==y):[...selYears,y];if(!selYears.length)selYears=[y];
+    try{localStorage.setItem('mdInboundView',JSON.stringify({detail,years:selYears}))}catch(e){}
+    b.setAttribute('aria-pressed',selYears.includes(y));draw();};
+  function overlay(boxId,svgId,r){
+    const box=$(boxId),svg=$(svgId),tip=box.querySelector('.tip');
+    const W=Math.max(320,box.clientWidth),H=W<600?260:330,Mg={t:14,r:W<600?12:20,b:30,l:W<600?46:58};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+    const ys=selYears.slice().sort((a,b)=>a-b);
+    const val=(y,k)=>v(r,y+'-'+String(k).padStart(2,'0'));
+    const all=ys.flatMap(y=>Array.from({length:12},(_,k)=>val(y,k+1))).filter(x=>x!=null);
+    let hi=Math.max(1,...all);hi*=1.06;const ticks=niceTicks(0,hi,5);hi=Math.max(hi,ticks[ticks.length-1]);
+    const bw=(W-Mg.l-Mg.r)/12,sx=k=>Mg.l+(k-.5)*bw,sy=x=>Mg.t+(1-x/hi)*(H-Mg.t-Mg.b);
+    ticks.forEach(t=>{el('line',{x1:Mg.l,x2:W-Mg.r,y1:sy(t),y2:sy(t),stroke:'var(--grid)'},svg);
+      el('text',{x:Mg.l-8,y:sy(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=axFmt(t);});
+    for(let k=1;k<=12;k++)el('text',{x:sx(k),y:H-Mg.b+18,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)'},svg).textContent=k+'월';
+    el('line',{x1:Mg.l,x2:W-Mg.r,y1:H-Mg.b,y2:H-Mg.b,stroke:'var(--rule)'},svg);
+    ys.forEach(y=>{const pts=[];for(let k=1;k<=12;k++){const x=val(y,k);if(x!=null)pts.push([sx(k),sy(x)]);}
+      if(!pts.length)return;
+      el('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(''),fill:'none',stroke:ycol(y),'stroke-width':y===LASTY?2.6:1.8,'stroke-dasharray':y===2019?'5 4':'','stroke-linejoin':'round','stroke-linecap':'round'},svg);
+      const l=pts[pts.length-1];el('circle',{cx:l[0],cy:l[1],r:3.5,fill:ycol(y),stroke:'var(--card)','stroke-width':1.5},svg);
+      if(y===LASTY)el('text',{x:l[0]+6,y:l[1]+4,'font-size':11,fill:ycol(y),'font-family':'IBM Plex Mono, monospace','font-weight':600},svg).textContent=y;});
+    const cross=el('line',{y1:Mg.t,y2:H-Mg.b,stroke:'var(--ink-3)','stroke-dasharray':'3 3',visibility:'hidden'},svg);
+    const hit=el('rect',{x:Mg.l,y:Mg.t,width:W-Mg.l-Mg.r,height:H-Mg.t-Mg.b,fill:'transparent'},svg);
+    const move=cx=>{const rc=svg.getBoundingClientRect();const px=(cx-rc.left)*W/rc.width;const k=Math.max(1,Math.min(12,Math.floor((px-Mg.l)/bw)+1));
+      cross.setAttribute('x1',sx(k));cross.setAttribute('x2',sx(k));cross.setAttribute('visibility','visible');
+      tip.innerHTML=`<div class="t">${k}월</div>`+ys.slice().reverse().map(y=>{const x=val(y,k),p=val(y-1,k);
+        return row(`<span class="sw${y===2019?' dash':''}" style="background:${ycol(y)}"></span>`,y,x==null?'–':`${fN(x)} <span class="${pc(gr(x,p))}" style="font-size:11px">${pct(gr(x,p))}</span>`);}).join('');
+      tip.hidden=false;const bwid=box.clientWidth,tw=tip.offsetWidth,zx=sx(k)*rc.width/W;let left=zx+14;if(left+tw>bwid)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='6px';};
+    hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerdown',e=>move(e.clientX));
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden');});
+  }
+  /* 연간 막대 */
+  function bars(boxId,svgId,r,from,unitMan){
+    const box=$(boxId),svg=$(svgId),tip=box.querySelector('.tip');
+    const ys=[];for(let y=Math.max(from,+YS[0]);y<=LASTY;y++)ys.push(y);
+    const vals=ys.map(y=>annual(r,y));
+    const W=Math.max(320,box.clientWidth),H=W<600?230:280,Mg={t:14,r:12,b:30,l:W<600?46:58};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+    let hi=Math.max(1,...vals.filter(x=>x!=null))*1.08;const ticks=niceTicks(0,hi,4);hi=Math.max(hi,ticks[ticks.length-1]);
+    const bw=(W-Mg.l-Mg.r)/ys.length,sx=i=>Mg.l+(i+.5)*bw,sy=x=>Mg.t+(1-x/hi)*(H-Mg.t-Mg.b);
+    ticks.forEach(t=>{el('line',{x1:Mg.l,x2:W-Mg.r,y1:sy(t),y2:sy(t),stroke:'var(--grid)'},svg);
+      el('text',{x:Mg.l-8,y:sy(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=unitMan?(t/1e4).toLocaleString('ko-KR'):axFmt(t);});
+    const every=Math.ceil(ys.length/(W<600?6:14));
+    const partial=!LAST.endsWith('-12');
+    ys.forEach((y,i)=>{const x=vals[i];if(x==null)return;const w=Math.max(2,bw*.68),top=sy(x),h=sy(0)-top;
+      el('rect',{x:sx(i)-w/2,y:top,width:w,height:Math.max(0,h),rx:Math.min(2,w/3),fill:y===LASTY&&partial?'var(--bar-soft)':'var(--bar)'},svg);
+      if((ys.length-1-i)%every===0)el('text',{x:sx(i),y:H-Mg.b+18,'text-anchor':'middle','font-size':11,fill:'var(--ink-2)','font-family':'IBM Plex Mono, monospace'},svg).textContent=y;});
+    el('line',{x1:Mg.l,x2:W-Mg.r,y1:sy(0),y2:sy(0),stroke:'var(--ink-3)'},svg);
+    const hit=el('rect',{x:Mg.l,y:Mg.t,width:W-Mg.l-Mg.r,height:H-Mg.t-Mg.b,fill:'transparent'},svg);
+    const move=cx=>{const rc=svg.getBoundingClientRect();const px=(cx-rc.left)*W/rc.width;const i=Math.max(0,Math.min(ys.length-1,Math.floor((px-Mg.l)/bw)));const y=ys[i],x=vals[i],p=i?vals[i-1]:null;
+      const pp=y===LASTY&&partial?ytd(r,prevY(LAST)):p;
+      tip.innerHTML=`<div class="t">${y}년${y===LASTY&&partial?` (1~${+LAST.slice(5)}월 누계)`:''}</div>`+row('','입국자',fN(x)+'명')+
+        `<div class="r" style="color:var(--ink-3)"><span>전년${y===LASTY&&partial?' 같은 기간':''} 대비</span><span class="num ${pc(gr(x,pp))}">${pct(gr(x,pp))}</span></div>`;
+      tip.hidden=false;const bwid=box.clientWidth,tw=tip.offsetWidth,zx=sx(i)*rc.width/W;let left=zx+14;if(left+tw>bwid)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='6px';};
+    hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerdown',e=>move(e.clientX));
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;});
+  }
+  function drawDetail(){detailKpi();
+    $('dt-leg').innerHTML=selYears.slice().sort((a,b)=>b-a).map(y=>`<span><span class="sw${y===2019?' dash':''}" style="background:${ycol(y)}"></span><span class="num">${y}</span></span>`).join('');overlay('dt-box','dt-chart',dRow(detail));bars('da-box','da-chart',dRow(detail),2000,false);}
+  function draw(){
+    if(tab==='s1'){overlay('t-box','t-chart',TOT);bars('a-box','a-chart',TOT,+YS[0],true);}
+    if(tab==='s4')drawDetail();
+  }
+  function renderAll(){kpis();regions();countries();detailKpi();draw();}
+
+  $('foot').innerHTML=`출처: <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">한국관광공사 한국관광 데이터랩</a> 「전체국가통계」 입국 시트(${esc(DOC.meta.source_file||'')}). 국적별 입국자 수이며 입국 목적 구분이 없습니다. ‘전체’는 외래객과 교포를 합한 값이고, 국가별 점유율은 이 ‘전체’ 대비입니다. 원자료의 ‘중동’에는 우즈베키스탄·카자흐스탄 등 중앙아시아 5개국이 들어 있고 원자료의 아시아 합계는 중동을 포함합니다 — 이 화면의 ‘아시아’는 중동·중앙아시아를 뺀 값입니다. 중국에는 한국계 중국인이 포함됩니다. 전년 대비·누계·점유율·2019년 대비는 이 화면이 원자료에서 계산합니다. 원자료 자체에 지역 합계와 국가 합이 몇 명 다른 달이 있습니다. 기준월 ${ymK(LAST)} · 갱신 ${esc(DOC.meta.updated_at.replace(/-/g,'.'))} · 정리 EJ.`;
+
+  /* 탭 */
+  function show(id){tab=id;
+    document.querySelectorAll('#ix-tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===id));
+    document.querySelectorAll('.ix-sec').forEach(s=>s.classList.toggle('ix-hide',s.id!==id));draw();}
+  const fromHash=()=>({'#t2':'s2','#t3':'s3','#t4':'s4'}[location.hash]||'s1');
+  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1));show(a.dataset.tab);});
+  addEventListener('hashchange',()=>show(fromHash()));
+  yearPills();$('d-sel').value=detail;
+  renderAll();show(fromHash());
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150);});
+}
+})();
+</script>
+</body>
+</html>
