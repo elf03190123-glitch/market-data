@@ -4,9 +4,9 @@
   var BOARDS = [
     { p: '',          t: '전체 보기' },
     { p: 'outbound/', t: '한국인 아웃바운드' },
+    { p: 'region/',   t: '국가·도시별' },
     { p: 'airline/',  t: '항공사별 여객' },
     { p: 'routes/',   t: '공항별 노선' },
-    { p: 'region/',   t: '국가·도시별' },
     { p: 'fuel/',     t: '유류할증료' },
     { p: 'fx/',       t: '환율' },
     { p: 'econ/',     t: '경제지표' }
