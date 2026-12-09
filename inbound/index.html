@@ -390,7 +390,7 @@ function init(DOC){
     if(open){open.classList.add('open');open.setAttribute('aria-expanded','true');
       const x=document.createElement('tr');x.className='xrow';
       x.innerHTML=`<td colspan="9"><div class="xp"><div class="xp-h"><b>${esc(openN)}</b> · 최근 3년 월별 입국자 <span class="muted-s">(${ymD(ym3(M))} – ${ymD(M)}, 단위: 명)</span>
-        <span class="xp-act"><button type="button" class="btn" data-go="${esc(openN)}">국가 상세 보기 →</button><button type="button" class="btn" data-close>닫기</button></span></div>
+        <span class="xp-act"><button type="button" class="btn" data-close>닫기</button></span></div>
         <div class="legend" id="x-leg"></div><div class="chartbox" id="x-box"><svg id="x-chart" role="img" aria-label="${esc(openN)} 최근 3년 월별 입국자 막대그래프"></svg><div class="tip" hidden></div></div></div></td>`;
       open.after(x);
       const w=$('c-table').parentNode.clientWidth;x.querySelector('.xp').style.width=Math.max(240,w-2)+'px';
@@ -401,7 +401,6 @@ function init(DOC){
   $('c-table').addEventListener('click',e=>{
     const th=e.target.closest('th[data-sort]');
     if(th){const k=th.dataset.sort;if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='n'||k==='r'||k==='rank')?1:-1;}countries();return;}
-    const go=e.target.closest('[data-go]');if(go){setDetail(go.dataset.go);history.replaceState(null,'','#t4');show('s4');scrollTo({top:$('ix-bar').offsetTop,behavior:'smooth'});return;}
     if(e.target.closest('[data-close]')){openN=null;countries();return;}
     if(e.target.closest('.xrow'))return;
     const tr=e.target.closest('tr[data-n]');if(tr){openN=openN===tr.dataset.n?null:tr.dataset.n;countries();}
