@@ -37,10 +37,10 @@ footer{margin-top:32px;font-size:12px;color:var(--ink3)}
 <script>
 const BOARDS = [
   {href:'outbound/', json:'data/korea-outbound.json', title:'한국인 아웃바운드 목적지', desc:'목적지 국가별 한국인 방문객 순위·증감·추이 (한국관광공사)', cycle:'매월 5일 전후 게시'},
-  {href:'inbound/',  json:'data/korea-inbound.json', title:'방한 외래객 (국적별 입국자)', desc:'국적·지역별 방한 입국자 순위·증감·2019년 대비 회복률·연간 추이 (한국관광공사)', cycle:'매월 하순 게시'},
+  {href:'inbound/',  json:'data/korea-inbound.json', title:'방한 외국인 (국적별 입국자)', desc:'국적·지역별 방한 입국자 순위·증감·2019년 대비 회복률·연간 추이 (한국관광공사)', cycle:'매월 하순 게시'},
+  {href:'region/',   json:'data/region-country.json', title:'출발편 항공 통계 (국가·도시별)', desc:'지역·국가·도시별 국제선 여객, 엑셀 내려받기 (airportal)', cycle:'매월 중순'},
   {href:'airline/',  json:'data/airline-passengers.json', title:'국제선 출발·도착 여객 (항공사별)', desc:'항공사별 국제선 출발·도착 유임+환승여객 월별 추이 (airportal)', cycle:'매월 중순'},
   {href:'routes/',   json:'data/airport-routes.json', title:'주요 공항별 노선 분석', desc:'인천·김해·김포·청주·대구 국제선 출발 노선·항공사 (airportal)', cycle:'매월 중순'},
-  {href:'region/',   json:'data/region-country.json', title:'출발편 항공 통계 (국가·도시별)', desc:'지역·국가·도시별 국제선 여객, 엑셀 내려받기 (airportal)', cycle:'매월 중순'},
   {href:'fuel/',     json:'data/fuel-surcharge.json', title:'국제선 유류할증료 (한국 출발)', desc:'대한항공·트리니티항공 거리 구간별 월별 추이와 대표 도시·국가 (원·달러)', cycle:'매월 15일 전후'},
   {href:'fx/',       json:'data/usd-krw.json', title:'원/달러 환율 (USD/KRW)', desc:'하나은행 매매기준율(최종 고시) 영업일별 추이 · 연도별 겹쳐보기 · 월평균', cycle:'월간 자동화 때 함께 갱신', asofLab:'기준일'},
   {href:'econ/',     json:'data/econ-indicators.json', title:'경제지표 (수출입·소비자심리)', desc:'월별 수출·수입·무역수지(관세청)와 소비자심리지수 CCSI(한국은행) 추이·표', cycle:'매월 중순·하순', asof:m=>`수출입 ${m.as_of_trade} · 소비자심리 ${m.as_of_ccsi}`},
