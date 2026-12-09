@@ -9,6 +9,7 @@
 | 국제선 출발·도착 여객 (항공사별) | `airline/` | `data/airline-passengers.json` | `scripts/airportal_airline.py` | 항공정보포털 항공통계 |
 | 주요 공항별 노선 분석 | `routes/` | `data/airport-routes.json` | `scripts/airportal_routes.py` | 항공정보포털 항공통계 |
 | 출발편 항공 통계 (국가·도시별) | `region/` | `data/region-country.json` | `scripts/airportal_region.py` | 항공정보포털 항공통계 |
+| 경제지표 (수출입·무역수지, 소비자심리지수) | `econ/` | `data/econ-indicators.json` | `scripts/ecos_econ.py` | 한국은행 ECOS — 관세청 수출입 총괄(901Y118), 소비자동향조사(511Y002) |
 
 ## 구조
 - 페이지는 데이터 JSON을 `fetch`로 읽어 그린다. 매달 바뀌는 것은 `data/*.json`뿐이다.

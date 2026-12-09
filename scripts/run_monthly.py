@@ -31,6 +31,7 @@ DATASETS = [
     ("region-country", "airportal_region.py", ["data/region-country.json", "data/region-country-raw.json"], "출발편 항공 통계 (국가·도시별)"),
     ("fuel-surcharge", "fuel_sync.py", ["data/fuel-surcharge.json"], "국제선 유류할증료 (한국 출발)"),
     ("usd-krw", "fx_hana.py", ["data/usd-krw.json"], "원/달러 환율 (하나은행 매매기준율)"),
+    ("econ-indicators", "ecos_econ.py", ["data/econ-indicators.json"], "경제지표 (수출입·무역수지, 소비자심리지수)"),
 ]
 NO_TRIGGER = {"usd-krw"}  # 새 값이 있어도 사전 점검을 통과시키지 않는 데이터셋
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8")

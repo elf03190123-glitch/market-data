@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>경제지표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#f5f7f8; --card:#ffffff; --card-2:#fafbfc;
+  --ink:#0f1419; --ink-2:#4a5561; --ink-3:#79838f;
+  --rule:#e3e7ea; --rule-2:#eef1f3;
+  --accent:#2a78d6; --accent-soft:#eaf2fc;
+  --up:#b3312f; --down:#1c62b8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --grid:#edf0f2;
+  --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+    --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+    --rule:#272e36; --rule-2:#20262d;
+    --accent:#3987e5; --accent-soft:#16273c;
+    --up:#e66767; --down:#5aa0f0;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --grid:#232a31;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0e1216; --card:#181d23; --card-2:#1d232a;
+  --ink:#eef1f4; --ink-2:#a9b3bd; --ink-3:#78838e;
+  --rule:#272e36; --rule-2:#20262d;
+  --accent:#3987e5; --accent-soft:#16273c;
+  --up:#e66767; --down:#5aa0f0;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --grid:#232a31;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.num{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+header.top{border-bottom:1px solid var(--rule);background:var(--card)}
+.top-in{max-width:1120px;margin:0 auto;padding:36px 24px 26px}
+
+/* 핵심 지표 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin-top:26px}
+.kpi{background:var(--card);padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi .lab{font-size:12px;color:var(--ink-3);font-weight:600}
+.kpi .val{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.kpi .val small{font-size:14px;color:var(--ink-2);margin-left:4px;font-weight:400;font-family:"IBM Plex Sans KR",-apple-system,"Malgun Gothic",sans-serif}
+.kpi .sub{font-size:12.5px;color:var(--ink-2)}
+.kpi.hl{background:var(--accent-soft)}
+.up-c{color:var(--up)} .down-c{color:var(--down)}
+.sw{width:16px;height:4px;border-radius:2px;display:inline-block;flex:none}
+.sq{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+
+/* 섹션 탭 (공항별 노선·국가별 보드와 같은 모양) */
+.ix-bar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--rule);margin-top:28px;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:6px 16px}
+.ix-tabs{display:flex;gap:0;flex-wrap:wrap}
+.ix-tabs a{display:inline-flex;align-items:baseline;gap:8px;padding:13px 20px 11px;font-size:15px;font-weight:500;color:var(--ink-3);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.ix-tabs a em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.05em}
+.ix-tabs a:hover{color:var(--accent)}
+.ix-tabs a[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.ix-tabs a[aria-selected="true"] em{color:var(--accent)}
+.ix-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ix-bar .seg{align-self:center}
+.ix-hide{display:none!important}
+
+/* 카드 */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:18px 20px 14px;box-shadow:var(--shadow);margin-top:20px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.card h2 em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:12px;color:var(--accent);margin-right:8px;font-weight:600}
+.card .card-sub{font-size:12.5px;color:var(--ink-3);margin:0 0 12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:var(--card-2)}
+.seg button{font:inherit;font-size:12.5px;font-weight:500;padding:5px 12px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pill{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:999px;padding:3px 11px;cursor:pointer;font-family:"IBM Plex Mono",monospace}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chartbox{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;font-size:12px;box-shadow:var(--shadow);min-width:180px;z-index:5}
+.tip .t{color:var(--ink-3);margin-bottom:4px;font-family:"IBM Plex Mono",monospace;font-size:11px}
+.tip .r{display:flex;align-items:center;gap:10px;justify-content:space-between;line-height:1.6}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--card-2);border:1px solid var(--rule-2);border-radius:3px;padding:10px 12px;margin:0 0 12px;line-height:1.6}
+
+/* 표 */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule-2);text-align:right;white-space:nowrap}
+th{color:var(--ink-3);font-weight:500;font-size:12px;border-bottom-color:var(--rule)}
+th:first-child,td:first-child{text-align:left}
+tr.tot td{border-top:1px solid var(--rule);font-weight:600}
+td.muted{color:var(--ink-3)}
+td.lo{color:var(--down)}
+td.cur{font-weight:700}
+table.ccsi{min-width:820px}
+table.ccsi td,table.ccsi th{padding:7px 8px}
+footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
+.empty{color:var(--ink-3);padding:40px 0;text-align:center}
+@media (max-width:760px){
+  .ix-tabs{flex:1 1 100%;flex-wrap:nowrap}
+  .ix-tabs a{flex:1;justify-content:center;padding:10px 4px 9px;font-size:13.5px;gap:5px}
+  .ix-tabs a em{font-size:10px}
+  .ix-bar .seg{margin:0 0 8px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px 64px}
+  .top-in{padding-left:16px;padding-right:16px}
+  .card{padding:14px 14px 10px}
+  .kpi .val{font-size:24px}
+}
+</style>
+</head>
+<body><script src="../assets/nav.js"></script><link rel="stylesheet" href="../assets/masthead.css">
+<header class="top"><div class="top-in">
+  <div class="mh">
+    <div class="mh-eyebrow">Korea Economic Indicators</div>
+    <h1 class="mh-title">경제지표 — 수출입·무역수지, 소비자심리지수</h1>
+    <div class="mh-sub" id="range">&nbsp;</div>
+    <div class="mh-src">한국의 월별 수출·수입과 무역수지(수출 − 수입), 한국은행이 매달 조사하는 소비자심리지수(CCSI)의 추이를 모았습니다.</div>
+    <div class="mh-src">출처: 한국은행 경제통계시스템(ECOS) — 관세청 「수출입 총괄」(통관 기준), 한국은행 「소비자동향조사」</div>
+    <div class="mh-by">Prepared by EJ</div>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="최근 값"><p class="empty">불러오는 중…</p></section>
+
+  <div class="ix-bar" id="ix-bar">
+    <nav class="ix-tabs" id="ix-tabs" role="tablist" aria-label="지표">
+      <a href="#t1" data-tab="s1" role="tab"><em>01</em>수출입·무역수지</a>
+      <a href="#t2" data-tab="s2" role="tab"><em>02</em>소비자심리지수</a>
+    </nav>
+    <div class="seg" role="group" aria-label="그래프 기간">
+      <button type="button" data-per="24">최근 2년</button><button type="button" data-per="60">최근 5년</button><button type="button" data-per="all">전체</button>
+    </div>
+  </div>
+
+  <div id="s1" class="ix-sec">
+    <section class="card"><h2><em>1.1</em>월별 무역수지</h2>
+      <p class="card-sub">단위: 억 달러 · 무역수지 = 수출 − 수입 · 막대에 마우스를 올리면 수출·수입이 함께 나옵니다</p>
+      <div class="legend"><span><span class="sq" style="background:var(--s3)"></span>흑자</span><span><span class="sq" style="background:var(--up)"></span>적자</span></div>
+      <div class="chartbox" id="bal-box"><svg id="bal-chart" role="img" aria-label="월별 무역수지 막대그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>1.2</em>월별 수출·수입</h2>
+      <p class="card-sub">단위: 억 달러 · 통관 기준</p>
+      <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>수출</span><span><span class="sw" style="background:var(--s2)"></span>수입</span></div>
+      <div class="chartbox" id="ei-box"><svg id="ei-chart" role="img" aria-label="월별 수출·수입 선 그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>1.3</em>월별 수출입 표</h2>
+      <p class="card-sub">단위: 억 달러 · 증감률은 전년 같은 달 대비 · 연도를 고르면 그해 12달이 나옵니다</p>
+      <div class="pills" id="tr-years" role="group" aria-label="연도"></div>
+      <div id="tr-tables"></div>
+    </section>
+    <section class="card"><h2><em>1.4</em>연도별 합계</h2>
+      <p class="card-sub">단위: 억 달러 · 올해는 나온 달까지의 누계이고, 증감률은 전년 같은 기간 대비</p>
+      <div class="tblwrap"><table id="tr-annual"></table></div>
+    </section>
+  </div>
+
+  <div id="s2" class="ix-sec">
+    <section class="card"><h2><em>2.1</em>소비자심리지수(CCSI) 추이</h2>
+      <p class="card-sub">기준선 100 = 장기평균 · 100보다 높으면 소비자들이 경제 상황을 평소보다 낙관적으로 본다는 뜻</p>
+      <div class="chartbox" id="cc-box"><svg id="cc-chart" role="img" aria-label="소비자심리지수 월별 선 그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>2.2</em>연도·월별 소비자심리지수</h2>
+      <p class="card-sub">파란 글씨는 100 미만(장기평균보다 비관적) · 굵은 글씨는 최근 달</p>
+      <div class="note">소비자심리지수(CCSI)는 한국은행이 매달 전국 약 2,500가구에 묻는 소비자동향조사에서 현재생활형편·생활형편전망·가계수입전망·소비지출전망·현재경기판단·향후경기전망 6개 지수를 합쳐 만든 지수입니다. 2003년 1월부터 전년 12월까지의 장기평균을 100으로 놓고, 그달 결과는 보통 그달 하순에 공표됩니다.</div>
+      <div class="tblwrap"><table class="ccsi" id="cc-table"></table></div>
+    </section>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const sg=v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v));
+const pct=v=>v==null||!isFinite(v)?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const pc=v=>v==null?'muted':v>0?'up-c':v<0?'down-c':'';
+const ymK=m=>`${m.slice(0,4)}년 ${+m.slice(5)}월`;
+const ymD=m=>m.replace('-','.');
+const prevY=m=>(+m.slice(0,4)-1)+m.slice(4);
+const prevM=m=>{let y=+m.slice(0,4),k=+m.slice(5)-1;if(!k){y--;k=12;}return y+'-'+String(k).padStart(2,'0');};
+
+fetch('../data/econ-indicators.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(init).catch(e=>{
+  $('kpis').innerHTML='<p class="empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+'). 잠시 후 새로고침해 주세요.</p>';
+});
+
+function init(DOC){
+  const T=DOC.data.trade, C=DOC.data.ccsi;
+  const TM=T.months, EXP=T.exp.map(v=>v/1e5), IMP=T.imp.map(v=>v/1e5), BAL=EXP.map((e,i)=>e-IMP[i]); // 천 달러 → 억 달러
+  const TI={};TM.forEach((m,i)=>TI[m]=i);
+  const CM=C.months, CV=C.v, CI={};CM.forEach((m,i)=>CI[m]=i);
+  const yo=(arr,m)=>{const i=TI[m],p=TI[prevY(m)];return i==null||p==null?null:(arr[i]/arr[p]-1)*100;};
+  const LT=TM[TM.length-1], LC=CM[CM.length-1];
+  $('range').textContent=`수출입 ${ymD(TM[0])} – ${ymD(LT)} · 소비자심리지수 ${ymD(CM[0])} – ${ymD(LC)}`;
+
+  /* 핵심 지표 */
+  const iL=TI[LT], pB=TI[prevY(LT)]!=null?BAL[TI[prevY(LT)]]:null, cL=CV[CV.length-1], cP=CV[CV.length-2];
+  const bal=BAL[iL], cd=cL-cP;
+  $('kpis').innerHTML=
+   `<article class="kpi hl"><div class="lab">무역수지 · ${ymK(LT)}</div><div class="val num">${sg(bal)}<small>억 달러 ${bal>=0?'흑자':'적자'}</small></div>
+     <div class="sub">전년 같은 달 <span class="num">${pB==null?'–':sg(pB)}</span>억 달러</div></article>`+
+   `<article class="kpi"><div class="lab">수출 · ${ymK(LT)}</div><div class="val num">${f1(EXP[iL])}<small>억 달러</small></div>
+     <div class="sub">전년 같은 달 대비 <span class="num ${pc(yo(EXP,LT))}">${pct(yo(EXP,LT))}</span></div></article>`+
+   `<article class="kpi"><div class="lab">수입 · ${ymK(LT)}</div><div class="val num">${f1(IMP[iL])}<small>억 달러</small></div>
+     <div class="sub">전년 같은 달 대비 <span class="num ${pc(yo(IMP,LT))}">${pct(yo(IMP,LT))}</span></div></article>`+
+   `<article class="kpi hl"><div class="lab">소비자심리지수 · ${ymK(LC)}</div><div class="val num">${f1(cL)}<small>${cL>=100?'장기평균 이상':'장기평균 미만'}</small></div>
+     <div class="sub">전월 대비 <span class="num ${cd>0?'up-c':cd<0?'down-c':''}">${cd>0?'▲':cd<0?'▼':'–'} ${f1(Math.abs(cd))}</span>p</div></article>`;
+
+  /* 1.3 월별 표 — 연도마다 미리 만들어 두고 숨김으로 고른다(번역된 글자가 되돌아가지 않게) */
+  const YEARS=[...new Set(TM.map(m=>m.slice(0,4)))].reverse();
+  const MH=`<thead><tr><th>월</th><th>수출</th><th>증감률</th><th>수입</th><th>증감률</th><th>무역수지</th><th>전년 같은 달</th></tr></thead>`;
+  const sum=(arr,ms)=>ms.reduce((a,m)=>a+arr[TI[m]],0);
+  $('tr-tables').innerHTML=YEARS.map(y=>{
+    const ms=TM.filter(m=>m.startsWith(y));
+    let r=ms.map(m=>{const i=TI[m],p=TI[prevY(m)];
+      return `<tr><td>${+m.slice(5)}월</td><td class="num">${f1(EXP[i])}</td><td class="num ${pc(yo(EXP,m))}">${pct(yo(EXP,m))}</td><td class="num">${f1(IMP[i])}</td><td class="num ${pc(yo(IMP,m))}">${pct(yo(IMP,m))}</td><td class="num">${sg(BAL[i])}</td><td class="num muted">${p==null?'–':sg(BAL[p])}</td></tr>`;}).join('');
+    const pm=ms.map(prevY).filter(m=>TI[m]!=null), full=ms.length===12, same=pm.length===ms.length;
+    const e=sum(EXP,ms),im=sum(IMP,ms),pe=same?sum(EXP,pm):null,pi=same?sum(IMP,pm):null;
+    r+=`<tr class="tot"><td>${full?'합계':`1~${ms.length}월 누계`}</td><td class="num">${f1(e)}</td><td class="num ${pc(pe&&(e/pe-1)*100)}">${pct(pe&&(e/pe-1)*100)}</td><td class="num">${f1(im)}</td><td class="num ${pc(pi&&(im/pi-1)*100)}">${pct(pi&&(im/pi-1)*100)}</td><td class="num">${sg(e-im)}</td><td class="num muted">${same?sg(pe-pi):'–'}</td></tr>`;
+    return `<div class="tblwrap" data-y="${y}" hidden><table>${MH}<tbody>${r}</tbody></table></div>`;}).join('');
+  $('tr-years').innerHTML=YEARS.map(y=>`<button type="button" class="pill" data-y="${y}">${y}</button>`).join('');
+  const pickY=y=>{document.querySelectorAll('#tr-years .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===y));
+    document.querySelectorAll('#tr-tables [data-y]').forEach(d=>d.hidden=d.dataset.y!==y);};
+  $('tr-years').onclick=e=>{const b=e.target.closest('.pill');if(b)pickY(b.dataset.y);};
+  pickY(YEARS[0]);
+
+  /* 1.4 연도별 합계 */
+  let a=`<thead><tr><th>연도</th><th>수출</th><th>증감률</th><th>수입</th><th>증감률</th><th>무역수지</th></tr></thead><tbody>`;
+  YEARS.forEach(y=>{const ms=TM.filter(m=>m.startsWith(y));const pm=ms.map(prevY).filter(m=>TI[m]!=null),same=pm.length===ms.length;
+    const e=sum(EXP,ms),im=sum(IMP,ms),ge=same?(e/sum(EXP,pm)-1)*100:null,gi=same?(im/sum(IMP,pm)-1)*100:null;
+    a+=`<tr><td>${y}${ms.length<12?` <small style="color:var(--ink-3)">(1~${ms.length}월)</small>`:''}</td><td class="num">${f1(e)}</td><td class="num ${pc(ge)}">${pct(ge)}</td><td class="num">${f1(im)}</td><td class="num ${pc(gi)}">${pct(gi)}</td><td class="num">${sg(e-im)}</td></tr>`;});
+  $('tr-annual').innerHTML=a+'</tbody>';
+
+  /* 2.2 소비자심리지수 연·월 표 */
+  const CY=[...new Set(CM.map(m=>m.slice(0,4)))].reverse();
+  let c=`<thead><tr><th>연도</th>${Array.from({length:12},(_,k)=>`<th>${k+1}월</th>`).join('')}<th>연평균</th></tr></thead><tbody>`;
+  CY.forEach(y=>{const vs=[];c+=`<tr><td>${y}</td>`;
+    for(let k=1;k<=12;k++){const m=y+'-'+String(k).padStart(2,'0'),i=CI[m];
+      if(i==null){c+='<td class="muted">·</td>';continue;}vs.push(CV[i]);
+      c+=`<td class="num${CV[i]<100?' lo':''}${m===LC?' cur':''}">${f1(CV[i])}</td>`;}
+    const av=vs.reduce((p,q)=>p+q,0)/vs.length;
+    c+=`<td class="num${av<100?' lo':''}" style="font-weight:600">${f1(av)}</td></tr>`;});
+  $('cc-table').innerHTML=c+'</tbody>';
+
+  $('foot').innerHTML=`출처: <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">한국은행 경제통계시스템(ECOS)</a> — 「3.2.1. 수출입 총괄」(관세청, 통관 기준 확정치, 보통 다음 달 중순에 반영), 「6.2.1. 소비자동향조사」(소비자심리지수). 수출입은 천 달러 값을 억 달러로 바꿔 소수 첫째 자리까지 보여 줍니다. 수출입 기준월 ${ymK(LT)} · 소비자심리지수 기준월 ${ymK(LC)} · 갱신 ${esc(DOC.meta.updated_at.replace(/-/g,'.'))} · 정리 EJ.`;
+
+  /* ---- 그래프 ---- */
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,at,p)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);p.appendChild(e);return e;};
+  function niceTicks(lo,hi,n){const span=hi-lo,st0=span/n,mag=10**Math.floor(Math.log10(st0));const st=[1,2,2.5,5,10].map(s=>s*mag).find(s=>s>=st0);const o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o;}
+  /* months: 표시할 달 목록, series: [{type:'bar'|'line', get(m), color(v)}], ref: 기준선 값, tip(m): html */
+  function chart(boxId,svgId,o){
+    const box=$(boxId),svg=$(svgId),tip=box.querySelector('.tip');
+    const ms=o.months,n=ms.length;
+    const W=Math.max(320,box.clientWidth),H=W<600?260:340,M={t:14,r:W<600?12:18,b:30,l:W<600?44:54};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+    const vals=o.series.flatMap(s=>ms.map(s.get));if(o.ref!=null)vals.push(o.ref);if(o.zero)vals.push(0);
+    let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.06||1;hi+=pad;if(!o.zero||lo<0)lo-=pad;
+    const ticks=niceTicks(lo,hi,5);lo=Math.min(lo,ticks[0]);hi=Math.max(hi,ticks[ticks.length-1]);
+    const bw=(W-M.l-M.r)/n,sx=i=>M.l+(i+.5)*bw,sy=v=>M.t+(1-(v-lo)/(hi-lo))*(H-M.t-M.b);
+    ticks.forEach(t=>{el('line',{x1:M.l,x2:W-M.r,y1:sy(t),y2:sy(t),stroke:'var(--grid)','stroke-width':1},svg);
+      el('text',{x:M.l-8,y:sy(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=t.toLocaleString('ko-KR');});
+    /* 가로축: 1월마다 연도, 기간이 짧으면 분기 달도 */
+    const yrs=ms.filter(m=>m.endsWith('-01')).length, every=Math.max(1,Math.ceil(yrs/(W<600?5:10)));
+    ms.forEach((m,i)=>{const k=+m.slice(5);
+      if(k===1){const yi=+m.slice(0,4);el('line',{x1:sx(i)-bw/2,x2:sx(i)-bw/2,y1:M.t,y2:H-M.b,stroke:'var(--grid)'},svg);
+        if(yi%every===0||every===1)el('text',{x:sx(i)-bw/2+3,y:H-M.b+18,'font-size':11,fill:'var(--ink-2)','font-family':'IBM Plex Mono, monospace'},svg).textContent=yi;}
+      else if(n<=30&&k%3===1&&W>=600)el('text',{x:sx(i),y:H-M.b+18,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-3)'},svg).textContent=k+'월';});
+    if(o.ref!=null){el('line',{x1:M.l,x2:W-M.r,y1:sy(o.ref),y2:sy(o.ref),stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'4 3'},svg);
+      el('text',{x:W-M.r-4,y:sy(o.ref)-5,'text-anchor':'end','font-size':11,fill:'var(--ink-2)'},svg).textContent=o.refLabel||'';}
+    const y0=sy(o.zero?0:lo);
+    o.series.forEach(s=>{
+      if(s.type==='bar'){const w=Math.max(1,bw*(n>80?.8:.66));
+        ms.forEach((m,i)=>{const v=s.get(m),y=sy(v),x=sx(i)-w/2,h=Math.abs(y-y0),r=Math.min(w>=5?3:0,w/2,h);
+          const d=v>=0?`M${x},${y0}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y0}Z`
+                      :`M${x},${y0}V${y-r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y-r}V${y0}Z`;
+          el('path',{d,fill:s.color(v),'data-i':i},svg);});
+      }else{
+        el('path',{d:ms.map((m,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(s.get(m)).toFixed(1)).join(''),fill:'none',stroke:s.color(),'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+        const l=ms[n-1];el('circle',{cx:sx(n-1),cy:sy(s.get(l)),r:4,fill:s.color(),stroke:'var(--card)','stroke-width':2},svg);}
+    });
+    if(o.zero)el('line',{x1:M.l,x2:W-M.r,y1:sy(0),y2:sy(0),stroke:'var(--ink-3)','stroke-width':1},svg);
+    else el('line',{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:'var(--rule)'},svg);
+    /* 마우스 */
+    const cross=el('line',{y1:M.t,y2:H-M.b,stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'},svg);
+    const dots=o.series.filter(s=>s.type==='line').map(s=>({s,c:el('circle',{r:4.5,fill:s.color(),stroke:'var(--card)','stroke-width':2,visibility:'hidden'},svg)}));
+    const hit=el('rect',{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b,fill:'transparent'},svg);
+    const hide=()=>{tip.hidden=true;cross.setAttribute('visibility','hidden');dots.forEach(d=>d.c.setAttribute('visibility','hidden'));};
+    const move=cx=>{const r=svg.getBoundingClientRect();const px=(cx-r.left)*W/r.width;const i=Math.max(0,Math.min(n-1,Math.floor((px-M.l)/bw)));const m=ms[i];
+      cross.setAttribute('x1',sx(i));cross.setAttribute('x2',sx(i));cross.setAttribute('visibility','visible');
+      dots.forEach(d=>{d.c.setAttribute('cx',sx(i));d.c.setAttribute('cy',sy(d.s.get(m)));d.c.setAttribute('visibility','visible');});
+      tip.innerHTML=`<div class="t">${ymK(m)}</div>`+o.tip(m);tip.hidden=false;
+      const bwid=box.clientWidth,tw=tip.offsetWidth,zx=sx(i)*r.width/W;let left=zx+14;if(left+tw>bwid)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='6px';};
+    hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerleave',hide);hit.addEventListener('pointerdown',e=>move(e.clientX));
+  }
+  const row=(sw,lab,val)=>`<div class="r"><span>${sw}${lab}</span><span class="num">${val}</span></div>`;
+  const last=(arr,p)=>p==='all'?arr:arr.slice(-(+p));
+  let per='24',tab='s1';
+  try{const s=JSON.parse(localStorage.getItem('mdEconView'));if(s&&['24','60','all'].includes(s.per))per=s.per;}catch(e){}
+  function draw(){
+    document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));
+    if(tab==='s1'){const ms=last(TM,per);
+      const tipT=m=>{const i=TI[m];return row('<span class="sw" style="background:var(--s1)"></span>','수출',f1(EXP[i]))+row('<span class="sw" style="background:var(--s2)"></span>','수입',f1(IMP[i]))+
+        row(`<span class="sq" style="background:${BAL[i]>=0?'var(--s3)':'var(--up)'}"></span>`,'무역수지',`<b>${sg(BAL[i])}</b>`)+
+        `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(yo(EXP,m))}</span></div>`;};
+      chart('bal-box','bal-chart',{months:ms,zero:true,series:[{type:'bar',get:m=>BAL[TI[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipT});
+      chart('ei-box','ei-chart',{months:ms,series:[{type:'line',get:m=>EXP[TI[m]],color:()=>'var(--s1)'},{type:'line',get:m=>IMP[TI[m]],color:()=>'var(--s2)'}],tip:tipT});
+    }else{const ms=last(CM,per);
+      chart('cc-box','cc-chart',{months:ms,ref:100,refLabel:'장기평균 100',series:[{type:'line',get:m=>CV[CI[m]],color:()=>'var(--s1)'}],
+        tip:m=>{const i=CI[m],p=CI[prevM(m)];const d=p==null?null:CV[i]-CV[p];
+          return row('<span class="sw" style="background:var(--s1)"></span>','소비자심리지수',`<b>${f1(CV[i])}</b>`)+
+            `<div class="r" style="color:var(--ink-3)"><span>전월 대비</span><span class="num">${d==null?'–':(d>0?'+':d<0?'−':'')+f1(Math.abs(d))+'p'}</span></div>`;}});
+    }
+  }
+  document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.onclick=()=>{per=b.dataset.per;try{localStorage.setItem('mdEconView',JSON.stringify({per}))}catch(e){}draw();});
+
+  /* 탭: #t1 / #t2 */
+  function show(id){tab=id;
+    document.querySelectorAll('#ix-tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===id));
+    document.querySelectorAll('.ix-sec').forEach(s=>s.classList.toggle('ix-hide',s.id!==id));draw();}
+  const fromHash=()=>({'#t2':'s2'}[location.hash]||'s1');
+  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1));show(a.dataset.tab);});
+  addEventListener('hashchange',()=>show(fromHash()));
+  show(fromHash());
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150);});
+}
+})();
+</script>
+</body>
+</html>
