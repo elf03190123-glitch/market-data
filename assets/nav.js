@@ -182,6 +182,15 @@
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
+  /* 메뉴 글꼴(IBM Plex Sans KR)을 페이지가 안 불러오면(아웃바운드·항공사·전체 보기) 윈도우 기본 글꼴로 그려져
+     메뉴 글자 크기가 달라 보인다(2026-12-09 EJ) → 여기서 직접 불러온다. 페이지 본문 글꼴은 건드리지 않는다. */
+  var hasPlex = [].some.call(document.querySelectorAll('link[rel="stylesheet"]'), function (l) { return /IBM\+Plex\+Sans\+KR/.test(l.href); });
+  if (!hasPlex) {
+    var fl = document.createElement('link');
+    fl.rel = 'stylesheet';
+    fl.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap';
+    document.head.appendChild(fl);
+  }
 
   var bar = document.createElement('div');
   bar.className = 'mdnav';
