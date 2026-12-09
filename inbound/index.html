@@ -140,6 +140,13 @@ table.rank th[aria-sort="descending"]::after{content:" ▼";font-size:9px}
 table.rank th[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
 table.rank tbody tr{cursor:pointer}
 table.rank tbody tr:hover td{background:var(--accent-soft)}
+table.rank tbody tr.open td{background:var(--accent-soft);font-weight:600}
+table.rank tbody tr.xrow{cursor:default}
+table.rank tbody tr.xrow:hover td,table.rank tbody tr.xrow td{background:var(--card-2);white-space:normal;text-align:left;padding:12px 0 14px}
+.xp{position:sticky;left:0;padding:0 12px;box-sizing:border-box}
+.xp-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;margin:0 0 8px}
+.xp-h .muted-s{color:var(--ink-3);font-size:12px;font-weight:400}
+.xp-act{margin-left:auto;display:inline-flex;gap:6px}
 .share{display:inline-block;height:6px;background:var(--bar-soft);border-radius:2px;vertical-align:middle;margin-right:6px}
 table.yr{min-width:900px}
 table.yr td,table.yr th{padding:7px 8px}
@@ -230,7 +237,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
 
   <div id="s3" class="ix-sec">
     <section class="card"><h2><em>3.1</em>국가별 순위 · <span class="mlab"></span></h2>
-      <p class="card-sub">행을 누르면 04 국가 상세로 넘어갑니다 · 머리글을 누르면 정렬(증감률·회복률 정렬에서는 비교 기준이 1,000명 미만인 나라를 아래로) · 증감률은 전년 같은 달(누계는 같은 기간), 점유율은 전체 입국자 대비</p>
+      <p class="card-sub">나라를 누르면 그 아래에 최근 3년 월별 막대그래프가 펼쳐집니다(한 번 더 누르면 닫힘) ·머리글을 누르면 정렬(증감률·회복률 정렬에서는 비교 기준이 1,000명 미만인 나라를 아래로) · 증감률은 전년 같은 달(누계는 같은 기간), 점유율은 전체 입국자 대비</p>
       <div class="toolrow">
         <input type="search" id="c-q" placeholder="국가 이름 검색" aria-label="국가 이름 검색">
         <div class="pills" id="c-reg" role="group" aria-label="지역"></div>
@@ -378,11 +385,26 @@ function init(DOC){
     $('c-table').innerHTML=`<thead><tr>${COLS.map(([k,n,c])=>`<th class="${c||''}" data-sort="${k}"${sortK===k?` aria-sort="${sortDir<0?'descending':'ascending'}"`:''}>${n}</th>`).join('')}</tr></thead><tbody>`+
       (shown.length?shown.map(r=>`<tr data-n="${esc(r.n)}"><td class="num muted">${r.rank}</td><td class="l">${esc(r.n)}</td><td class="l muted">${RN[r.r]||r.r}</td><td class="num">${fN(r.cur)}</td><td class="num ${pc(r.g)}">${pct(r.g)}</td><td class="num">${fN(r.yt)}</td><td class="num ${pc(r.yg)}">${pct(r.yg)}</td><td class="num"><span class="share" style="width:${(r.sh/mx*48).toFixed(1)}px"></span>${r.sh.toFixed(1)}%</td><td class="num muted">${r.rc==null?'–':r.rc.toFixed(1)+'%'}</td></tr>`).join(''):`<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">해당하는 국가가 없습니다</td></tr>`)+'</tbody>';
     $('c-more').parentNode.hidden=!!q||rows.length<=20;
+    /* 펼친 나라: 그 행 바로 아래에 최근 3년 월별 막대 */
+    const open=openN&&$('c-table').querySelector(`tr[data-n="${CSS.escape(openN)}"]`);
+    if(open){open.classList.add('open');open.setAttribute('aria-expanded','true');
+      const x=document.createElement('tr');x.className='xrow';
+      x.innerHTML=`<td colspan="9"><div class="xp"><div class="xp-h"><b>${esc(openN)}</b> · 최근 3년 월별 입국자 <span class="muted-s">(${ymD(ym3(M))} – ${ymD(M)}, 단위: 명)</span>
+        <span class="xp-act"><button type="button" class="btn" data-go="${esc(openN)}">국가 상세 보기 →</button><button type="button" class="btn" data-close>닫기</button></span></div>
+        <div class="legend" id="x-leg"></div><div class="chartbox" id="x-box"><svg id="x-chart" role="img" aria-label="${esc(openN)} 최근 3년 월별 입국자 막대그래프"></svg><div class="tip" hidden></div></div></div></td>`;
+      open.after(x);
+      const w=$('c-table').parentNode.clientWidth;x.querySelector('.xp').style.width=Math.max(240,w-2)+'px';
+      monthBars('x-box','x-chart','x-leg',BY[openN],M);}
   }
+  let openN=null;
+  const ym3=m=>{let y=+m.slice(0,4),k=+m.slice(5)+1-36;while(k<1){k+=12;y--;}return y+'-'+String(k).padStart(2,'0');};
   $('c-table').addEventListener('click',e=>{
     const th=e.target.closest('th[data-sort]');
     if(th){const k=th.dataset.sort;if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='n'||k==='r'||k==='rank')?1:-1;}countries();return;}
-    const tr=e.target.closest('tr[data-n]');if(tr){setDetail(tr.dataset.n);history.replaceState(null,'','#t4');show('s4');scrollTo({top:$('ix-bar').offsetTop,behavior:'smooth'});}
+    const go=e.target.closest('[data-go]');if(go){setDetail(go.dataset.go);history.replaceState(null,'','#t4');show('s4');scrollTo({top:$('ix-bar').offsetTop,behavior:'smooth'});return;}
+    if(e.target.closest('[data-close]')){openN=null;countries();return;}
+    if(e.target.closest('.xrow'))return;
+    const tr=e.target.closest('tr[data-n]');if(tr){openN=openN===tr.dataset.n?null:tr.dataset.n;countries();}
   });
 
   /* ---- 04 국가 상세 ---- */
@@ -473,11 +495,43 @@ function init(DOC){
     hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerdown',e=>move(e.clientX));
     hit.addEventListener('pointerleave',()=>{tip.hidden=true;});
   }
+  /* 월별 막대(최근 3년, 연도별 색) — 03 국가별 순위에서 행을 누르면 그 아래에 */
+  function monthBars(boxId,svgId,legId,r,end){
+    const box=$(boxId),svg=$(svgId),tip=box.querySelector('.tip');
+    const ms=MS.filter(m=>m>=ym3(end)&&m<=end),n=ms.length;
+    const vals=ms.map(m=>v(r,m)||0);
+    const ys=[...new Set(ms.map(m=>+m.slice(0,4)))];
+    $(legId).innerHTML=ys.slice().reverse().map(y=>`<span><span class="sq" style="background:${ycol(y)}"></span><span class="num">${y}</span></span>`).join('');
+    const W=Math.max(220,box.clientWidth),H=W<600?220:260,Mg={t:12,r:10,b:30,l:W<600?44:56};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+    let hi=Math.max(1,...vals)*1.08;const ticks=niceTicks(0,hi,4);hi=Math.max(hi,ticks[ticks.length-1]);
+    const bw=(W-Mg.l-Mg.r)/n,sx=i=>Mg.l+(i+.5)*bw,sy=x=>Mg.t+(1-x/hi)*(H-Mg.t-Mg.b);
+    ticks.forEach(t=>{el('line',{x1:Mg.l,x2:W-Mg.r,y1:sy(t),y2:sy(t),stroke:'var(--grid)'},svg);
+      el('text',{x:Mg.l-8,y:sy(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=axFmt(t);});
+    ms.forEach((m,i)=>{const x=vals[i],w=Math.max(2,bw*.7),top=sy(x);
+      el('rect',{x:sx(i)-w/2,y:top,width:w,height:Math.max(0,sy(0)-top),rx:Math.min(2,w/3),fill:ycol(+m.slice(0,4))},svg);
+      const k=+m.slice(5);
+      if(k===1&&i>0)el('line',{x1:sx(i)-bw/2,x2:sx(i)-bw/2,y1:Mg.t,y2:H-Mg.b,stroke:'var(--rule)','stroke-dasharray':'2 3'},svg);
+      if(k===1||(i===0&&k<=9))el('text',{x:sx(i)-bw/2+2,y:H-Mg.b+18,'font-size':11,fill:'var(--ink-2)','font-family':'IBM Plex Mono, monospace'},svg).textContent=m.slice(0,4)+(k===1?'':'.'+k);
+      else if(W>=600&&k%3===1)el('text',{x:sx(i),y:H-Mg.b+18,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-3)'},svg).textContent=k+'월';});
+    el('line',{x1:Mg.l,x2:W-Mg.r,y1:sy(0),y2:sy(0),stroke:'var(--ink-3)'},svg);
+    const hl=el('rect',{y:Mg.t,height:H-Mg.t-Mg.b,width:bw,fill:'var(--ink-3)','fill-opacity':.08,visibility:'hidden'},svg);
+    const hit=el('rect',{x:Mg.l,y:Mg.t,width:W-Mg.l-Mg.r,height:H-Mg.t-Mg.b,fill:'transparent'},svg);
+    const move=cx=>{const rc=svg.getBoundingClientRect();const px=(cx-rc.left)*W/rc.width;const i=Math.max(0,Math.min(n-1,Math.floor((px-Mg.l)/bw)));const m=ms[i],x=v(r,m),p=v(r,prevY(m)),b=v(r,'2019'+m.slice(4));
+      hl.setAttribute('x',sx(i)-bw/2);hl.setAttribute('visibility','visible');
+      tip.innerHTML=`<div class="t">${ymK(m)}</div>`+row(`<span class="sq" style="background:${ycol(+m.slice(0,4))}"></span>`,'입국자',`<b>${fN(x)}</b>명`)+
+        `<div class="r" style="color:var(--ink-3)"><span>전년 같은 달 대비</span><span class="num ${pc(gr(x,p))}">${pct(gr(x,p))}</span></div>`+
+        `<div class="r" style="color:var(--ink-3)"><span>2019년 같은 달 대비</span><span class="num">${b?(x/b*100).toFixed(1)+'%':'–'}</span></div>`;
+      tip.hidden=false;const bwid=box.clientWidth,tw=tip.offsetWidth,zx=sx(i)*rc.width/W;let left=zx+14;if(left+tw>bwid)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='6px';};
+    hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerdown',e=>move(e.clientX));
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;hl.setAttribute('visibility','hidden');});
+  }
   function drawDetail(){detailKpi();
     $('dt-leg').innerHTML=selYears.slice().sort((a,b)=>b-a).map(y=>`<span><span class="sw${y===2019?' dash':''}" style="background:${ycol(y)}"></span><span class="num">${y}</span></span>`).join('');overlay('dt-box','dt-chart',dRow(detail));bars('da-box','da-chart',dRow(detail),2000,false);}
   function draw(){
     if(tab==='s1'){overlay('t-box','t-chart',TOT);bars('a-box','a-chart',TOT,+YS[0],true);}
     if(tab==='s4')drawDetail();
+    if(tab==='s3'&&openN)countries();
   }
   function renderAll(){kpis();regions();countries();detailKpi();draw();}
 
