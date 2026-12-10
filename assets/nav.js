@@ -1,4 +1,4 @@
-/* 시장 통계 공용 상단 메뉴 — 모든 페이지의 <body> 바로 뒤에서 불러온다.
+/* 시장 데이터 공용 상단 메뉴 — 모든 페이지의 <body> 바로 뒤에서 불러온다.
    보드를 추가·이름 변경할 때는 아래 BOARDS만 고친다. */
 (function () {
   var BOARDS = [
@@ -203,7 +203,7 @@
   bar.className = 'mdnav';
   bar.style.zoom = String(Math.round(NAV_BASE / (BASE[cur] || 1) * 1000) / 1000);
   bar.setAttribute('role', 'navigation');
-  bar.setAttribute('aria-label', '시장 통계 대시보드 이동');
+  bar.setAttribute('aria-label', '시장 데이터 대시보드 이동');
   var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-list">';
   BOARDS.forEach(function (b) {
     html += '<a class="mdnav-b" href="' + base + b.p + '"' + (b.p === cur ? ' aria-current="page"' : '') + '>' + b.t + '</a>';
