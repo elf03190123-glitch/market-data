@@ -42,9 +42,15 @@
   document.documentElement.style.zoom = String(Math.round(fsZoom(fsKey) * 1000) / 1000);
 
   /* ---- 언어 ---- */
-  var lang = 'ko';
-  try { lang = localStorage.getItem('mdLang') || 'ko'; } catch (e) {}
-  if (!LANGS.some(function (l) { return l.k === lang; })) lang = 'ko';
+  /* 기본 언어 = 영어(2026-12-11 EJ: "마켓데이터 기본 보기를 영문으로"). 알약을 눌러 고른 값만 남는다.
+     이 변경 전에 저장된 'ko'(예전 기본값 시절)는 한 번 무시하고 영어로 연다 — mdLangV '2'가 있으면 새 기준에서 고른 값. */
+  var DEF_LANG = 'en';
+  var lang = DEF_LANG;
+  try {
+    var sv = localStorage.getItem('mdLang');
+    if (sv && (sv !== 'ko' || localStorage.getItem('mdLangV') === '2')) lang = sv;
+  } catch (e) {}
+  if (!LANGS.some(function (l) { return l.k === lang; })) lang = DEF_LANG;
   function setGt(v) {
     var paths = ['/', location.pathname.replace(/[^\/]*$/, ''), base.replace(/^https?:\/\/[^\/]+/, '')];
     paths.forEach(function (p) {
@@ -82,7 +88,7 @@
   }
   function applyLang(k) {
     if (k === lang) return;
-    try { localStorage.setItem('mdLang', k); } catch (e) {}
+    try { localStorage.setItem('mdLang', k); localStorage.setItem('mdLangV', '2'); } catch (e) {}
     if (k === 'ko') { setGt(''); location.reload(); return; }
     setGt('/ko/' + k);
     var combo = document.querySelector('#md-gt select.goog-te-combo');
