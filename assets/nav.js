@@ -159,6 +159,19 @@
     '.mdnav .mdnav-brand{flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB3C8;white-space:nowrap}' +
     '.mdnav .mdnav-list{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0;padding:0}' +
     '.mdnav .mdnav-list::-webkit-scrollbar{display:none}' +
+    /* 좁은 창에서 메뉴 좌우 이동(2026-12-11 EJ: "구석 메뉴를 누를 수가 없어"): 넘치는 쪽에 ‹ › 단추, 마우스 끌기·휠로도 옆으로 움직인다 */
+    '.mdnav .mdnav-lw{position:relative;display:flex;min-width:0;flex:0 1 auto}' +
+    '.mdnav .mdnav-lw .mdnav-list{flex:1 1 auto}' +
+    '.mdnav .mdnav-list.drag{cursor:grabbing}.mdnav .mdnav-list.drag a.mdnav-b{cursor:grabbing}' +
+    '.mdnav .mdnav-arr{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;width:38px;display:flex;align-items:center;cursor:pointer;z-index:1;color:#fff;font-family:inherit;font-size:20px;font-weight:700;line-height:1}' +
+    '.mdnav .mdnav-arr[hidden]{display:none}' +
+    '.mdnav .mdnav-arr span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#1C3550;border:1px solid #4A6A8C}' +
+    '.mdnav .mdnav-arr:hover span{background:#2A4A6C}' +
+    '.mdnav .mdnav-arr:focus-visible span{outline:2px solid #6FAEE8;outline-offset:1px}' +
+    '.mdnav .mdnav-arr.l{left:0;justify-content:flex-start;background:linear-gradient(to right,#11233A 60%,rgba(17,35,58,0))}' +
+    '.mdnav .mdnav-arr.r{right:0;justify-content:flex-end;background:linear-gradient(to left,#11233A 60%,rgba(17,35,58,0))}' +
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav .mdnav-arr.l{background:linear-gradient(to right,#0A131C 60%,rgba(10,19,28,0))}:root:not([data-theme="light"]) .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0A131C 60%,rgba(10,19,28,0))}}' +
+    ':root[data-theme="dark"] .mdnav .mdnav-arr.l{background:linear-gradient(to right,#0A131C 60%,rgba(10,19,28,0))}:root[data-theme="dark"] .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0A131C 60%,rgba(10,19,28,0))}' +
     '.mdnav a.mdnav-b{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:inline-block;padding:6px 13px;border-radius:999px;' +
     'font-size:13.5px;line-height:1.4;font-weight:500;color:#DCE6F0;border:1px solid #33506E;white-space:nowrap;font-family:inherit}' +
     '.mdnav a.mdnav-b:hover{background:#1C3550;color:#fff}' +
@@ -184,7 +197,7 @@
     '.mdnav .mdnav-fs button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
     '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#11233A}' +
     /* 휴대폰 폭: 보드 단추는 첫 줄 전체, 언어·글자 크기는 둘째 줄 오른쪽 */
-    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:8px;flex-wrap:wrap;row-gap:7px}.mdnav .mdnav-list{flex:1 1 100%}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
+    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:8px;flex-wrap:wrap;row-gap:7px}.mdnav .mdnav-lw{flex:1 1 100%}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
     '@media print{.mdnav{display:none}}';
   var style = document.createElement('style');
   style.textContent = css;
@@ -204,11 +217,14 @@
   bar.style.zoom = String(Math.round(NAV_BASE / (BASE[cur] || 1) * 1000) / 1000);
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', '시장 데이터 대시보드 이동');
-  var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-list">';
+  var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-lw">' +
+    '<button type="button" class="mdnav-arr l notranslate" translate="no" aria-label="메뉴 왼쪽으로" title="메뉴 왼쪽으로" hidden><span>‹</span></button>' +
+    '<div class="mdnav-list">';
   BOARDS.forEach(function (b) {
     html += '<a class="mdnav-b" href="' + base + b.p + '"' + (b.p === cur ? ' aria-current="page"' : '') + '>' + b.t + '</a>';
   });
-  html += '</div><div class="mdnav-lang notranslate" translate="no" role="group" aria-label="언어 Language">';
+  html += '</div><button type="button" class="mdnav-arr r notranslate" translate="no" aria-label="메뉴 오른쪽으로" title="메뉴 오른쪽으로" hidden><span>›</span></button></div>';
+  html += '<div class="mdnav-lang notranslate" translate="no" role="group" aria-label="언어 Language">';
   LANGS.forEach(function (l) {
     html += '<button type="button" data-lang="' + l.k + '" aria-pressed="' + (l.k === lang) + '" title="' + l.n + '" aria-label="' + l.n + '" lang="' + l.k + '">' + l.t + '</button>';
   });
@@ -231,4 +247,46 @@
   if (on && list.scrollWidth > list.clientWidth) {
     list.scrollLeft = Math.max(0, on.offsetLeft - list.offsetLeft - (list.clientWidth - on.offsetWidth) / 2);
   }
+  /* 좌우 이동: ‹ › 단추(넘치는 쪽에만 보임), 마우스로 끌기, 세로 휠 → 가로 이동. 휴대폰은 손가락으로 밀면 된다 */
+  var arrL = bar.querySelector('.mdnav-arr.l'), arrR = bar.querySelector('.mdnav-arr.r');
+  function arrows() {
+    var max = list.scrollWidth - list.clientWidth;
+    arrL.hidden = !(max > 2 && list.scrollLeft > 2);
+    arrR.hidden = !(max > 2 && list.scrollLeft < max - 2);
+  }
+  function step(d) { list.scrollBy({ left: d * Math.max(120, list.clientWidth * 0.7), behavior: 'smooth' }); }
+  arrL.addEventListener('click', function () { step(-1); });
+  arrR.addEventListener('click', function () { step(1); });
+  list.addEventListener('scroll', arrows, { passive: true });
+  window.addEventListener('resize', arrows);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrows);
+  window.addEventListener('load', arrows);
+  arrows();
+  list.addEventListener('wheel', function (e) {
+    var max = list.scrollWidth - list.clientWidth;
+    if (max <= 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var d = e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    if ((d < 0 && list.scrollLeft <= 0) || (d > 0 && list.scrollLeft >= max - 1)) return;  // 끝까지 갔으면 페이지를 내린다
+    e.preventDefault();
+    list.scrollLeft += d;
+  }, { passive: false });
+  var drag = null, moved = false;
+  list.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || list.scrollWidth <= list.clientWidth + 2) return;
+    drag = { x: e.clientX, s: list.scrollLeft }; moved = false;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) < 6) return;
+    moved = true; list.classList.add('drag');
+    list.scrollLeft = drag.s - dx;
+  });
+  window.addEventListener('pointerup', function () {
+    if (!drag) return;
+    drag = null; list.classList.remove('drag');
+    setTimeout(function () { moved = false; }, 0);
+  });
+  list.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  list.addEventListener('dragstart', function (e) { e.preventDefault(); });
 })();
