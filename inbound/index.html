@@ -327,7 +327,7 @@ footer code{font-family:var(--mono);background:#fff;border:1px solid var(--line)
     <button class="close" id="d-close">닫기 ✕</button>
   </div>
   <div class="dgrid" id="d-grid"></div>
-  <div class="dctl"><div class="chips" id="d-lgd"></div><span class="dnote">월별 · 연도 겹쳐보기 — 최근 3개 연도 비교 — 칩으로 표시/숨김</span></div>
+  <div class="dctl"><div class="chips" id="d-lgd"></div><span class="dnote">월별 · 연도 겹쳐보기 — 최근 3개 연도 비교 — 막대에 마우스를 올리거나 누르면 그 달 연도별 수치 — 칩으로 표시/숨김</span></div>
   <div class="chartbox"><svg id="d-svg" viewBox="0 0 900 250"></svg><div class="tip" id="d-tip"></div></div>
 </aside>
 
@@ -930,25 +930,47 @@ function drawDetailChart(){
   for(let m=1;m<=12;m++){
     vis.forEach((s,j)=>{ const v=s.d[m-1]; if(v==null) return;
       const x=gx(m)+j*(bw+2), y=Y(v);
-      g+=`<g fill="${s.c}">${topBar(x,y,bw,H-P.b-y)}</g>`;});
+      g+=`<g class="dbar" data-m="${m}" data-j="${j}" fill="${s.c}">${topBar(x,y,bw,H-P.b-y)}</g>`;});
     g+=`<text x="${gx(m)+gw/2}" y="${H-P.b+17}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#8698A8">${m===12?'12월':m}</text>`;}
   g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${H-P.b}" y2="${H-P.b}" stroke="#CFD8E0"/>`;
   svg.innerHTML=g;
   const tip=document.getElementById('d-tip'), hl=document.getElementById('d-hl');
-  svg.onmousemove=e=>{ const bb=svg.getBoundingClientRect(), rx=(e.clientX-bb.left)/bb.width*W;
-    if(rx<P.l||rx>W-P.r){tip.style.opacity=0;hl.setAttribute('opacity',0);return;}
-    const m=Math.min(12,Math.max(1,Math.floor((rx-P.l)/sw)+1));
+  const bars=[...svg.querySelectorAll('.dbar')];
+  /* 포인터 위치 → 달(m)과 그 달 안의 막대(j, 막대 사이 빈칸이면 -1) */
+  const pick=e=>{ const bb=svg.getBoundingClientRect(), rx=(e.clientX-bb.left)/bb.width*W;
+    if(rx<P.l||rx>W-P.r) return null;
+    const m=Math.min(12,Math.max(1,Math.floor((rx-P.l)/sw)+1)), off=rx-gx(m), k=Math.floor(off/(bw+2));
+    const j=(off>=0&&k<vis.length&&off-k*(bw+2)<=bw&&vis[k].d[m-1]!=null)?k:-1;
+    return {m,j};};
+  const hide=()=>{tip.style.opacity=0;hl.setAttribute('opacity',0);bars.forEach(b=>b.removeAttribute('opacity'));};
+  const show=({m,j})=>{
     hl.setAttribute('x',gx(m)-gp*.3); hl.setAttribute('opacity',.055);
-    const px=(gx(m)+gw/2)/W*bb.width;
-    tip.style.opacity=1; tip.style.left=px+'px'; tip.style.top=(bb.height*.55)+'px';
-    tip.style.transform = px<110?'translate(0,-100%)':(px>bb.width-110?'translate(-100%,-100%)':'translate(-50%,-100%)');
+    /* 가리킨 막대만 진하게, 같은 달의 다른 연도는 옅게 */
+    bars.forEach(b=>{ if(j>=0&&+b.dataset.m===m&&+b.dataset.j!==j) b.setAttribute('opacity',.35); else b.removeAttribute('opacity');});
     const b19=at(r.v,2019,m);
-    tip.innerHTML=`<b>${m}월</b><br>`+vis.map(s=>{
-      const v=s.d[m-1], p=at(r.v,s.y-1,m);
+    const line=(s,i)=>{ const v=s.d[m-1], p=at(r.v,s.y-1,m);
       /* 팬데믹 연도(2020–22) 대비 증감은 의미가 없어 뺀다 */
-      const yy=(v!=null&&p&&s.y-1>=2023)? ` <span style="opacity:.72">${pf(v/p-1,0)}</span>`:'';
-      return `${s.y} ${v==null?'—':nf(v)}${yy}`;}).join('<br>')+(b19!=null?`<br><span style="opacity:.72">2019 ${nf(b19)}</span>`:'');};
-  svg.onmouseleave=()=>{tip.style.opacity=0;hl.setAttribute('opacity',0);};
+      const yy=(v!=null&&p&&s.y-1>=2023)? ` <span style="opacity:.72">전년비 ${pf(v/p-1,0)}</span>`:'';
+      const sw_=`<i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:${s.c}"></i>`;
+      const txt=`${sw_}${s.y}년 ${m}월 ${v==null?'—':nf(v)+'명'}${yy}`;
+      return i===j?`<b style="font-size:12.5px">${txt}</b>`:(j>=0?`<span style="opacity:.6">${txt}</span>`:txt);};
+    tip.innerHTML=`<b>${m}월</b><br>`+vis.map(line).join('<br>')+(b19!=null?`<br><span style="opacity:.6">2019년 ${m}월 ${nf(b19)}명</span>`:'')
+      +(pin&&pin.m===m&&pin.j===j?`<br><span style="opacity:.5">다시 누르면 닫힘</span>`:'');
+    /* 막대를 가리지 않게 그 달 묶음의 옆(왼쪽 절반이면 오른쪽, 오른쪽 절반이면 왼쪽)에 띄움 */
+    /* 좁은 화면에서는 그래프 폭 안으로 당겨 넣음 */
+    /* 위치는 페이지 확대(zoom) 전 CSS 픽셀(clientWidth) 기준 */
+    const cw=svg.clientWidth, ch=svg.clientHeight;
+    const right=gx(m)+gw/2<W/2, px=(right?gx(m)+gw+6:gx(m)-6)/W*cw, tw=tip.offsetWidth;
+    tip.style.transform='none'; tip.style.top=(P.t/H*ch)+'px';
+    tip.style.left=Math.max(0,Math.min(cw-tw,right?px:px-tw))+'px'; tip.style.opacity=1;};
+  let pin=null; hide();
+  svg.style.cursor='pointer';
+  svg.onmousemove=e=>{const q=pick(e); if(q) show(q); else if(pin) show(pin); else hide();};
+  svg.onmouseleave=()=>{ if(pin) show(pin); else hide();};
+  /* 누르면(휴대폰은 탭) 그 막대 수치를 고정, 같은 막대를 다시 누르거나 축 바깥을 누르면 닫힘 */
+  svg.onclick=e=>{const q=pick(e);
+    pin=(!q||(pin&&pin.m===q.m&&pin.j===q.j))?null:q;
+    if(pin) show(pin); else hide();};
 }
 function closeDetail(){detail.classList.remove('on');scrim.classList.remove('on');detail.setAttribute('aria-hidden','true');}
 document.getElementById('d-close').onclick=closeDetail; scrim.onclick=closeDetail;
