@@ -954,8 +954,7 @@ function drawDetailChart(){
       const sw_=`<i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:${s.c}"></i>`;
       const txt=`${sw_}${s.y}년 ${m}월 ${v==null?'—':nf(v)+'명'}${yy}`;
       return i===j?`<b style="font-size:12.5px">${txt}</b>`:(j>=0?`<span style="opacity:.6">${txt}</span>`:txt);};
-    tip.innerHTML=`<b>${m}월</b><br>`+vis.map(line).join('<br>')+(b19!=null?`<br><span style="opacity:.6">2019년 ${m}월 ${nf(b19)}명</span>`:'')
-      +(pin&&pin.m===m&&pin.j===j?`<br><span style="opacity:.5">다시 누르면 닫힘</span>`:'');
+    tip.innerHTML=`<b>${m}월</b><br>`+vis.map(line).join('<br>')+(b19!=null?`<br><span style="opacity:.6">2019년 ${m}월 ${nf(b19)}명</span>`:'');
     /* 막대를 가리지 않게 그 달 묶음의 옆(왼쪽 절반이면 오른쪽, 오른쪽 절반이면 왼쪽)에 띄움 */
     /* 좁은 화면에서는 그래프 폭 안으로 당겨 넣음 */
     /* 위치는 페이지 확대(zoom) 전 CSS 픽셀(clientWidth) 기준 */
