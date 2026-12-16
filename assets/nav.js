@@ -51,6 +51,8 @@
     if (sv && (sv !== 'ko' || localStorage.getItem('mdLangV') === '2')) lang = sv;
   } catch (e) {}
   if (!LANGS.some(function (l) { return l.k === lang; })) lang = DEF_LANG;
+  /* 보드 화면이 직접 번역하는 글자(그래프 SVG·다시 그리는 탭)가 읽는 현재 언어(2026-12-16) — 바뀌면 'mdlang' 이벤트 */
+  window.MD_LANG = lang;
   function setGt(v) {
     var paths = ['/', location.pathname.replace(/[^\/]*$/, ''), base.replace(/^https?:\/\/[^\/]+/, '')];
     paths.forEach(function (p) {
@@ -94,6 +96,7 @@
     var combo = document.querySelector('#md-gt select.goog-te-combo');
     if (combo) {  // 이미 번역 중이면 다시 불러오지 않고 바로 바꾼다
       lang = k; markLang(); zhFont(k);
+      window.MD_LANG = k; try { window.dispatchEvent(new CustomEvent('mdlang', {detail: k})); } catch (e) {}
       combo.value = k; combo.dispatchEvent(new Event('change'));
     } else location.reload();
   }

@@ -156,16 +156,75 @@ const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8','--s9','
 const col = i => `var(${COLORS[i % COLORS.length]})`;
 // 금액이 한 번이라도 있는 구간만 카드·그래프에 쓴다(노선 없는 구간은 표에만)
 const zonesOf = C => C.zones.filter(z => z.vals.some(v => v != null));
-const seriesOf = C => zonesOf(C).map(z => ({id: z.key, name: z.reps.length ? `${z.key} · ${z.reps[0]}` : z.key, vals: z.vals}));
+const seriesOf = C => zonesOf(C).map(z => ({id: z.key, name: z.reps.length ? `${z.key} · ${placeName(z.reps[0])}` : z.key, vals: z.vals}));
 const st = {carrier:'ke', cur:'krw', year:null, off:{}, mode:'mom', cmpM:null};
 try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}, mode:v.cmp === 'yoy' ? 'yoy' : 'mom'}); } catch(e) {}
 const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off, cmp:st.mode})); } catch(e) {} };
 let DOC = null;
 
+// ── 직접 번역(2026-12-16 EJ: 영어로 바꿔도 탭·그래프 아래 도시명이 한글) ──
+// Google 번역은 SVG 안 글자를 번역하지 않고, 다시 그리는 탭·단추는 한글로 되돌아간다.
+// 그래서 이런 글자만 여기서 언어별로 직접 쓰고 notranslate로 표시한다. 나머지는 Google 번역 그대로.
+const LANG = () => window.MD_LANG || 'ko';
+const I18N = {
+  en: {'대한항공':'Korean Air','트리니티항공':'Trinity Airways','아시아나항공':'Asiana Airlines','전월·전년 비교':'Month-on-month · Year-on-year',
+    '이번 달':'This month','기준 달':'Selected month','전월':'Previous month','전년 동월':'Same month last year',
+    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change',
+    '뉴욕':'New York','덴파사르(발리)':'Denpasar (Bali)','도쿄(나리타)':'Tokyo (Narita)','도쿄(나리타·하네다)':'Tokyo (Narita · Haneda)',
+    '로스앤젤레스':'Los Angeles','마닐라':'Manila','방콕':'Bangkok','상파울루':'São Paulo','싱가포르':'Singapore','오사카':'Osaka',
+    '파리':'Paris','호놀룰루':'Honolulu','홍콩':'Hong Kong','후쿠오카':'Fukuoka',
+    '괌':'Guam','네덜란드':'Netherlands','네팔':'Nepal','뉴질랜드':'New Zealand','대만':'Taiwan','독일':'Germany','라오스':'Laos',
+    '러시아':'Russia','마카오':'Macau','말레이시아':'Malaysia','몽골':'Mongolia','미국':'United States','미얀마':'Myanmar','베트남':'Vietnam',
+    '브라질':'Brazil','스위스':'Switzerland','스페인':'Spain','아랍에미리트':'UAE','영국':'United Kingdom','오스트리아':'Austria',
+    '이탈리아':'Italy','인도':'India','인도네시아':'Indonesia','일본':'Japan','중국':'China','체코':'Czechia','캄보디아':'Cambodia',
+    '캐나다':'Canada','크로아티아':'Croatia','키르기스스탄':'Kyrgyzstan','태국':'Thailand','튀르키예':'Türkiye','포르투갈':'Portugal',
+    '프랑스':'France','필리핀':'Philippines','헝가리':'Hungary','호주':'Australia'},
+  'zh-TW': {'대한항공':'大韓航空','트리니티항공':'Trinity Airways','아시아나항공':'韓亞航空','전월·전년 비교':'月比 · 年比',
+    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減',
+    '뉴욕':'紐約','덴파사르(발리)':'登巴薩 (峇里島)','도쿄(나리타)':'東京 (成田)','도쿄(나리타·하네다)':'東京 (成田 · 羽田)','로스앤젤레스':'洛杉磯',
+    '마닐라':'馬尼拉','방콕':'曼谷','상파울루':'聖保羅','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福岡',
+    '괌':'關島','네덜란드':'荷蘭','네팔':'尼泊爾','뉴질랜드':'紐西蘭','대만':'台灣','독일':'德國','라오스':'寮國','러시아':'俄羅斯','마카오':'澳門',
+    '말레이시아':'馬來西亞','몽골':'蒙古','미국':'美國','미얀마':'緬甸','베트남':'越南','브라질':'巴西','스위스':'瑞士','스페인':'西班牙',
+    '아랍에미리트':'阿聯','영국':'英國','오스트리아':'奧地利','이탈리아':'義大利','인도':'印度','인도네시아':'印尼','일본':'日本','중국':'中國',
+    '체코':'捷克','캄보디아':'柬埔寨','캐나다':'加拿大','크로아티아':'克羅埃西亞','키르기스스탄':'吉爾吉斯','태국':'泰國','튀르키예':'土耳其',
+    '포르투갈':'葡萄牙','프랑스':'法國','필리핀':'菲律賓','헝가리':'匈牙利','호주':'澳洲'},
+  'zh-CN': {'대한항공':'大韩航空','트리니티항공':'Trinity Airways','아시아나항공':'韩亚航空','전월·전년 비교':'环比 · 同比',
+    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减',
+    '뉴욕':'纽约','덴파사르(발리)':'登巴萨 (巴厘岛)','도쿄(나리타)':'东京 (成田)','도쿄(나리타·하네다)':'东京 (成田 · 羽田)','로스앤젤레스':'洛杉矶',
+    '마닐라':'马尼拉','방콕':'曼谷','상파울루':'圣保罗','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福冈',
+    '괌':'关岛','네덜란드':'荷兰','네팔':'尼泊尔','뉴질랜드':'新西兰','대만':'台湾','독일':'德国','라오스':'老挝','러시아':'俄罗斯','마카오':'澳门',
+    '말레이시아':'马来西亚','몽골':'蒙古','미국':'美国','미얀마':'缅甸','베트남':'越南','브라질':'巴西','스위스':'瑞士','스페인':'西班牙',
+    '아랍에미리트':'阿联酋','영국':'英国','오스트리아':'奥地利','이탈리아':'意大利','인도':'印度','인도네시아':'印度尼西亚','일본':'日本','중국':'中国',
+    '체코':'捷克','캄보디아':'柬埔寨','캐나다':'加拿大','크로아티아':'克罗地亚','키르기스스탄':'吉尔吉斯斯坦','태국':'泰国','튀르키예':'土耳其',
+    '포르투갈':'葡萄牙','프랑스':'法国','필리핀':'菲律宾','헝가리':'匈牙利','호주':'澳大利亚'}
+};
+const tr = t => (I18N[LANG()] || {})[t] || t;
+const NT = () => LANG() === 'ko' ? '' : ' translate="no"';   // 직접 번역한 요소에 붙여 Google이 다시 건드리지 않게
+const NTC = c => LANG() === 'ko' ? (c ? ` class="${c}"` : '') : ` class="${c ? c + ' ' : ''}notranslate" translate="no"`;
+const MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MON_EN_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const yearTab = y => LANG() === 'en' ? y : LANG().startsWith('zh') ? `${y}年` : `${y}년`;
+const moreC = n => LANG() === 'en' ? ` +${n} more` : LANG() === 'zh-TW' ? ` 等${n}國` : LANG() === 'zh-CN' ? ` 等${n}国` : ` 외 ${n}개국`;
+const manLab = v => LANG() === 'en' ? (v / 1000).toLocaleString('en-US') + 'k' : (v / 10000).toLocaleString('ko-KR') + (LANG() === 'zh-TW' ? '萬' : LANG() === 'zh-CN' ? '万' : '만');
+const placeName = t => tr(t);
+window.addEventListener('mdlang', () => { if (DOC) render(); });
+
 // 연도 탭 맨 뒤 「전월·전년 비교」(2026-12-16 EJ 시안 ②: 막대 2개, 비교 기준 단추로 전월/전년 동월)
 const CMP = 'cmp';
-const mLabel = k => !k ? '—' : st.year === CMP ? `${k.slice(2,4)}년 ${+k.slice(5)}월` : `${+k.slice(5)}월`;
-const mLong = k => k ? `${k.slice(0,4)}년 ${+k.slice(5)}월` : '—';
+const mLabel = k => {
+  if (!k) return '—';
+  const m = +k.slice(5), yy = k.slice(2,4), L = LANG();
+  if (L === 'en') return st.year === CMP ? `${MON_EN[m-1]} '${yy}` : MON_EN[m-1];
+  if (L.startsWith('zh')) return st.year === CMP ? `${yy}年${m}月` : `${m}月`;
+  return st.year === CMP ? `${yy}년 ${m}월` : `${m}월`;
+};
+const mLong = k => {
+  if (!k) return '—';
+  const m = +k.slice(5), L = LANG();
+  if (L === 'en') return `${MON_EN_L[m-1]} ${k.slice(0,4)}`;
+  if (L.startsWith('zh')) return `${k.slice(0,4)}年${m}月`;
+  return `${k.slice(0,4)}년 ${m}월`;
+};
 function conv(v, roe){ if (v == null) return null; if (st.cur === 'krw') return v; return roe ? v / roe : null; }
 function fmt(v){ if (v == null) return '—'; return st.cur === 'krw' ? Math.round(v).toLocaleString('ko-KR') + '원' : '$' + Math.round(v).toLocaleString('en-US'); }
 function fmtShort(v){ if (v == null) return '—'; return st.cur === 'krw' ? Math.round(v).toLocaleString('ko-KR') : Math.round(v).toLocaleString('en-US'); }
@@ -236,7 +295,7 @@ function renderCarrierBtns(){
   const Y = yearData();
   const opts = [['ke','대한항공'], ...(Y.trn ? [['trn','트리니티항공']] : []), ...(Y.oz ? [['oz','아시아나항공']] : [])];
   if (!opts.some(o => o[0] === st.carrier)) st.carrier = 'ke';
-  $('#carrier').innerHTML = opts.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === st.carrier}">${n}</button>`).join('');
+  $('#carrier').innerHTML = opts.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === st.carrier}"${NTC('')}>${tr(n)}</button>`).join('');
   document.querySelectorAll('#carrier button').forEach(b => b.onclick = () => { st.carrier = b.dataset.k; save(); render(); });
 }
 
@@ -245,9 +304,9 @@ function renderYearTabs(){
   const years = Object.keys(DOC.data.years).sort().reverse();
   const box = $('#yearTabs');
   box.hidden = years.length < 2;
-  const tabs = years.map(y => [y, `${y}년`]);
-  if (years.length > 1) tabs.push([CMP, '전월·전년 비교']);
-  box.innerHTML = tabs.map(([y, t]) => `<button role="tab" data-y="${y}" aria-pressed="${y === st.year}" aria-selected="${y === st.year}">${t}</button>`).join('');
+  const tabs = years.map(y => [y, yearTab(y)]);
+  if (years.length > 1) tabs.push([CMP, tr('전월·전년 비교')]);
+  box.innerHTML = tabs.map(([y, t]) => `<button role="tab" data-y="${y}" aria-pressed="${y === st.year}" aria-selected="${y === st.year}"${NTC('')}>${esc(t)}</button>`).join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => {
     st.year = b.dataset.y;
     try { history.replaceState(null, '', st.year === CMP ? '#compare' : location.pathname + location.search); } catch(e) {}
@@ -289,11 +348,11 @@ function carrierHTML(C){
     // 그 해 첫 달뿐이면 둘째 줄은 앞 해 같은 달 대비
     const yv = fi === li && py ? conv(py.z.vals[li], py.C.roe[li]) : null;
     const line2 = fi === li ? (py ? `전년 ${mLabel(C.months[li])} 대비 ${delta(pct(v, yv))}` : '') : `${mLabel(C.months[fi])} 대비 ${delta(pct(v, fv))}`;
-    const ct = s.countries.length > 5 ? s.countries.slice(0, 5).join(', ') + ` 외 ${s.countries.length - 5}개국` : s.countries.join(', ');
+    const cs = s.countries.map(tr), ct = cs.length > 5 ? cs.slice(0, 5).join(', ') + moreC(cs.length - 5) : cs.join(', ');
     return `<div class="kpi" style="--c:${col(i)}">
       <div class="n">${esc(s.label)}</div>
-      <div class="b">${esc(s.reps.join(' · '))}</div>
-      ${ct ? `<div class="b">${esc(ct)}</div>` : ''}
+      <div${NTC('b')}>${esc(s.reps.map(placeName).join(' · '))}</div>
+      ${ct ? `<div${NTC('b')}>${esc(ct)}</div>` : ''}
       <div class="v num">${fmt(v)}</div>
       <div class="d">전월 대비 ${delta(pct(v, pv))}</div>
       ${line2 ? `<div class="d">${line2}</div>` : ''}
@@ -325,7 +384,7 @@ function tailHTML(C, li){
     <h2>구간표 전체 (${st.cur === 'krw' ? '원' : '달러'})</h2>
     <p class="sub">${esc(C.source_name)} · ${st.year === CMP ? '기준 달은' : '최신 달은'} 강조 표시</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th class="l">구간 · 도시</th>${C.months.map((m, j) => `<th class="${j === li ? 'last' : ''}">${mLabel(m)}</th>`).join('')}</tr></thead>
+      <thead><tr><th class="l">구간 · 도시</th>${C.months.map((m, j) => `<th class="${j === li ? 'last' : ''}"${NT()}>${mLabel(m)}</th>`).join('')}</tr></thead>
       <tbody>${zRows}${roeRow}${lvl}</tbody>
     </table></div>
   </section>
@@ -345,8 +404,8 @@ function cmpState(C){
   const refKey = shiftKey(C.months[k], st.mode === 'mom' ? -1 : -12);
   const r = C.months.indexOf(refKey);
   return {ok, k, r, refKey,
-    curLab: `${k === ok[0] ? '이번 달' : '기준 달'} (${mLabel(C.months[k])})`,
-    refLab: `${st.mode === 'mom' ? '전월' : '전년 동월'} (${mLabel(refKey)})`};
+    curLab: `${tr(k === ok[0] ? '이번 달' : '기준 달')} (${mLabel(C.months[k])})`,
+    refLab: `${tr(st.mode === 'mom' ? '전월' : '전년 동월')} (${mLabel(refKey)})`};
 }
 function cmpHTML(C){
   const S = cmpState(C);
@@ -361,13 +420,13 @@ function cmpHTML(C){
     <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(그 달 ROE), 편도'} · 막대에 마우스를 올리면 금액이 보입니다.</p>
     <div class="cmp-row">
       <label for="cmpM">기준 달</label>
-      <select id="cmpM">${ok.map(j => `<option value="${C.months[j]}"${j === k ? ' selected' : ''}>${mLong(C.months[j])}</option>`).join('')}</select>
+      <select id="cmpM"${NT()}>${ok.map(j => `<option value="${C.months[j]}"${j === k ? ' selected' : ''}>${mLong(C.months[j])}</option>`).join('')}</select>
       <div class="seg sm" id="cmpMode" role="group" aria-label="비교 기준">
-        <button data-m="mom" aria-pressed="${st.mode === 'mom'}">전월 대비</button><button data-m="yoy" aria-pressed="${st.mode === 'yoy'}">전년 동월 대비</button>
+        <button data-m="mom" aria-pressed="${st.mode === 'mom'}"${NTC('')}>${tr('전월 대비')}</button><button data-m="yoy" aria-pressed="${st.mode === 'yoy'}"${NTC('')}>${tr('전년 동월 대비')}</button>
       </div>
     </div>
     ${noRef ? `<p class="sub">${esc(mLong(S.refKey))} 자료가 없어 비교 막대가 비어 있습니다.</p>` : ''}
-    <div class="legend"><span><i style="--c:var(--cmpbar)"></i>${esc(S.refLab)}</span><span><i style="--c:var(--accent)"></i>${esc(S.curLab)}</span></div>
+    <div class="legend"${NT()}><span${NTC('')}><i style="--c:var(--cmpbar)"></i>${esc(S.refLab)}</span><span${NTC('')}><i style="--c:var(--accent)"></i>${esc(S.curLab)}</span></div>
     <div class="chart" id="chart"></div>
   </section>
   ${tailHTML(C, k)}`;
@@ -398,7 +457,7 @@ function drawCmp(C, S){
   let g = '';
   for (let v = 0; v <= top + 1e-9; v += step) {
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
-    const lab = st.cur === 'krw' ? (v >= 10000 ? (v / 10000).toLocaleString('ko-KR') + '만' : v) : '$' + v.toLocaleString('en-US');
+    const lab = st.cur === 'krw' ? (v >= 10000 ? manLab(v) : v) : '$' + v.toLocaleString('en-US');
     g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${lab}</text>`;
   }
   zs.forEach((z, i) => {
@@ -407,19 +466,19 @@ function drawCmp(C, S){
     if (a != null) g += `<rect x="${cx - bw}" y="${y(a)}" width="${bw - 2}" height="${Math.max(0, y(0) - y(a))}" fill="var(--cmpbar)" rx="1.5"/>`;
     if (b != null) g += `<rect x="${cx + 1}" y="${y(b)}" width="${bw - 2}" height="${Math.max(0, y(0) - y(b))}" fill="var(--accent)" rx="1.5"/>`;
     g += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(z.key)}</text>`;
-    g += `<text x="${cx}" y="${H - B + 30}" text-anchor="middle">${esc((z.reps[0] || '').replace(/\s*\(.*\)$/, ''))}</text>`;
+    g += `<text x="${cx}" y="${H - B + 30}" text-anchor="middle">${esc(placeName(z.reps[0] || '').replace(/\s*\(.*\)$/, ''))}</text>`;
     g += `<text x="${cx}" y="${H - B + 47}" text-anchor="middle" style="fill:${d.c};font-weight:600">${d.t}</text>`;
   });
   zs.forEach((_, i) => { g += `<rect class="hz" data-i="${i}" x="${L + gw * i}" y="${T}" width="${gw}" height="${H - T}" fill="transparent"/>`; });
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 ${esc(S.refLab)}·${esc(S.curLab)} 비교">${g}</svg><div class="tip" id="tip"></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 ${esc(S.refLab)}·${esc(S.curLab)} 비교">${g}</svg><div class="tip" id="tip"${NT()}></div>`;
   const svg = box.querySelector('svg'), tip = box.querySelector('#tip'), hb = box.querySelectorAll('.hb');
   const show = i => {
     const z = zs[i], a = cv(z, r), b = cv(z, k), rr = svg.getBoundingClientRect();
     hb.forEach((e, j) => e.setAttribute('opacity', j === i ? '.7' : '0'));
-    tip.innerHTML = `<b>${esc(z.label)}${z.reps[0] ? ' · ' + esc(z.reps[0]) : ''}</b>` +
+    tip.innerHTML = `<b>${esc(z.label)}${z.reps[0] ? ' · ' + esc(placeName(z.reps[0])) : ''}</b>` +
       `<div><span>${esc(S.refLab)}</span><span class="num">${fmt(a)}</span></div>` +
       `<div><span>${esc(S.curLab)}</span><span class="num">${fmt(b)}</span></div>` +
-      `<div><span>증감</span>${delta(pct(b, a))}</div>`;
+      `<div><span>${tr('증감')}</span>${delta(pct(b, a))}</div>`;
     tip.style.display = 'block';
     const tx = (L + gw * i + gw / 2) / W * rr.width;
     tip.style.left = (tx > rr.width / 2 ? tx - tip.offsetWidth - 12 : tx + 12) + 'px';
@@ -437,7 +496,7 @@ function ozHTML(Y){
     <h2>아시아나항공 · ${mLong(O.month)} 도시·지역별 금액</h2>
     <p class="sub">${st.cur === 'krw' ? '원화, 편도' : '달러 환산(ROE ' + (O.roe ? O.roe.toFixed(2) : '—') + ')'} · 아시아나는 2026년 10월 공지 값이 마지막입니다(12월 17일 대한항공 통합). 월별 추이는 대한항공 탭에서 봅니다.</p>
     <div class="tbl-wrap"><table style="max-width:420px">
-      <thead><tr><th class="l">도시·지역</th><th class="last">${mLabel(O.month)}</th></tr></thead>
+      <thead><tr><th class="l">도시·지역</th><th class="last"${NT()}>${mLabel(O.month)}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
   </section>
@@ -446,7 +505,7 @@ function ozHTML(Y){
 
 function bindChart(C){
   const lg = $('#legend');
-  lg.innerHTML = seriesOf(C).map((s, i) => `<button data-id="${esc(s.id)}" aria-pressed="${!st.off[s.id]}" style="--c:${col(i)}"><i></i>${esc(s.name)}</button>`).join('');
+  lg.innerHTML = seriesOf(C).map((s, i) => `<button data-id="${esc(s.id)}" aria-pressed="${!st.off[s.id]}" style="--c:${col(i)}"${NTC('')}><i></i>${esc(s.name)}</button>`).join('');
   lg.querySelectorAll('button').forEach(b => b.onclick = () => { st.off[b.dataset.id] = !st.off[b.dataset.id]; save(); bindChart(C); });
   drawChart(C);
 }
@@ -471,7 +530,7 @@ function drawChart(C){
   let g = '';
   for (let v = 0; v <= top + 1e-9; v += step) {
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
-    const lab = st.cur === 'krw' ? (v >= 10000 ? (v / 10000).toLocaleString('ko-KR') + '만' : v) : '$' + v.toLocaleString('en-US');
+    const lab = st.cur === 'krw' ? (v >= 10000 ? manLab(v) : v) : '$' + v.toLocaleString('en-US');
     g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${lab}</text>`;
   }
 C.months.forEach((m, j) => { g += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${mLabel(m)}</text>`; });
@@ -484,7 +543,7 @@ C.months.forEach((m, j) => { g += `<text x="${x(j)}" y="${H - 8}" text-anchor="m
   });
   g += `<line id="cx" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>`;
   g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 월별 유류할증료 추이">${g}</svg><div class="tip" id="tip"></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 월별 유류할증료 추이">${g}</svg><div class="tip" id="tip"${NT()}></div>`;
   const svg = box.querySelector('svg'), tip = box.querySelector('#tip'), cx = box.querySelector('#cx');
   const move = e => {
     const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
