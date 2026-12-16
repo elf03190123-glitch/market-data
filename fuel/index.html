@@ -154,7 +154,8 @@ try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Ob
 const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off})); } catch(e) {} };
 let DOC = null;
 
-const mLabel = k => k ? `${+k.slice(5)}월` : '—';
+const ALL = 'all';  // 연도 탭의 「연결」 보기(2026-12-16 EJ: 해를 이어 꺾은선으로)
+const mLabel = k => !k ? '—' : st.year === ALL ? `${k.slice(2,4)}년 ${+k.slice(5)}월` : `${+k.slice(5)}월`;
 const mLong = k => k ? `${k.slice(0,4)}년 ${+k.slice(5)}월` : '—';
 function conv(v, roe){ if (v == null) return null; if (st.cur === 'krw') return v; return roe ? v / roe : null; }
 function fmt(v){ if (v == null) return '—'; return st.cur === 'krw' ? Math.round(v).toLocaleString('ko-KR') + '원' : '$' + Math.round(v).toLocaleString('en-US'); }
@@ -169,7 +170,50 @@ function delta(p){
 }
 function lastIdx(rows){ let i = -1; rows.forEach(r => r.vals.forEach((v, j) => { if (v != null && j > i) i = j; })); return i; }
 
-function yearData(){ return DOC.data.years[st.year]; }
+let MERGED = null;
+function yearData(){ return st.year === ALL ? (MERGED || (MERGED = mergeYears())) : DOC.data.years[st.year]; }
+// 모든 해를 한 줄로 잇는다. 구간 이름·도시는 가장 최근 해 기준, 자료가 끝난 뒤의 빈 달은 자른다
+function mergeYears(){
+  const ys = Object.keys(DOC.data.years).sort();
+  const out = {source_updated: ys.map(y => DOC.data.years[y].source_updated).filter(Boolean).sort().pop()};
+  ['ke', 'trn'].forEach(c => {
+    const src = ys.map(y => DOC.data.years[y][c]);
+    const have = src.filter(Boolean);
+    if (!have.length) return;
+    const base = have[have.length - 1];
+    const months = [], roe = [], level = [], span = [];
+    ys.forEach((y, i) => {
+      const C = src[i], n = C ? C.months.length : 12;
+      span.push(n);
+      for (let j = 0; j < n; j++) {
+        months.push(C ? C.months[j] : `${y}-${String(j + 1).padStart(2, '0')}`);
+        roe.push(C ? C.roe[j] : null);
+        level.push(C && C.level ? C.level[j] : null);
+      }
+    });
+    const keys = [];
+    [...have].reverse().forEach(C => C.zones.forEach(z => { if (!keys.includes(z.key)) keys.push(z.key); }));
+    const zones = keys.map(k => {
+      const meta = [...have].reverse().map(C => C.zones.find(z => z.key === k)).find(Boolean);
+      const vals = [];
+      src.forEach((C, i) => { const z = C && C.zones.find(x => x.key === k); for (let j = 0; j < span[i]; j++) vals.push(z ? z.vals[j] : null); });
+      return {...meta, vals};
+    });
+    const uniq = a => [...new Set(a.filter(Boolean))].join(' / ');
+    out[c] = {name: base.name, source_name: uniq(have.map(C => C.source_name)), source_note: uniq(have.map(C => C.source_note)),
+      cycle: base.cycle, zone_note: base.zone_note, months, roe, level, zones};
+  });
+  // 끝 자르기: 어느 항공사든 값이 있는 마지막 달까지
+  const end = Math.max(...['ke', 'trn'].filter(c => out[c]).map(c => lastIdx(out[c].zones)));
+  ['ke', 'trn'].filter(c => out[c]).forEach(c => {
+    const C = out[c];
+    ['months', 'roe', 'level'].forEach(f => C[f] = C[f].slice(0, end + 1));
+    C.zones.forEach(z => z.vals = z.vals.slice(0, end + 1));
+    const li = lastIdx(C.zones);
+    C.as_of = li >= 0 ? C.months[li] : null;
+  });
+  return out;
+}
 
 function renderSpec(){
   const Y = yearData(), ke = Y.ke, li = lastIdx(ke.zones);
@@ -192,8 +236,14 @@ function renderYearTabs(){
   const years = Object.keys(DOC.data.years).sort().reverse();
   const box = $('#yearTabs');
   box.hidden = years.length < 2;
-  box.innerHTML = years.map(y => `<button role="tab" data-y="${y}" aria-pressed="${y === st.year}" aria-selected="${y === st.year}">${y}년</button>`).join('');
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { st.year = b.dataset.y; render(); });
+  const tabs = years.map(y => [y, `${y}년`]);
+  if (years.length > 1) tabs.push([ALL, `${years[years.length - 1]}~${years[0]} 연결`]);
+  box.innerHTML = tabs.map(([y, t]) => `<button role="tab" data-y="${y}" aria-pressed="${y === st.year}" aria-selected="${y === st.year}">${t}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    st.year = b.dataset.y;
+    try { history.replaceState(null, '', st.year === ALL ? '#all' : location.pathname + location.search); } catch(e) {}
+    render();
+  });
 }
 // 앞 해의 같은 항공사·같은 구간 (1월의 전월 = 앞 해 12월)
 function prevYearZone(C, key){
@@ -250,8 +300,8 @@ function carrierHTML(C){
     <div class="kpis">${kpis}</div>
   </section>
   <section class="card">
-    <h2>월별 추이</h2>
-    <p class="sub">선 이름을 눌러 켜고 끌 수 있습니다. 비어 있는 달은 공지 금액이 없는 달입니다.</p>
+    <h2>월별 추이${st.year === ALL ? ` (${mLong(C.months[0])} ~ ${mLong(C.months[C.months.length - 1])})` : ''}</h2>
+    <p class="sub">${st.year === ALL ? '해를 이어서 그렸습니다. 세로 점선이 해가 바뀌는 곳입니다. ' : ''}선 이름을 눌러 켜고 끌 수 있습니다. 비어 있는 달은 공지 금액이 없는 달입니다.</p>
     <div class="legend" id="legend"></div>
     <div class="chart" id="chart"></div>
   </section>
@@ -302,7 +352,8 @@ function nice(max){
 function drawChart(C){
   const box = $('#chart');
   const on = seriesOf(C).map((s, i) => ({s, i})).filter(o => !st.off[o.s.id]);
-  const W = 960, H = 340, L = 64, R = 16, T = 14, B = 30;
+  const multi = st.year === ALL;
+  const W = 960, H = multi ? 356 : 340, L = 64, R = multi ? 30 : 16, T = 14, B = multi ? 46 : 30;
   const n = C.months.length;
   const val = (s, j) => conv(s.vals[j], C.roe[j]);
   let max = 0; on.forEach(o => C.months.forEach((_, j) => { const v = val(o.s, j); if (v != null && v > max) max = v; }));
@@ -315,7 +366,14 @@ function drawChart(C){
     const lab = st.cur === 'krw' ? (v >= 10000 ? (v / 10000).toLocaleString('ko-KR') + '만' : v) : '$' + v.toLocaleString('en-US');
     g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${lab}</text>`;
   }
-  C.months.forEach((m, j) => { g += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${mLabel(m)}</text>`; });
+  if (multi) {
+    C.months.forEach((m, j) => {
+      g += `<text x="${x(j)}" y="${H - 24}" text-anchor="middle">${+m.slice(5)}월</text>`;
+      const first = j === 0 || m.slice(0, 4) !== C.months[j - 1].slice(0, 4);
+      if (first) g += `<text x="${x(j)}" y="${H - 6}" text-anchor="middle" style="font-weight:600;fill:var(--ink-2)">${m.slice(0, 4)}년</text>`;
+      if (first && j > 0) { const bx = (x(j) + x(j - 1)) / 2; g += `<line x1="${bx}" x2="${bx}" y1="${T}" y2="${H - B}" stroke="var(--ink-3)" stroke-dasharray="4 4" opacity=".6"/>`; }
+    });
+  } else C.months.forEach((m, j) => { g += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${mLabel(m)}</text>`; });
   on.forEach(o => {
     let d = '', pen = false;
     C.months.forEach((_, j) => { const v = val(o.s, j); if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(j).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
@@ -350,7 +408,7 @@ fetch('../data/fuel-surcharge.json', {cache:'no-cache'})
   .then(j => {
     DOC = j;
     const years = Object.keys(j.data.years).sort();
-    st.year = years[years.length - 1];
+    st.year = location.hash === '#all' && years.length > 1 ? ALL : years[years.length - 1];
     render();
   })
   .catch(() => { $('#body').innerHTML = '<p class="empty">데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>'; });
