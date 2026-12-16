@@ -107,7 +107,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
 }
 </style>
 </head>
-<body><script src="../assets/nav.js?v=20261211b"></script><link rel="stylesheet" href="../assets/masthead.css">
+<body><script src="../assets/nav.js?v=20261216"></script><link rel="stylesheet" href="../assets/masthead.css">
 <header class="top"><div class="top-in">
   <div class="mh">
     <div class="mh-eyebrow">USD/KRW Exchange Rate</div>
@@ -130,6 +130,13 @@ const doy=md=>{const m=+md.slice(0,2),d=+md.slice(3);return MOFF[m-1]+(m===2&&d=
 const fmt=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const kd=s=>{const [y,m,d]=s.split('-');return `${y}년 ${+m}월 ${+d}일`;};
 const dot=s=>s.replace(/-/g,'.');
+/* 그래프 안 글자는 Google 번역이 안 된다(2026-12-16 EJ: 영어 화면에서 1월~12월이 한글) → 월 이름·말풍선 날짜만 언어별로 직접 쓴다.
+   언어 판단은 nav.js의 MD_LANG, 예전 nav.js가 캐시에 남았으면 쿠키·localStorage(같은 규칙, 기본 영어) */
+const LANG=()=>{if(window.MD_LANG)return window.MD_LANG;const c=document.cookie.match(/(?:^|;\s*)googtrans=\/ko\/([\w-]+)/);if(c)return c[1];
+  try{const sv=localStorage.getItem('mdLang');if(sv&&(sv!=='ko'||localStorage.getItem('mdLangV')==='2'))return sv;}catch(e){}return 'en';};
+const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monLab=m=>{const l=LANG();return l==='en'?MON_EN[m]:/^zh/.test(l)?(m+1)+'月':(m+1)+'월';};
+const dayLab=(m,d)=>{const l=LANG();return l==='en'?`Around ${MON_EN[m]} ${d}`:l==='zh-CN'?`${m+1}月${d}日前后`:/^zh/.test(l)?`${m+1}月${d}日前後`:`${m+1}월 ${d}일 전후`;};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 fetch('../data/usd-krw.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(init).catch(e=>{
@@ -203,7 +210,7 @@ function init(DOC){
       tx.textContent=mode==='abs'?t.toLocaleString('ko-KR'):(t>0?'+':'')+t+'%';});
     for(let m=0;m<12;m++){const x=sx(MOFF[m]);if(m>0)el('line',{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:'var(--grid)','stroke-width':1},g);
       if(W<600&&m%2)continue;
-      const tx=el('text',{x:sx(MOFF[m]+MDAYS[m]/2),y:H-M.b+20,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)'},g);tx.textContent=(m+1)+'월';}
+      const tx=el('text',{x:sx(MOFF[m]+MDAYS[m]/2),y:H-M.b+20,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)'},g);tx.textContent=monLab(m);}
     el('line',{x1:M.l,x2:W-M.r,y1:H-M.b,y2:H-M.b,stroke:'var(--rule)'},g);
     const labels=[];
     YEARS.filter(y=>on.has(y)).forEach(y=>{const p=S[y];
@@ -224,12 +231,13 @@ function init(DOC){
       if(!rows.length){hide();return;}
       cross.setAttribute('x1',sx(x));cross.setAttribute('x2',sx(x));cross.setAttribute('visibility','visible');
       let m=0;for(let i=0;i<12;i++)if(MOFF[i]<=x)m=i;const d=Math.floor(x-MOFF[m])+1;
-      tip.innerHTML=`<div class="t">${m+1}월 ${d}일 전후</div>`+rows.map(({y,q})=>`<div class="r"><span><span class="sw" style="background:${col(y)}"></span>${y}.${dot(q.md)}</span><span class="num">${fmt(q.v)}${mode==='idx'?` <small style="color:var(--ink-3)">${q.i>0?'+':''}${q.i.toFixed(1)}%</small>`:''}</span></div>`).join('');
+      tip.innerHTML=`<div class="t notranslate" translate="no">${dayLab(m,d)}</div>`+rows.map(({y,q})=>`<div class="r"><span><span class="sw" style="background:${col(y)}"></span>${y}.${dot(q.md)}</span><span class="num">${fmt(q.v)}${mode==='idx'?` <small style="color:var(--ink-3)">${q.i>0?'+':''}${q.i.toFixed(1)}%</small>`:''}</span></div>`).join('');
       tip.hidden=false;const bw=box.clientWidth,tw=tip.offsetWidth;const zx=sx(x)*r.width/W;let left=zx+14;if(left+tw>bw)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px';};
     hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerleave',hide);
     hit.addEventListener('pointerdown',e=>move(e.clientX));
   }
   render();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150);});
+  addEventListener('mdlang',render);
 
   /* 월평균 표 */
   const mo={};YEARS.forEach(y=>{mo[y]=Array.from({length:12},()=>[]);S[y].forEach(p=>mo[y][+p.md.slice(0,2)-1].push(p.v));});
