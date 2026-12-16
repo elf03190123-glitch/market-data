@@ -93,9 +93,10 @@ section.card h2{font-size:18px;margin:0 0 4px;font-weight:600}
 .legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px 4px 0;color:var(--ink-2)}
 .legend span i{border-radius:2px}
-:root{--cmpbar:#c5ccd3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cmpbar:#55606b}}
-:root[data-theme="dark"]{--cmpbar:#55606b}
+:root{--cmpbar:#a7b1bc;--cmpbar-y:#d8dde3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cmpbar:#6b7783;--cmpbar-y:#434c55}}
+:root[data-theme="dark"]{--cmpbar:#6b7783;--cmpbar-y:#434c55}
+.cmp-tbl th.grp{text-align:center;border-bottom:1px solid var(--rule)}
 .cmp-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px}
 .cmp-row label{font-size:12.5px;color:var(--ink-3)}
 /* 비교 탭 구간 선택(2026-12-16 EJ: 막대 그래프에 비교할 도시만 골라서) */
@@ -169,9 +170,9 @@ const col = i => `var(${COLORS[i % COLORS.length]})`;
 // 금액이 한 번이라도 있는 구간만 카드·그래프에 쓴다(노선 없는 구간은 표에만)
 const zonesOf = C => C.zones.filter(z => z.vals.some(v => v != null));
 const seriesOf = C => zonesOf(C).map(z => ({id: z.key, name: z.reps.length ? `${z.key} · ${placeName(z.reps[0])}` : z.key, vals: z.vals}));
-const st = {carrier:'ke', cur:'krw', year:null, off:{}, mode:'mom', cmpM:null, cmpOff:{}};
-try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}, mode:v.cmp === 'yoy' ? 'yoy' : 'mom', cmpOff:v.cmpOff||{}}); } catch(e) {}
-const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off, cmp:st.mode, cmpOff:st.cmpOff})); } catch(e) {} };
+const st = {carrier:'ke', cur:'krw', year:null, off:{}, mode:'both', cmpM:null, cmpOff:{}};
+try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}, mode:v.cmpV === 2 && ['mom','yoy','both'].includes(v.cmp) ? v.cmp : 'both', cmpOff:v.cmpOff||{}}); } catch(e) {}
+const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off, cmp:st.mode, cmpV:2, cmpOff:st.cmpOff})); } catch(e) {} };
 let DOC = null;
 
 // ── 직접 번역(2026-12-16 EJ: 영어로 바꿔도 탭·그래프 아래 도시명이 한글) ──
@@ -188,7 +189,7 @@ const LANG = () => {
 const I18N = {
   en: {'대한항공':'Korean Air','트리니티항공':'Trinity Airways','아시아나항공':'Asiana Airlines','전월·전년 비교':'Month-on-month · Year-on-year',
     '이번 달':'This month','기준 달':'Selected month','전월':'Previous month','전년 동월':'Same month last year',
-    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change','비교할 구간':'Routes to compare','전체':'All','해제':'Clear','비교할 구간을 하나 이상 고르세요.':'Select at least one route to compare.','구간 · 대표 도시':'Route · city','변경액':'Change','변경률':'Change (%)',
+    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change','비교할 구간':'Routes to compare','전체':'All','해제':'Clear','비교할 구간을 하나 이상 고르세요.':'Select at least one route to compare.','구간 · 대표 도시':'Route · city','변경액':'Change','변경률':'Change (%)','둘 다':'Both','금액':'Amount',
     '뉴욕':'New York','덴파사르(발리)':'Denpasar (Bali)','도쿄(나리타)':'Tokyo (Narita)','도쿄(나리타·하네다)':'Tokyo (Narita · Haneda)',
     '로스앤젤레스':'Los Angeles','마닐라':'Manila','방콕':'Bangkok','상파울루':'São Paulo','싱가포르':'Singapore','오사카':'Osaka',
     '파리':'Paris','호놀룰루':'Honolulu','홍콩':'Hong Kong','후쿠오카':'Fukuoka',
@@ -199,7 +200,7 @@ const I18N = {
     '캐나다':'Canada','크로아티아':'Croatia','키르기스스탄':'Kyrgyzstan','태국':'Thailand','튀르키예':'Türkiye','포르투갈':'Portugal',
     '프랑스':'France','필리핀':'Philippines','헝가리':'Hungary','호주':'Australia'},
   'zh-TW': {'대한항공':'大韓航空','트리니티항공':'Trinity Airways','아시아나항공':'韓亞航空','전월·전년 비교':'月比 · 年比',
-    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減','비교할 구간':'比較航段','전체':'全選','해제':'清除','비교할 구간을 하나 이상 고르세요.':'請至少選擇一個航段。','구간 · 대표 도시':'航段 · 城市','변경액':'變動金額','변경률':'變動率',
+    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減','비교할 구간':'比較航段','전체':'全選','해제':'清除','비교할 구간을 하나 이상 고르세요.':'請至少選擇一個航段。','구간 · 대표 도시':'航段 · 城市','변경액':'變動金額','변경률':'變動率','둘 다':'兩者','금액':'金額',
     '뉴욕':'紐約','덴파사르(발리)':'登巴薩 (峇里島)','도쿄(나리타)':'東京 (成田)','도쿄(나리타·하네다)':'東京 (成田 · 羽田)','로스앤젤레스':'洛杉磯',
     '마닐라':'馬尼拉','방콕':'曼谷','상파울루':'聖保羅','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福岡',
     '괌':'關島','네덜란드':'荷蘭','네팔':'尼泊爾','뉴질랜드':'紐西蘭','대만':'台灣','독일':'德國','라오스':'寮國','러시아':'俄羅斯','마카오':'澳門',
@@ -208,7 +209,7 @@ const I18N = {
     '체코':'捷克','캄보디아':'柬埔寨','캐나다':'加拿大','크로아티아':'克羅埃西亞','키르기스스탄':'吉爾吉斯','태국':'泰國','튀르키예':'土耳其',
     '포르투갈':'葡萄牙','프랑스':'法國','필리핀':'菲律賓','헝가리':'匈牙利','호주':'澳洲'},
   'zh-CN': {'대한항공':'大韩航空','트리니티항공':'Trinity Airways','아시아나항공':'韩亚航空','전월·전년 비교':'环比 · 同比',
-    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减','비교할 구간':'比较航段','전체':'全选','해제':'清除','비교할 구간을 하나 이상 고르세요.':'请至少选择一个航段。','구간 · 대표 도시':'航段 · 城市','변경액':'变动金额','변경률':'变动率',
+    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减','비교할 구간':'比较航段','전체':'全选','해제':'清除','비교할 구간을 하나 이상 고르세요.':'请至少选择一个航段。','구간 · 대표 도시':'航段 · 城市','변경액':'变动金额','변경률':'变动率','둘 다':'两者','금액':'金额',
     '뉴욕':'纽约','덴파사르(발리)':'登巴萨 (巴厘岛)','도쿄(나리타)':'东京 (成田)','도쿄(나리타·하네다)':'东京 (成田 · 羽田)','로스앤젤레스':'洛杉矶',
     '마닐라':'马尼拉','방콕':'曼谷','상파울루':'圣保罗','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福冈',
     '괌':'关岛','네덜란드':'荷兰','네팔':'尼泊尔','뉴질랜드':'新西兰','대만':'台湾','독일':'德国','라오스':'老挝','러시아':'俄罗斯','마카오':'澳门',
@@ -228,7 +229,7 @@ const manLab = v => LANG() === 'en' ? (v / 1000).toLocaleString('en-US') + 'k' :
 const placeName = t => tr(t);
 window.addEventListener('mdlang', () => { if (DOC) render(); });
 
-// 연도 탭 맨 뒤 「전월·전년 비교」(2026-12-16 EJ 시안 ②: 막대 2개, 비교 기준 단추로 전월/전년 동월)
+// 연도 탭 맨 뒤 「전월·전년 비교」(2026-12-16 EJ: 비교 기준 단추 「전월 대비 / 전년 동월 대비 / 둘 다」 — 둘 다면 막대 3개)
 const CMP = 'cmp';
 const mLabel = k => {
   if (!k) return '—';
@@ -420,18 +421,24 @@ function cmpState(C){
   const ok = C.months.map((_, j) => j).filter(j => C.zones.some(z => z.vals[j] != null)).reverse();  // 값이 있는 달, 최신 먼저
   let k = C.months.indexOf(st.cmpM); if (!ok.includes(k)) k = ok.length ? ok[0] : -1;
   if (k < 0) return {ok, k};
-  const refKey = shiftKey(C.months[k], st.mode === 'mom' ? -1 : -12);
-  const r = C.months.indexOf(refKey);
-  return {ok, k, r, refKey,
-    curLab: `${tr(k === ok[0] ? '이번 달' : '기준 달')} (${mLabel(C.months[k])})`,
-    refLab: `${tr(st.mode === 'mom' ? '전월' : '전년 동월')} (${mLabel(refKey)})`};
+  // 비교 달: 「둘 다」(2026-12-16 EJ: 전월·전년 동월을 함께)면 전년 동월·전월 순(왼쪽부터 시간 순), 아니면 고른 하나
+  const types = st.mode === 'both' ? ['yoy', 'mom'] : [st.mode];
+  const refs = types.map(t => {
+    const key = shiftKey(C.months[k], t === 'mom' ? -1 : -12), j = C.months.indexOf(key);
+    return {t, key, j, lab: `${tr(t === 'mom' ? '전월' : '전년 동월')} (${mLabel(key)})`, fill: t === 'mom' ? 'var(--cmpbar)' : 'var(--cmpbar-y)',
+      none: j < 0 || !C.zones.some(z => z.vals[j] != null)};
+  });
+  return {ok, k, refs, curLab: `${tr(k === ok[0] ? '이번 달' : '기준 달')} (${mLabel(C.months[k])})`};
 }
+// 막대 아래 증감 줄의 짧은 머리말(「둘 다」일 때만)
+const SHORT = {ko: {mom: '전월', yoy: '전년'}, en: {mom: 'MoM', yoy: 'YoY'}, 'zh-TW': {mom: '月比', yoy: '年比'}, 'zh-CN': {mom: '环比', yoy: '同比'}};
+const shortLab = t => (SHORT[LANG()] || SHORT.ko)[t];
 function cmpHTML(C){
   const S = cmpState(C);
   if (S.k < 0) return '<p class="empty">아직 반영된 달이 없습니다.</p>';
-  const {ok, k, r} = S;
-  const noRef = r < 0 || !C.zones.some(z => z.vals[r] != null);
-  const noRoe = st.cur === 'usd' && (!C.roe[k] || (!noRef && !C.roe[r]));
+  const {ok, k, refs} = S;
+  const noRoe = st.cur === 'usd' && (!C.roe[k] || refs.some(f => !f.none && !C.roe[f.j]));
+  const miss = refs.filter(f => f.none);
   return `
   <section class="card">
     <h2>${esc(C.name)} · ${mLong(C.months[k])} 구간별 비교</h2>
@@ -441,12 +448,12 @@ function cmpHTML(C){
       <label for="cmpM">기준 달</label>
       <select id="cmpM"${NT()}>${ok.map(j => `<option value="${C.months[j]}"${j === k ? ' selected' : ''}>${mLong(C.months[j])}</option>`).join('')}</select>
       <div class="seg sm" id="cmpMode" role="group" aria-label="비교 기준">
-        <button data-m="mom" aria-pressed="${st.mode === 'mom'}"${NTC('')}>${tr('전월 대비')}</button><button data-m="yoy" aria-pressed="${st.mode === 'yoy'}"${NTC('')}>${tr('전년 동월 대비')}</button>
+        <button data-m="mom" aria-pressed="${st.mode === 'mom'}"${NTC('')}>${tr('전월 대비')}</button><button data-m="yoy" aria-pressed="${st.mode === 'yoy'}"${NTC('')}>${tr('전년 동월 대비')}</button><button data-m="both" aria-pressed="${st.mode === 'both'}"${NTC('')}>${tr('둘 다')}</button>
       </div>
     </div>
-    ${noRef ? `<p class="sub">${esc(mLong(S.refKey))} 자료가 없어 비교 막대가 비어 있습니다.</p>` : ''}
+    ${miss.map(f => `<p class="sub">${esc(mLong(f.key))} 자료가 없어 ${f.t === 'mom' ? '전월' : '전년 동월'} 막대가 비어 있습니다.</p>`).join('')}
     <div class="pick" id="cmpPick" role="group" aria-label="비교할 구간"${NT()}><span class="pl">${tr('비교할 구간')}</span>${zonesOf(C).map(z => `<button data-z="${esc(z.key)}" aria-pressed="${!st.cmpOff[z.key]}">${esc(z.key)}${z.reps[0] ? ' · ' + esc(placeName(z.reps[0]).replace(/\s*\(.*\)$/, '')) : ''}</button>`).join('')}<button class="all" data-all="1">${tr('전체')}</button><button class="all" data-all="0">${tr('해제')}</button></div>
-    <div class="legend"${NT()}><span${NTC('')}><i style="--c:var(--cmpbar)"></i>${esc(S.refLab)}</span><span${NTC('')}><i style="--c:var(--accent)"></i>${esc(S.curLab)}</span></div>
+    <div class="legend"${NT()}>${refs.map(f => `<span${NTC('')}><i style="--c:${f.fill}"></i>${esc(f.lab)}</span>`).join('')}<span${NTC('')}><i style="--c:var(--accent)"></i>${esc(S.curLab)}</span></div>
     <div class="chart" id="chart"></div>
     <div id="cmpTbl"></div>
   </section>
@@ -466,7 +473,7 @@ function bindCmp(C){
   });
   drawCmp(C, cmpState(C));
   // 구간표는 기준 달 열이 보이게 옆으로 넘겨 둔다
-  const w = document.querySelector('.tbl-wrap'), th = w && w.querySelector('th.last');
+  const w = document.querySelector('.tbl-wrap:not(.cmp-tbl)'), th = w && w.querySelector('th.last');
   if (th) w.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth - w.clientWidth + 24);
 }
 function dtxt(p){
@@ -495,50 +502,62 @@ function barVal(v, gw){
   return (Math.round(v / 1000) / 10).toFixed(1);
 }
 function drawCmp(C, S){
-  const box = $('#chart'), zs = zonesOf(C).filter(z => !st.cmpOff[z.key]), {k, r} = S;
+  const box = $('#chart'), zs = zonesOf(C).filter(z => !st.cmpOff[z.key]), {k, refs} = S;
   if (!zs.length) { box.innerHTML = `<p class="empty"${NT()}>${tr('비교할 구간을 하나 이상 고르세요.')}</p>`; return; }
-  const few = zs.length <= 5;
-  const W = 960, H = few ? 354 : 340, L = 64, R = 10, T = 26, B = few ? 80 : 62;
+  const few = zs.length <= 5, both = refs.length > 1;
+  // 막대 아래 줄: 구간·도시 2줄 + 비교마다 증감률(구간 5개 이하면 변경액 한 줄 더)
+  const per = few ? 2 : 1, rows = refs.length * per;
+  const W = 960, L = 64, R = 10, T = 26, B = 50 + rows * 16, H = T + 264 + B;
   const cv = (z, j) => j < 0 ? null : conv(z.vals[j], C.roe[j]);
-  let max = 0; zs.forEach(z => [cv(z, r), cv(z, k)].forEach(v => { if (v != null && v > max) max = v; }));
+  let max = 0; zs.forEach(z => [...refs.map(f => cv(z, f.j)), cv(z, k)].forEach(v => { if (v != null && v > max) max = v; }));
   const [step, top] = nice(max || 1);
   const y = v => T + (H - T - B) * (1 - v / top);
-  const gw = (W - L - R) / zs.length, bw = Math.min(zs.length <= 5 ? 40 : 26, (gw - 18) / 2);  // 고른 구간이 적으면 막대를 조금 넓게
+  const gw = (W - L - R) / zs.length, nb = refs.length + 1;
+  // 막대 폭: 2개면 예전 그대로, 3개(둘 다)면 금액 글자가 겹치지 않을 만큼
+  const bw = nb === 2 ? Math.min(few ? 40 : 26, (gw - 18) / 2) : Math.min(few ? 46 : 26, (gw - 8) / 3);
   let g = '';
   for (let v = 0; v <= top + 1e-9; v += step) {
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
     const lab = st.cur === 'krw' ? (v >= 10000 ? manLab(v) : v) : '$' + v.toLocaleString('en-US');
     g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${lab}</text>`;
   }
+  const bvs = both && !few ? ' style="font-size:9px"' : '';
   zs.forEach((z, i) => {
-    const cx = L + gw * i + gw / 2, a = cv(z, r), b = cv(z, k), d = dtxt(pct(b, a));
+    const cx = L + gw * i + gw / 2, x0 = cx - nb * bw / 2, b = cv(z, k);
     g += `<rect class="hb" x="${L + gw * i + 2}" y="${T}" width="${gw - 4}" height="${H - B - T}" fill="var(--accent-soft)" opacity="0"/>`;
-    if (a != null) g += `<rect x="${cx - bw}" y="${y(a)}" width="${bw - 2}" height="${Math.max(0, y(0) - y(a))}" fill="var(--cmpbar)" rx="1.5"/>`;
-    if (b != null) g += `<rect x="${cx + 1}" y="${y(b)}" width="${bw - 2}" height="${Math.max(0, y(0) - y(b))}" fill="var(--accent)" rx="1.5"/>`;
-    // 막대 위 금액(2026-12-16 EJ: 막대만 있으면 값이 보여야지)
-    if (a != null) g += `<text x="${cx - bw / 2 - 1}" y="${y(a) - 5}" text-anchor="middle" class="bv">${barVal(a, gw)}</text>`;
-    if (b != null) g += `<text x="${cx + bw / 2}" y="${y(b) - 5}" text-anchor="middle" class="bv cur">${barVal(b, gw)}</text>`;
+    // 비교 막대(왼쪽부터 시간 순) → 기준 달 막대(파랑). 막대 위 금액(2026-12-16 EJ: 막대만 있으면 값이 보여야지)
+    [...refs.map(f => ({v: cv(z, f.j), fill: f.fill, cur: false})), {v: b, fill: 'var(--accent)', cur: true}].forEach((m, n) => {
+      if (m.v == null) return;
+      const x = x0 + n * bw;
+      g += `<rect x="${x + 1}" y="${y(m.v)}" width="${bw - 2}" height="${Math.max(0, y(0) - y(m.v))}" fill="${m.fill}" rx="1.5"/>`;
+      g += `<text x="${x + bw / 2}" y="${y(m.v) - 5}" text-anchor="middle" class="bv${m.cur ? ' cur' : ''}"${bvs}>${barVal(m.v, gw)}</text>`;
+    });
     g += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(z.key)}</text>`;
     g += `<text x="${cx}" y="${H - B + 30}" text-anchor="middle">${esc(placeName(z.reps[0] || '').replace(/\s*\(.*\)$/, ''))}</text>`;
-    g += `<text x="${cx}" y="${H - B + 47}" text-anchor="middle" style="fill:${d.c};font-weight:600">${d.t}</text>`;
-    if (few) { const ch = chgL(a, b); g += `<text x="${cx}" y="${H - B + 63}" text-anchor="middle" style="fill:${ch.c}">${ch.t}</text>`; }
+    // 증감 줄: 「둘 다」면 전월 → 전년 순으로, 앞에 짧은 머리말
+    [...refs].sort((p, q) => (p.t === 'mom' ? 0 : 1) - (q.t === 'mom' ? 0 : 1)).forEach((f, n) => {
+      const a = cv(z, f.j), d = dtxt(pct(b, a)), yy = H - B + 47 + n * per * 16;
+      const pre = both ? `<tspan style="fill:var(--ink-3);font-weight:400">${shortLab(f.t)} </tspan>` : '';
+      g += `<text x="${cx}" y="${yy}" text-anchor="middle" style="fill:${d.c};font-weight:600">${pre}${d.t}</text>`;
+      if (few) { const ch = chgL(a, b); g += `<text x="${cx}" y="${yy + 16}" text-anchor="middle" style="fill:${ch.c}">${ch.t}</text>`; }
+    });
   });
   zs.forEach((_, i) => { g += `<rect class="hz" data-i="${i}" x="${L + gw * i}" y="${T}" width="${gw}" height="${H - T}" fill="transparent"/>`; });
-  // 고른 구간이 5개 이하면 그래프 아래에 구간별 금액·변경액·변경률 표
-  const tb = $('#cmpTbl');
+  // 고른 구간이 5개 이하면 그래프 아래에 구간별 금액·변경액·변경률 표(「둘 다」면 금액 3열 + 전월 대비·전년 동월 대비 각 2열)
+  const tb = $('#cmpTbl'), chg = [...refs].sort((p, q) => (p.t === 'mom' ? 0 : 1) - (q.t === 'mom' ? 0 : 1));
   if (tb) tb.innerHTML = !few ? '' : `<div class="tbl-wrap cmp-tbl"${NT()}><table>
-    <thead><tr><th class="l">${tr('구간 · 대표 도시')}</th><th>${esc(S.refLab)}</th><th class="last">${esc(S.curLab)}</th><th>${tr('변경액')}</th><th>${tr('변경률')}</th></tr></thead>
-    <tbody>${zs.map(z => { const a = cv(z, r), b = cv(z, k), ch = chgL(a, b); return `<tr><td class="l"><b>${esc(z.key)}</b>${z.reps[0] ? ' · ' + esc(placeName(z.reps[0])) : ''}</td><td class="num">${amtL(a)}</td><td class="num last">${amtL(b)}</td><td class="num ${ch.cls}">${ch.t}</td><td class="num">${delta(pct(b, a))}</td></tr>`; }).join('')}</tbody>
+    <thead>${both ? `<tr><th class="l" rowspan="2">${tr('구간 · 대표 도시')}</th><th colspan="3" class="grp">${tr('금액')}</th>${chg.map(f => `<th colspan="2" class="grp">${tr(f.t === 'mom' ? '전월 대비' : '전년 동월 대비')}</th>`).join('')}</tr><tr>` : `<tr><th class="l">${tr('구간 · 대표 도시')}</th>`}${refs.map(f => `<th>${esc(f.lab)}</th>`).join('')}<th class="last">${esc(S.curLab)}</th>${chg.map(() => `<th>${tr('변경액')}</th><th>${tr('변경률')}</th>`).join('')}</tr></thead>
+    <tbody>${zs.map(z => { const b = cv(z, k); return `<tr><td class="l"><b>${esc(z.key)}</b>${z.reps[0] ? ' · ' + esc(placeName(z.reps[0])) : ''}</td>${refs.map(f => `<td class="num">${amtL(cv(z, f.j))}</td>`).join('')}<td class="num last">${amtL(b)}</td>${chg.map(f => { const a = cv(z, f.j), ch = chgL(a, b); return `<td class="num ${ch.cls}">${ch.t}</td><td class="num">${delta(pct(b, a))}</td>`; }).join('')}</tr>`; }).join('')}</tbody>
   </table></div>`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 ${esc(S.refLab)}·${esc(S.curLab)} 비교">${g}</svg><div class="tip" id="tip"${NT()}></div>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(C.name)} 구간별 ${refs.map(f => esc(f.lab)).join('·')}·${esc(S.curLab)} 비교">${g}</svg><div class="tip" id="tip"${NT()}></div>`;
   const svg = box.querySelector('svg'), tip = box.querySelector('#tip'), hb = box.querySelectorAll('.hb');
   const show = i => {
-    const z = zs[i], a = cv(z, r), b = cv(z, k), rr = svg.getBoundingClientRect();
+    const z = zs[i], b = cv(z, k), rr = svg.getBoundingClientRect();
     hb.forEach((e, j) => e.setAttribute('opacity', j === i ? '.7' : '0'));
     tip.innerHTML = `<b>${esc(z.label)}${z.reps[0] ? ' · ' + esc(placeName(z.reps[0])) : ''}</b>` +
-      `<div><span>${esc(S.refLab)}</span><span class="num">${fmt(a)}</span></div>` +
+      refs.map(f => `<div><span>${esc(f.lab)}</span><span class="num">${fmt(cv(z, f.j))}</span></div>`).join('') +
       `<div><span>${esc(S.curLab)}</span><span class="num">${fmt(b)}</span></div>` +
-      `<div><span>${tr('증감')}</span>${delta(pct(b, a))}</div>`;
+      chg.map(f => `<div><span>${both ? tr(f.t === 'mom' ? '전월 대비' : '전년 동월 대비') : tr('증감')}</span>${delta(pct(b, cv(z, f.j)))}</div>`).join('');
     tip.style.display = 'block';
     const tx = (L + gw * i + gw / 2) / W * rr.width;
     tip.style.left = (tx > rr.width / 2 ? tx - tip.offsetWidth - 12 : tx + 12) + 'px';
