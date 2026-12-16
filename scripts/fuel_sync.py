@@ -9,8 +9,9 @@
   python scripts/fuel_sync.py --update           # 다르면 data/fuel-surcharge.json 갱신
   python scripts/fuel_sync.py --update --src F   # 원격 대신 로컬 brief-data.json 사용
 
-연도: 브리프 탭은 한 해만 담는다. 이 JSON은 `data.years["YYYY"]`로 해마다 따로 쌓고,
-원자료 연도만 바꿔 쓴다(다른 해는 그대로 둔다).
+연도: 브리프 탭(fuelTab)은 한 해만 담고, 다음 해 공지는 fuelTabNext(·fuelTabTrnNext)에 따로 쌓인다
+(2026-12-16, 2027년 1월분부터). 이 JSON은 `data.years["YYYY"]`로 해마다 따로 쌓고, 원자료에 있는
+연도만 바꿔 쓴다(다른 해는 그대로 둔다). 화면은 연도 탭으로 고른다.
 stdout 마지막 줄은 JSON 요약.
 """
 import datetime as dt
@@ -185,20 +186,33 @@ def carrier(tab, kind):
 
 
 def build(brief):
-    ke_tab, trn_tab = brief.get("fuelTab"), brief.get("fuelTabTrn")
+    """[(year, entry), …] — 브리프 탭(fuelTab·fuelTabTrn)과, 있으면 다음 해 탭(fuelTabNext·fuelTabTrnNext).
+    다음 해 탭(2026-12-16 EJ: 2027년 1월분을 같은 페이지 새 연도 탭으로)은 브리프 화면의 연도 전환 전까지 따로 쌓인다."""
+    ke_tab = brief.get("fuelTab")
     if not ke_tab:
         raise ValueError("brief-data.json에 fuelTab이 없음")
+    res = [build_year(ke_tab, brief.get("fuelTabTrn"))]
+    if brief.get("fuelTabNext"):
+        y, e, a = build_year(brief["fuelTabNext"], brief.get("fuelTabTrnNext"))
+        if int(y) != int(res[0][0]) + 1:
+            raise ValueError(f"fuelTabNext 연도 {y}가 fuelTab 다음 해가 아님")
+        res.append((y, e, a))
+    return res
+
+
+def build_year(ke_tab, trn_tab):
     year, ke = carrier(ke_tab, "ke")
     entry = {"ke": ke}
-    # 아시아나: 계정별 최신 한 달 값만 있다(월별 추이 없음)
+    # 아시아나: 계정별 최신 한 달 값만 있다(월별 추이 없음). 2026-12-17 대한항공 통합 — 다음 해 탭에는 없다
     oz = ke_tab.get("oz") or {}
-    entry["oz"] = {
-        "name": "아시아나항공",
-        "month": month_key(year, oz["m"]) if oz.get("m") else None,
-        "roe": oz.get("roe"),
-        "places": [{"place": a["acc"], "value": None if a.get("oz") is None else int(a["oz"])}
-                   for a in ke_tab.get("accounts", [])],
-    }
+    if oz or ke_tab.get("accounts"):
+        entry["oz"] = {
+            "name": "아시아나항공",
+            "month": month_key(year, oz["m"]) if oz.get("m") else None,
+            "roe": oz.get("roe"),
+            "places": [{"place": a["acc"], "value": None if a.get("oz") is None else int(a["oz"])}
+                       for a in ke_tab.get("accounts", [])],
+        }
     if trn_tab:
         y2, trn = carrier(trn_tab, "trn")
         if y2 != year:
@@ -218,10 +232,11 @@ def load_existing():
         return json.load(f)
 
 
-def compose(existing, year, entry):
+def compose(existing, built):
     years = dict((existing or {}).get("data", {}).get("years", {}))
-    years[year] = entry
-    as_of = max(v["ke"]["as_of"] if not v.get("trn") else max(v["ke"]["as_of"], v["trn"]["as_of"] or "")
+    for year, entry, _ in built:
+        years[year] = entry
+    as_of = max(max(x for x in [v["ke"]["as_of"], (v.get("trn") or {}).get("as_of")] if x)
                 for v in years.values())
     meta = {
         "id": "fuel-surcharge",
@@ -247,17 +262,19 @@ def main():
         sys.exit(2)
     try:
         brief = load_source(src)
-        year, entry, src_as_of = build(brief)
+        built = build(brief)
         existing = load_existing()
-        old_entry = (existing or {}).get("data", {}).get("years", {}).get(year)
-        changed = old_entry != entry
-        info = {"mode": mode, "year": year, "source_as_of": src_as_of,
+        old_years = (existing or {}).get("data", {}).get("years", {})
+        changed_years = [y for y, e, _ in built if old_years.get(y) != e]
+        changed = bool(changed_years)
+        info = {"mode": mode, "years": [y for y, _, _ in built], "changed_years": changed_years,
+                "source_as_of": max(a for _, _, a in built),
                 "pages_as_of": (existing or {}).get("meta", {}).get("as_of"), "changed": changed}
         if mode == "check":
             out(info, 0 if changed else 1)
         if not changed:
             out({**info, "written": False}, 0)
-        doc = compose(existing, year, entry)
+        doc = compose(existing, built)
         text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if EMAIL_RE.search(text):
             raise ValueError("결과물에 메일 주소 형식 문자열이 있음 — 쓰지 않음")

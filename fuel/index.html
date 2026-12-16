@@ -68,6 +68,7 @@ h1{font-size:clamp(26px,4vw,38px);line-height:1.2;font-weight:600;letter-spacing
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:600}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seg.yr button{font-weight:600;padding:8px 16px}
 .bar label{font-size:12.5px;color:var(--ink-3);margin-right:-8px}
 select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink)}
 
@@ -131,11 +132,11 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px}
 </div></header>
 <main class="wrap">
   <div class="bar">
+    <div class="seg yr" id="yearTabs" role="tablist" aria-label="연도" hidden></div>
     <div class="seg" id="carrier" role="group" aria-label="항공사"></div>
     <div class="seg" id="cur" role="group" aria-label="통화">
       <button data-c="krw" aria-pressed="true">원(KRW)</button><button data-c="usd" aria-pressed="false">달러(USD)</button>
     </div>
-    <span id="yearBox" hidden><label for="year">연도</label> <select id="year"></select></span>
   </div>
   <div id="body"><p class="empty">불러오는 중…</p></div>
   <footer id="foot"></footer>
@@ -173,20 +174,38 @@ function yearData(){ return DOC.data.years[st.year]; }
 function renderSpec(){
   const Y = yearData(), ke = Y.ke, li = lastIdx(ke.zones);
   const roe = li >= 0 ? ke.roe[li] : null;
-  $('#spec').textContent = `${mLong(DOC.meta.as_of)} 기준 · 대한항공 ${mLabel(ke.months[li])} ROE ${roe ? roe.toFixed(2) + '원/달러' : '—'}`;
+  const asOf = [ke.as_of, Y.trn && Y.trn.as_of].filter(Boolean).sort().pop();
+  $('#spec').textContent = `${mLong(asOf)} 기준 · 대한항공 ${mLabel(ke.months[li])} ROE ${roe ? roe.toFixed(2) + '원/달러' : '—'}`;
   $('#specSrc').textContent = `출처: 대한항공·트리니티항공 유류할증료 공지 · 매월 15일 전후 새 공지 반영 · 갱신 ${DOC.meta.updated_at}`;
 }
 
 function renderCarrierBtns(){
   const Y = yearData();
-  const opts = [['ke','대한항공'], ...(Y.trn ? [['trn','트리니티항공']] : []), ['oz','아시아나항공']];
+  const opts = [['ke','대한항공'], ...(Y.trn ? [['trn','트리니티항공']] : []), ...(Y.oz ? [['oz','아시아나항공']] : [])];
   if (!opts.some(o => o[0] === st.carrier)) st.carrier = 'ke';
   $('#carrier').innerHTML = opts.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === st.carrier}">${n}</button>`).join('');
   document.querySelectorAll('#carrier button').forEach(b => b.onclick = () => { st.carrier = b.dataset.k; save(); render(); });
 }
 
+// 연도 탭(2026-12-16 EJ: 2027년 1월분을 같은 페이지 새 탭으로). 최신 연도가 맨 앞·기본
+function renderYearTabs(){
+  const years = Object.keys(DOC.data.years).sort().reverse();
+  const box = $('#yearTabs');
+  box.hidden = years.length < 2;
+  box.innerHTML = years.map(y => `<button role="tab" data-y="${y}" aria-pressed="${y === st.year}" aria-selected="${y === st.year}">${y}년</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { st.year = b.dataset.y; render(); });
+}
+// 앞 해의 같은 항공사·같은 구간 (1월의 전월 = 앞 해 12월)
+function prevYearZone(C, key){
+  const P = DOC.data.years[String(+st.year - 1)];
+  const PC = P && P[st.carrier];
+  if (!PC) return null;
+  const z = PC.zones.find(x => x.key === key);
+  return z ? {z, C: PC} : null;
+}
+
 function render(){
-  renderSpec(); renderCarrierBtns();
+  renderYearTabs(); renderSpec(); renderCarrierBtns();
   document.querySelectorAll('#cur button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.cur));
   const Y = yearData();
   $('#body').innerHTML = st.carrier === 'oz' ? ozHTML(Y) : carrierHTML(Y[st.carrier]);
@@ -201,9 +220,13 @@ function carrierHTML(C){
   const cur = C.months[li];
   const kpis = zonesOf(C).map((s, i) => {
     const v = conv(s.vals[li], C.roe[li]);
-    const pv = li > 0 ? conv(s.vals[li-1], C.roe[li-1]) : null;
+    const py = prevYearZone(C, s.key);
+    const pv = li > 0 ? conv(s.vals[li-1], C.roe[li-1]) : py ? conv(py.z.vals[11], py.C.roe[11]) : null;
     const fi = s.vals.findIndex(x => x != null);
     const fv = fi >= 0 && fi < li ? conv(s.vals[fi], C.roe[fi]) : null;
+    // 그 해 첫 달뿐이면 둘째 줄은 앞 해 같은 달 대비
+    const yv = fi === li && py ? conv(py.z.vals[li], py.C.roe[li]) : null;
+    const line2 = fi === li ? (py ? `전년 ${mLabel(C.months[li])} 대비 ${delta(pct(v, yv))}` : '') : `${mLabel(C.months[fi])} 대비 ${delta(pct(v, fv))}`;
     const ct = s.countries.length > 5 ? s.countries.slice(0, 5).join(', ') + ` 외 ${s.countries.length - 5}개국` : s.countries.join(', ');
     return `<div class="kpi" style="--c:${col(i)}">
       <div class="n">${esc(s.label)}</div>
@@ -211,7 +234,7 @@ function carrierHTML(C){
       ${ct ? `<div class="b">${esc(ct)}</div>` : ''}
       <div class="v num">${fmt(v)}</div>
       <div class="d">전월 대비 ${delta(pct(v, pv))}</div>
-      <div class="d">${mLabel(C.months[fi])} 대비 ${delta(pct(v, fv))}</div>
+      ${line2 ? `<div class="d">${line2}</div>` : ''}
     </div>`;
   }).join('');
   const lastZ = C.months.length - 1;
@@ -327,11 +350,6 @@ fetch('../data/fuel-surcharge.json', {cache:'no-cache'})
     DOC = j;
     const years = Object.keys(j.data.years).sort();
     st.year = years[years.length - 1];
-    if (years.length > 1) {
-      $('#yearBox').hidden = false;
-      $('#year').innerHTML = years.slice().reverse().map(y => `<option>${y}</option>`).join('');
-      $('#year').onchange = e => { st.year = e.target.value; render(); };
-    }
     render();
   })
   .catch(() => { $('#body').innerHTML = '<p class="empty">데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>'; });
