@@ -98,6 +98,13 @@ section.card h2{font-size:18px;margin:0 0 4px;font-weight:600}
 :root[data-theme="dark"]{--cmpbar:#55606b}
 .cmp-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px}
 .cmp-row label{font-size:12.5px;color:var(--ink-3)}
+/* 비교 탭 구간 선택(2026-12-16 EJ: 막대 그래프에 비교할 도시만 골라서) */
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.pick .pl{font-size:12.5px;color:var(--ink-3);margin-right:4px}
+.pick button{all:unset;cursor:pointer;font-size:13px;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-3)}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
+.pick button:focus-visible{outline:2px solid var(--accent)}
+.pick .all{border-style:dashed;color:var(--ink-2)}
 .seg.sm button{padding:6px 12px;font-size:13px}
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto}
@@ -157,9 +164,9 @@ const col = i => `var(${COLORS[i % COLORS.length]})`;
 // 금액이 한 번이라도 있는 구간만 카드·그래프에 쓴다(노선 없는 구간은 표에만)
 const zonesOf = C => C.zones.filter(z => z.vals.some(v => v != null));
 const seriesOf = C => zonesOf(C).map(z => ({id: z.key, name: z.reps.length ? `${z.key} · ${placeName(z.reps[0])}` : z.key, vals: z.vals}));
-const st = {carrier:'ke', cur:'krw', year:null, off:{}, mode:'mom', cmpM:null};
-try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}, mode:v.cmp === 'yoy' ? 'yoy' : 'mom'}); } catch(e) {}
-const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off, cmp:st.mode})); } catch(e) {} };
+const st = {carrier:'ke', cur:'krw', year:null, off:{}, mode:'mom', cmpM:null, cmpOff:{}};
+try { const v = JSON.parse(localStorage.getItem('fuel-ui') || 'null'); if (v) Object.assign(st, {carrier:v.carrier||'ke', cur:v.cur||'krw', off:v.off||{}, mode:v.cmp === 'yoy' ? 'yoy' : 'mom', cmpOff:v.cmpOff||{}}); } catch(e) {}
+const save = () => { try { localStorage.setItem('fuel-ui', JSON.stringify({carrier:st.carrier, cur:st.cur, off:st.off, cmp:st.mode, cmpOff:st.cmpOff})); } catch(e) {} };
 let DOC = null;
 
 // ── 직접 번역(2026-12-16 EJ: 영어로 바꿔도 탭·그래프 아래 도시명이 한글) ──
@@ -169,7 +176,7 @@ const LANG = () => window.MD_LANG || 'ko';
 const I18N = {
   en: {'대한항공':'Korean Air','트리니티항공':'Trinity Airways','아시아나항공':'Asiana Airlines','전월·전년 비교':'Month-on-month · Year-on-year',
     '이번 달':'This month','기준 달':'Selected month','전월':'Previous month','전년 동월':'Same month last year',
-    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change',
+    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change','비교할 구간':'Routes to compare','전체':'All','해제':'Clear','비교할 구간을 하나 이상 고르세요.':'Select at least one route to compare.',
     '뉴욕':'New York','덴파사르(발리)':'Denpasar (Bali)','도쿄(나리타)':'Tokyo (Narita)','도쿄(나리타·하네다)':'Tokyo (Narita · Haneda)',
     '로스앤젤레스':'Los Angeles','마닐라':'Manila','방콕':'Bangkok','상파울루':'São Paulo','싱가포르':'Singapore','오사카':'Osaka',
     '파리':'Paris','호놀룰루':'Honolulu','홍콩':'Hong Kong','후쿠오카':'Fukuoka',
@@ -180,7 +187,7 @@ const I18N = {
     '캐나다':'Canada','크로아티아':'Croatia','키르기스스탄':'Kyrgyzstan','태국':'Thailand','튀르키예':'Türkiye','포르투갈':'Portugal',
     '프랑스':'France','필리핀':'Philippines','헝가리':'Hungary','호주':'Australia'},
   'zh-TW': {'대한항공':'大韓航空','트리니티항공':'Trinity Airways','아시아나항공':'韓亞航空','전월·전년 비교':'月比 · 年比',
-    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減',
+    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減','비교할 구간':'比較航段','전체':'全選','해제':'清除','비교할 구간을 하나 이상 고르세요.':'請至少選擇一個航段。',
     '뉴욕':'紐約','덴파사르(발리)':'登巴薩 (峇里島)','도쿄(나리타)':'東京 (成田)','도쿄(나리타·하네다)':'東京 (成田 · 羽田)','로스앤젤레스':'洛杉磯',
     '마닐라':'馬尼拉','방콕':'曼谷','상파울루':'聖保羅','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福岡',
     '괌':'關島','네덜란드':'荷蘭','네팔':'尼泊爾','뉴질랜드':'紐西蘭','대만':'台灣','독일':'德國','라오스':'寮國','러시아':'俄羅斯','마카오':'澳門',
@@ -189,7 +196,7 @@ const I18N = {
     '체코':'捷克','캄보디아':'柬埔寨','캐나다':'加拿大','크로아티아':'克羅埃西亞','키르기스스탄':'吉爾吉斯','태국':'泰國','튀르키예':'土耳其',
     '포르투갈':'葡萄牙','프랑스':'法國','필리핀':'菲律賓','헝가리':'匈牙利','호주':'澳洲'},
   'zh-CN': {'대한항공':'大韩航空','트리니티항공':'Trinity Airways','아시아나항공':'韩亚航空','전월·전년 비교':'环比 · 同比',
-    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减',
+    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减','비교할 구간':'比较航段','전체':'全选','해제':'清除','비교할 구간을 하나 이상 고르세요.':'请至少选择一个航段。',
     '뉴욕':'纽约','덴파사르(발리)':'登巴萨 (巴厘岛)','도쿄(나리타)':'东京 (成田)','도쿄(나리타·하네다)':'东京 (成田 · 羽田)','로스앤젤레스':'洛杉矶',
     '마닐라':'马尼拉','방콕':'曼谷','상파울루':'圣保罗','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福冈',
     '괌':'关岛','네덜란드':'荷兰','네팔':'尼泊尔','뉴질랜드':'新西兰','대만':'台湾','독일':'德国','라오스':'老挝','러시아':'俄罗斯','마카오':'澳门',
@@ -426,6 +433,7 @@ function cmpHTML(C){
       </div>
     </div>
     ${noRef ? `<p class="sub">${esc(mLong(S.refKey))} 자료가 없어 비교 막대가 비어 있습니다.</p>` : ''}
+    <div class="pick" id="cmpPick" role="group" aria-label="비교할 구간"${NT()}><span class="pl">${tr('비교할 구간')}</span>${zonesOf(C).map(z => `<button data-z="${esc(z.key)}" aria-pressed="${!st.cmpOff[z.key]}">${esc(z.key)}${z.reps[0] ? ' · ' + esc(placeName(z.reps[0]).replace(/\s*\(.*\)$/, '')) : ''}</button>`).join('')}<button class="all" data-all="1">${tr('전체')}</button><button class="all" data-all="0">${tr('해제')}</button></div>
     <div class="legend"${NT()}><span${NTC('')}><i style="--c:var(--cmpbar)"></i>${esc(S.refLab)}</span><span${NTC('')}><i style="--c:var(--accent)"></i>${esc(S.curLab)}</span></div>
     <div class="chart" id="chart"></div>
   </section>
@@ -436,6 +444,13 @@ function bindCmp(C){
   if (!sel) return;
   sel.onchange = () => { st.cmpM = sel.value; render(); };
   document.querySelectorAll('#cmpMode button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; save(); render(); });
+  document.querySelectorAll('#cmpPick button').forEach(b => b.onclick = () => {
+    if (b.dataset.all) zonesOf(C).forEach(z => { if (b.dataset.all === '1') delete st.cmpOff[z.key]; else st.cmpOff[z.key] = true; });
+    else if (st.cmpOff[b.dataset.z]) delete st.cmpOff[b.dataset.z]; else st.cmpOff[b.dataset.z] = true;
+    save();
+    document.querySelectorAll('#cmpPick button[data-z]').forEach(x => x.setAttribute('aria-pressed', String(!st.cmpOff[x.dataset.z])));
+    drawCmp(C, cmpState(C));
+  });
   drawCmp(C, cmpState(C));
   // 구간표는 기준 달 열이 보이게 옆으로 넘겨 둔다
   const w = document.querySelector('.tbl-wrap'), th = w && w.querySelector('th.last');
@@ -447,13 +462,14 @@ function dtxt(p){
   return v > 0 ? {t: `▲ ${v.toFixed(1)}%`, c: 'var(--up)'} : v < 0 ? {t: `▼ ${Math.abs(v).toFixed(1)}%`, c: 'var(--down)'} : {t: '0.0%', c: 'var(--ink-2)'};
 }
 function drawCmp(C, S){
-  const box = $('#chart'), zs = zonesOf(C), {k, r} = S;
+  const box = $('#chart'), zs = zonesOf(C).filter(z => !st.cmpOff[z.key]), {k, r} = S;
+  if (!zs.length) { box.innerHTML = `<p class="empty"${NT()}>${tr('비교할 구간을 하나 이상 고르세요.')}</p>`; return; }
   const W = 960, H = 340, L = 64, R = 10, T = 14, B = 62;
   const cv = (z, j) => j < 0 ? null : conv(z.vals[j], C.roe[j]);
   let max = 0; zs.forEach(z => [cv(z, r), cv(z, k)].forEach(v => { if (v != null && v > max) max = v; }));
   const [step, top] = nice(max || 1);
   const y = v => T + (H - T - B) * (1 - v / top);
-  const gw = (W - L - R) / zs.length, bw = Math.min(26, (gw - 18) / 2);
+  const gw = (W - L - R) / zs.length, bw = Math.min(zs.length <= 5 ? 40 : 26, (gw - 18) / 2);  // 고른 구간이 적으면 막대를 조금 넓게
   let g = '';
   for (let v = 0; v <= top + 1e-9; v += step) {
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
