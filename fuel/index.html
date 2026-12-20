@@ -106,6 +106,8 @@ section.card h2{font-size:18px;margin:0 0 4px;font-weight:600}
 .pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
 .pick button:focus-visible{outline:2px solid var(--accent)}
 .pick .all{border-style:dashed;color:var(--ink-2)}
+td.dlt,th.dlt{border-left:2px solid var(--rule)}
+th .dm{display:block;font-size:11px;font-weight:400;color:var(--ink-3)}
 .cmp-tbl{margin-top:14px}
 .cmp-tbl table{width:auto;min-width:min(100%,640px)}
 .cmp-tbl td.l,.cmp-tbl th.l{min-width:200px}
@@ -189,7 +191,7 @@ const LANG = () => {
 const I18N = {
   en: {'대한항공':'Korean Air','트리니티항공':'Trinity Airways','아시아나항공':'Asiana Airlines','전월·전년 비교':'Month-on-month · Year-on-year',
     '이번 달':'This month','기준 달':'Selected month','전월':'Previous month','전년 동월':'Same month last year',
-    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change','비교할 구간':'Routes to compare','전체':'All','해제':'Clear','비교할 구간을 하나 이상 고르세요.':'Select at least one route to compare.','구간 · 대표 도시':'Route · city','변경액':'Change','변경률':'Change (%)','둘 다':'Both','금액':'Amount',
+    '전월 대비':'vs previous month','전년 동월 대비':'vs same month last year','증감':'Change','비교할 구간':'Routes to compare','전체':'All','해제':'Clear','비교할 구간을 하나 이상 고르세요.':'Select at least one route to compare.','구간 · 대표 도시':'Route · city','변경액':'Change','변경률':'Change (%)','둘 다':'Both','금액':'Amount','전월 대비 증감액':'MoM change','증감률':'Change (%)',
     '뉴욕':'New York','덴파사르(발리)':'Denpasar (Bali)','도쿄(나리타)':'Tokyo (Narita)','도쿄(나리타·하네다)':'Tokyo (Narita · Haneda)',
     '로스앤젤레스':'Los Angeles','마닐라':'Manila','방콕':'Bangkok','상파울루':'São Paulo','싱가포르':'Singapore','오사카':'Osaka',
     '파리':'Paris','호놀룰루':'Honolulu','홍콩':'Hong Kong','후쿠오카':'Fukuoka',
@@ -200,7 +202,7 @@ const I18N = {
     '캐나다':'Canada','크로아티아':'Croatia','키르기스스탄':'Kyrgyzstan','태국':'Thailand','튀르키예':'Türkiye','포르투갈':'Portugal',
     '프랑스':'France','필리핀':'Philippines','헝가리':'Hungary','호주':'Australia'},
   'zh-TW': {'대한항공':'大韓航空','트리니티항공':'Trinity Airways','아시아나항공':'韓亞航空','전월·전년 비교':'月比 · 年比',
-    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減','비교할 구간':'比較航段','전체':'全選','해제':'清除','비교할 구간을 하나 이상 고르세요.':'請至少選擇一個航段。','구간 · 대표 도시':'航段 · 城市','변경액':'變動金額','변경률':'變動率','둘 다':'兩者','금액':'金額',
+    '이번 달':'本月','기준 달':'基準月','전월':'上月','전년 동월':'去年同月','전월 대비':'較上月','전년 동월 대비':'較去年同月','증감':'增減','비교할 구간':'比較航段','전체':'全選','해제':'清除','비교할 구간을 하나 이상 고르세요.':'請至少選擇一個航段。','구간 · 대표 도시':'航段 · 城市','변경액':'變動金額','변경률':'變動率','둘 다':'兩者','금액':'金額','전월 대비 증감액':'較上月增減','증감률':'增減率',
     '뉴욕':'紐約','덴파사르(발리)':'登巴薩 (峇里島)','도쿄(나리타)':'東京 (成田)','도쿄(나리타·하네다)':'東京 (成田 · 羽田)','로스앤젤레스':'洛杉磯',
     '마닐라':'馬尼拉','방콕':'曼谷','상파울루':'聖保羅','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福岡',
     '괌':'關島','네덜란드':'荷蘭','네팔':'尼泊爾','뉴질랜드':'紐西蘭','대만':'台灣','독일':'德國','라오스':'寮國','러시아':'俄羅斯','마카오':'澳門',
@@ -209,7 +211,7 @@ const I18N = {
     '체코':'捷克','캄보디아':'柬埔寨','캐나다':'加拿大','크로아티아':'克羅埃西亞','키르기스스탄':'吉爾吉斯','태국':'泰國','튀르키예':'土耳其',
     '포르투갈':'葡萄牙','프랑스':'法國','필리핀':'菲律賓','헝가리':'匈牙利','호주':'澳洲'},
   'zh-CN': {'대한항공':'大韩航空','트리니티항공':'Trinity Airways','아시아나항공':'韩亚航空','전월·전년 비교':'环比 · 同比',
-    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减','비교할 구간':'比较航段','전체':'全选','해제':'清除','비교할 구간을 하나 이상 고르세요.':'请至少选择一个航段。','구간 · 대표 도시':'航段 · 城市','변경액':'变动金额','변경률':'变动率','둘 다':'两者','금액':'金额',
+    '이번 달':'本月','기준 달':'基准月','전월':'上月','전년 동월':'去年同月','전월 대비':'环比','전년 동월 대비':'同比','증감':'增减','비교할 구간':'比较航段','전체':'全选','해제':'清除','비교할 구간을 하나 이상 고르세요.':'请至少选择一个航段。','구간 · 대표 도시':'航段 · 城市','변경액':'变动金额','변경률':'变动率','둘 다':'两者','금액':'金额','전월 대비 증감액':'环比增减','증감률':'增减率',
     '뉴욕':'纽约','덴파사르(발리)':'登巴萨 (巴厘岛)','도쿄(나리타)':'东京 (成田)','도쿄(나리타·하네다)':'东京 (成田 · 羽田)','로스앤젤레스':'洛杉矶',
     '마닐라':'马尼拉','방콕':'曼谷','상파울루':'圣保罗','싱가포르':'新加坡','오사카':'大阪','파리':'巴黎','호놀룰루':'檀香山','홍콩':'香港','후쿠오카':'福冈',
     '괌':'关岛','네덜란드':'荷兰','네팔':'尼泊尔','뉴질랜드':'新西兰','대만':'台湾','독일':'德国','라오스':'老挝','러시아':'俄罗斯','마카오':'澳门',
@@ -396,15 +398,30 @@ function carrierHTML(C){
 
 // 구간표 전체 + 참고 (연도 탭·비교 탭 공통, hi = 강조할 달)
 function tailHTML(C, li){
+  // 끝에 전월 대비 증감액·증감률 열(2026-12-20 EJ). 강조한 달(최신 달/기준 달)과 그 앞 달을 비교, 1월이면 앞 해 12월
+  const prevOf = z => {
+    if (li > 0) return conv(z.vals[li - 1], C.roe[li - 1]);
+    const py = st.year !== CMP && prevYearZone(C, z.key);
+    return py ? conv(py.z.vals[11], py.C.roe[11]) : null;
+  };
+  const dCells = z => {
+    if (li < 0) return '<td class="num dlt">—</td><td class="num">—</td>';
+    const b = conv(z.vals[li], C.roe[li]), a = prevOf(z);
+    if (a == null || b == null) return '<td class="num dlt">—</td><td class="num">—</td>';
+    const d = Math.round(b - a), t = d > 0 ? `<span class="up">▲ ${fmtShort(d)}</span>` : d < 0 ? `<span class="dn">▼ ${fmtShort(-d)}</span>` : '0';
+    return `<td class="num dlt">${t}</td><td class="num">${delta(pct(b, a))}</td>`;
+  };
+  const blank = '<td class="dlt"></td><td></td>';
   const zRows = C.zones.map(z => `<tr><td class="l"><b>${esc(z.band)}</b>${z.cities.length ? `<span class="c">${esc(z.cities.join(', '))}</span>` : ''}</td>` +
-    z.vals.map((v, j) => `<td class="num${j === li ? ' last' : ''}">${fmtShort(conv(v, C.roe[j]))}</td>`).join('') + '</tr>').join('');
-  const roeRow = `<tr><td class="l">ROE (원/달러)</td>${C.roe.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r ? r.toFixed(1) : '—'}</td>`).join('')}</tr>`;
-  const lvl = C.level && C.level.some(x => x != null) ? `<tr><td class="l">단계</td>${C.level.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r == null ? '—' : r}</td>`).join('')}</tr>` : '';
+    z.vals.map((v, j) => `<td class="num${j === li ? ' last' : ''}">${fmtShort(conv(v, C.roe[j]))}</td>`).join('') + dCells(z) + '</tr>').join('');
+  const roeRow = `<tr><td class="l">ROE (원/달러)</td>${C.roe.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r ? r.toFixed(1) : '—'}</td>`).join('')}${blank}</tr>`;
+  const lvl = C.level && C.level.some(x => x != null) ? `<tr><td class="l">단계</td>${C.level.map((r, j) => `<td class="num${j === li ? ' last' : ''}">${r == null ? '—' : r}</td>`).join('')}${blank}</tr>` : '';
+  const dSpan = li >= 0 ? `<span class="dm">${mLabel(shiftKey(C.months[li], -1))} → ${mLabel(C.months[li])}</span>` : '';
   return `  <section class="card">
     <h2>구간표 전체 (${st.cur === 'krw' ? '원' : '달러'})</h2>
     <p class="sub">${esc(C.source_name)} · ${st.year === CMP ? '기준 달은' : '최신 달은'} 강조 표시</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th class="l">구간 · 도시</th>${C.months.map((m, j) => `<th class="${j === li ? 'last' : ''}"${NT()}>${mLabel(m)}</th>`).join('')}</tr></thead>
+      <thead><tr><th class="l">구간 · 도시</th>${C.months.map((m, j) => `<th class="${j === li ? 'last' : ''}"${NT()}>${mLabel(m)}</th>`).join('')}<th class="dlt"${NT()}>${tr('전월 대비 증감액')}${dSpan}</th><th${NT()}>${tr('증감률')}</th></tr></thead>
       <tbody>${zRows}${roeRow}${lvl}</tbody>
     </table></div>
   </section>
@@ -473,8 +490,10 @@ function bindCmp(C){
   });
   drawCmp(C, cmpState(C));
   // 구간표는 기준 달 열이 보이게 옆으로 넘겨 둔다
+  // 끝의 증감 열까지 함께 보이면 맨 끝으로, 아니면 기준 달 열이 보이게
   const w = document.querySelector('.tbl-wrap:not(.cmp-tbl)'), th = w && w.querySelector('th.last');
-  if (th) w.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth - w.clientWidth + 24);
+  if (th) { const r = w.scrollWidth - w.clientWidth, need = th.offsetLeft - 220;
+    w.scrollLeft = need >= r ? r : Math.max(0, th.offsetLeft + th.offsetWidth - w.clientWidth + 24); }
 }
 function dtxt(p){
   if (p == null) return {t: '—', c: 'var(--ink-3)'};
