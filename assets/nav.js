@@ -97,6 +97,7 @@
     if (combo) {  // 이미 번역 중이면 다시 불러오지 않고 바로 바꾼다
       lang = k; markLang(); zhFont(k);
       window.MD_LANG = k; try { window.dispatchEvent(new CustomEvent('mdlang', {detail: k})); } catch (e) {}
+      locSvg();
       combo.value = k; combo.dispatchEvent(new Event('change'));
     } else location.reload();
   }
@@ -151,6 +152,56 @@
   function markLang() {
     var bs = document.querySelectorAll('.mdnav-lang button');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-lang') === lang));
+  }
+  /* 그래프(SVG) 안 월 표시(2026-12-23 EJ: "그래프 안에 한글로 있는 월 표시를 해당 언어의 월로"):
+     Google 번역은 SVG 글자를 번역하지 않는다 → 글자 전체가 「N월」 또는 「N–M월(누계·누적)」인 SVG 글자만 여기서 바꾼다.
+     보드 코드는 그대로 한국어로 그리고, 원문은 data-md-ko에 둔다. 새로 그린 그래프는 MutationObserver로, 언어 전환은 mdlang 직후 다시 바꾼다.
+     자체 처리하는 보드(유류할증료·환율)는 영어·중국어일 때 이미 바뀐 글자를 그려서 여기 규칙에 걸리지 않는다. */
+  var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function monTo(ko, L) {
+    var r = ko.match(/^(\d{1,2})월$/);
+    if (r) { var m = +r[1]; if (m < 1 || m > 12) return null; return L === 'en' ? MON_EN[m - 1] : /^zh/.test(L) ? m + '月' : ko; }
+    r = ko.match(/^(\d{1,2})\s*[–~\-]\s*(\d{1,2})월(?:\s*(누계|누적))?$/);
+    if (r) {
+      var a = +r[1], b = +r[2]; if (a < 1 || b > 12 || a > b) return null;
+      if (L === 'en') return MON_EN[a - 1] + '–' + MON_EN[b - 1] + (r[3] ? ' YTD' : '');
+      if (/^zh/.test(L)) return a + '–' + b + '月' + (r[3] ? (L === 'zh-CN' ? '累计' : '累計') : '');
+      return ko;
+    }
+    return null;
+  }
+  function locSvg() {
+    if (lang === 'ko') return;
+    var els = document.querySelectorAll('svg text, svg tspan');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.childElementCount) continue;
+      var cur = (e.textContent || '').trim(), t = monTo(cur, lang);
+      if (t != null && /[월]/.test(cur)) {  // 보드가 새로 그린 한국어 원문
+        e.setAttribute('data-md-ko', cur); e.setAttribute('translate', 'no');
+        if (t !== cur) e.textContent = t;
+        continue;
+      }
+      var ko = e.getAttribute('data-md-ko');
+      if (ko == null) continue;
+      var want = monTo(ko, lang);
+      if (want == null || cur === want) continue;
+      // 다른 외국어로 바뀐 글자일 때만 다시 쓴다(보드가 같은 요소에 다른 글자를 쓴 경우는 건드리지 않음)
+      if (cur === monTo(ko, 'en') || cur === monTo(ko, 'zh-TW') || cur === monTo(ko, 'zh-CN')) e.textContent = want;
+      else e.removeAttribute('data-md-ko');
+    }
+  }
+  var locT = null;
+  function locSoon() { if (lang === 'ko' || locT) return; locT = setTimeout(function () { locT = null; locSvg(); }, 60); }
+  if (lang !== 'ko' && window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var n = ms[i].target;
+        if (n && (n.ownerSVGElement || n.nodeName === 'svg' || (n.parentNode && n.parentNode.ownerSVGElement) || (ms[i].addedNodes.length && n.querySelector && n.querySelector('svg')))) { locSoon(); return; }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('DOMContentLoaded', locSvg);
+    window.addEventListener('load', locSvg);
   }
   if (lang === 'ko') { if (/(^|;\s*)googtrans=/.test(document.cookie)) setGt(''); }
   else { setGt('/ko/' + lang); loadGt(); zhFont(lang); }
