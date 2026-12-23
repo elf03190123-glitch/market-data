@@ -97,6 +97,7 @@
     if (combo) {  // 이미 번역 중이면 다시 불러오지 않고 바로 바꾼다
       lang = k; markLang(); zhFont(k);
       window.MD_LANG = k; try { window.dispatchEvent(new CustomEvent('mdlang', {detail: k})); } catch (e) {}
+      trPend = {}; trFly = {}; trLoad(); setTimeout(locSvg, 0);
       locSvg();
       combo.value = k; combo.dispatchEvent(new Event('change'));
     } else location.reload();
@@ -170,25 +171,128 @@
     }
     return null;
   }
+  /* 2026-12-23 EJ: "그래프 안 도시 이름·'월'·다른 항목이 언어를 바꿔도 한글 그대로" → 월 말고도 SVG 안 한글 글자를 모두 바꾼다.
+     ① 규칙: 월(monTo), 「901만」 같은 만·억 숫자(영어 9.01M, 중국어 901万/萬), 「2019년」, 「이름 + 숫자」는 나눠서.
+     ② 자주 나오는 그래프 문구는 SVG_DICT(짧고 정확하게).
+     ③ 나머지(나라·도시·항공사 이름, 범례 등)는 Google 번역(페이지 번역과 같은 엔진)에 묶어서 한 번에 물어보고
+        브라우저에 기억한다(localStorage mdTr|언어). 페이지 번역기(element.js)는 처음 연 뒤 새로 그린 글자를 번역하지 않아서 따로 묻는다.
+     원문은 data-md-ko, 넣은 글자는 data-md-t. 보드가 같은 자리에 새 글자를 쓰면(data-md-t와 다름) 새 원문으로 본다. */
+  var SVG_DICT = {
+    '전년비': ['YoY', '年比', '同比'],
+    '전년 대비': ['YoY', '較去年', '同比'],
+    '전체 출국자': ['All departures', '全體出境旅客', '全体出境旅客'],
+    '전체 입국자': ['All arrivals', '全體入境旅客', '全体入境旅客'],
+    '2019년 동기 = 100%': ['Same period 2019 = 100%', '2019年同期 = 100%', '2019年同期 = 100%'],
+    '2019년 수준': ['2019 level', '2019年水準', '2019年水平'],
+    '회복 완료 · 성장': ['Recovered · Growing', '已恢復 · 成長', '已恢复 · 增长'],
+    '미회복 · 축소': ['Not recovered · Shrinking', '未恢復 · 萎縮', '未恢复 · 萎缩'],
+    '아시아': ['Asia', '亞洲', '亚洲'], '아메리카': ['Americas', '美洲', '美洲'], '미주': ['Americas', '美洲', '美洲'],
+    '유럽': ['Europe', '歐洲', '欧洲'], '오세아니아': ['Oceania', '大洋洲', '大洋洲'], '대양주': ['Oceania', '大洋洲', '大洋洲'],
+    '아프리카': ['Africa', '非洲', '非洲'], '중동·중앙아시아': ['Middle East · Central Asia', '中東 · 中亞', '中东 · 中亚'],
+    '중동': ['Middle East', '中東', '中东'], '교포': ['Overseas Koreans', '海外僑胞', '海外侨胞'],
+    '국적사': ['Korean carriers', '韓國航空公司', '韩国航空公司'], '외항사': ['Foreign carriers', '外國航空公司', '外国航空公司'],
+    '출발': ['Departures', '出發', '出发'], '도착': ['Arrivals', '抵達', '抵达'], '합계': ['Total', '合計', '合计'], '전체': ['All', '全部', '全部'],
+    '기타': ['Others', '其他', '其他'], '(미상)': ['(Unknown)', '(不明)', '(不明)'],
+    /* 기계 번역이 틀리게 준 이름(2026-12-23 점검) */
+    '청주': ['Cheongju', '清州', '清州'], '대구': ['Daegu', '大邱', '大邱'], '김해': ['Gimhae', '金海', '金海'], '김포': ['Gimpo', '金浦', '金浦'], '인천': ['Incheon', '仁川', '仁川'],
+    '영국': ['UK', '英國', '英国'], '미국': ['USA', '美國', '美国'], '장기평균': ['Long-term avg', '長期平均', '长期平均'],
+    '칭기즈칸(신 울란바토르) 국제공항': ['Chinggis Khaan Intl (Ulaanbaatar)', '成吉思汗國際機場(烏蘭巴托)', '成吉思汗国际机场(乌兰巴托)'], '세부': ['Cebu', '宿霧', '宿务'], '팡라로': ['Panglao', '邦勞', '邦劳'],
+    '상해/홍차우': ['Shanghai/Hongqiao', '上海/虹橋', '上海/虹桥'], '송산': ['Songshan', '松山', '松山'], '델리': ['Delhi', '德里', '德里'],
+    '석가장(스좌장)': ['Shijiazhuang', '石家莊', '石家庄'], '이창': ['Yichang', '宜昌', '宜昌'],
+    '수안나폼(방콕)': ['Suvarnabhumi (Bangkok)', '蘇凡納布(曼谷)', '素万那普(曼谷)'],
+    '전일본항공': ['All Nippon Airways', '全日空', '全日空'], '사천항공': ['Sichuan Airlines', '四川航空', '四川航空'],
+    '룽에어': ['Loong Air', '長龍航空', '长龙航空'],
+    '국적 FSC': ['Korean FSC', '韓國FSC', '韩国FSC'], '국적 LCC': ['Korean LCC', '韓國LCC', '韩国LCC'],
+    '외항 FSC': ['Foreign FSC', '外國FSC', '外国FSC'], '외항 LCC': ['Foreign LCC', '外國LCC', '外国LCC']
+  };
+  var LI = { en: 0, 'zh-TW': 1, 'zh-CN': 2 };
+  function numTo(ko, L) {
+    var r = ko.match(/^([+\-−]?)([\d,]+(?:\.\d+)?)\s*(만|억)$/);
+    if (r) {
+      if (/^zh/.test(L)) return r[1] + r[2] + (r[3] === '만' ? (L === 'zh-TW' ? '萬' : '万') : (L === 'zh-TW' ? '億' : '亿'));
+      if (L !== 'en') return null;
+      var v = parseFloat(r[2].replace(/,/g, '')) * (r[3] === '만' ? 1e4 : 1e8);
+      var f = function (x, u) { return (x >= 100 ? String(Math.round(x)) : x >= 10 ? x.toFixed(1).replace(/\.0$/, '') : x.toFixed(2).replace(/\.?0+$/, '')) + u; };
+      return r[1] + (v >= 1e9 ? f(v / 1e9, 'B') : v >= 1e6 ? f(v / 1e6, 'M') : v >= 1e3 ? f(v / 1e3, 'K') : String(v));
+    }
+    r = ko.match(/^(\d{4})년$/);
+    if (r) return L === 'en' ? r[1] : /^zh/.test(L) ? r[1] + '年' : null;
+    r = ko.match(/^([\d,]+)\s*명$/);
+    if (r) return L === 'en' ? r[1] : /^zh/.test(L) ? r[1] + '人' : null;
+    return null;
+  }
+  var TRC = {}, trPend = {}, trFly = {}, trT = null, trBusy = 0;
+  function trLoad() { TRC = {}; try { TRC = JSON.parse(localStorage.getItem('mdTr2|' + lang) || '{}') || {}; } catch (e) {} }
+  function trSave() { try { localStorage.setItem('mdTr2|' + lang, JSON.stringify(TRC)); } catch (e) {} }
+  function svgTo(ko, L) {
+    var t = monTo(ko, L); if (t != null) return t;
+    t = numTo(ko, L); if (t != null) return t;
+    var d = SVG_DICT[ko]; if (d && LI[L] != null) return d[LI[L]];
+    var r = ko.match(/^추정\s+(.+)$/);
+    if (r) { var est = L === 'en' ? 'Est. ' : L === 'zh-TW' ? '預估 ' : '预估 '; var rest = /[가-힣]/.test(r[1]) ? svgTo(r[1], L) : r[1]; return rest == null ? null : est + rest; }
+    r = ko.match(/^(.*[가-힣].*?)\s+([+\-−]?[\d,]+(?:\.\d+)?\s*(?:만|억|명)?%?p?)$/);  // 「아시아 1,637만」「일본 +17%」
+    if (r) { var h = svgTo(r[1], L); if (h == null) return null; var n = numTo(r[2].replace(/\s+/g, ''), L); return h + ' ' + (n != null ? n : r[2]); }
+    if (TRC[ko] != null) return TRC[ko];
+    if (!trFly[ko]) trPend[ko] = 1;
+    if (!trT) trT = setTimeout(trFetch, 120);
+    return null;
+  }
+  function trFetch() {
+    trT = null;
+    var L = lang, keys = Object.keys(trPend).filter(function (k) { return TRC[k] == null && !trFly[k]; });
+    trPend = {};
+    if (!keys.length || L === 'ko') return;
+    var chunks = [], cur = [], len = 0;
+    keys.forEach(function (k) {
+      var n = encodeURIComponent(k + '\n').length;
+      if (cur.length && len + n > 1500) { chunks.push(cur); cur = []; len = 0; }
+      cur.push(k); len += n;
+    });
+    if (cur.length) chunks.push(cur);
+    chunks.forEach(function (ks) { trAsk(ks, L); });
+  }
+  function trAsk(ks, L) {
+    trBusy++;
+    ks.forEach(function (k) { trFly[k] = 1; });
+    fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=' + L + '&dt=t&q=' + encodeURIComponent(ks.join('\n')))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (L !== lang) return;
+        var out = (j && j[0] || []).map(function (x) { return x[0] || ''; }).join('').split('\n');
+        if (out.length !== ks.length) {  // 줄이 합쳐지거나 나뉘어 오면 반씩 나눠 다시 묻는다
+          if (ks.length > 1) { var h = Math.ceil(ks.length / 2); trAsk(ks.slice(0, h), L); trAsk(ks.slice(h), L); }
+          return;
+        }
+        ks.forEach(function (k, i) {
+          var t = out[i].replace(/\s+/g, ' ').trim();
+          if (!t || /[가-힣]/.test(t)) return;
+          if (L === 'en') {  // 짧은 이름은 소문자로 온다(japan, Hong kong) → 짧은 글자는 낱말마다 첫 글자를 대문자로
+            var ws = t.split(' ');
+            t = ws.length <= 5 ? ws.map(function (w, i) { return i && /^(of|the|and|or|in|on|to|for|at|by|vs\.?)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1); }).join(' ')
+              : t.charAt(0).toUpperCase() + t.slice(1);
+          }
+          TRC[k] = t;
+        });
+        trSave(); locSvg();
+      })
+      .catch(function () {})
+      .then(function () { trBusy--; ks.forEach(function (k) { delete trFly[k]; }); });
+  }
+  if (lang !== 'ko') trLoad();
   function locSvg() {
     if (lang === 'ko') return;
-    var els = document.querySelectorAll('svg text, svg tspan');
+    /* data-md-tr: Google이 틀리게 옮기는 짧은 HTML 글자(예: 공항 단추 「청주」→ rice wine)도 같은 방법으로 */
+    var els = document.querySelectorAll('svg text, svg tspan, [data-md-tr]');
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
       if (e.childElementCount) continue;
-      var cur = (e.textContent || '').trim(), t = monTo(cur, lang);
-      if (t != null && /[월]/.test(cur)) {  // 보드가 새로 그린 한국어 원문
-        e.setAttribute('data-md-ko', cur); e.setAttribute('translate', 'no');
-        if (t !== cur) e.textContent = t;
-        continue;
-      }
-      var ko = e.getAttribute('data-md-ko');
-      if (ko == null) continue;
-      var want = monTo(ko, lang);
-      if (want == null || cur === want) continue;
-      // 다른 외국어로 바뀐 글자일 때만 다시 쓴다(보드가 같은 요소에 다른 글자를 쓴 경우는 건드리지 않음)
-      if (cur === monTo(ko, 'en') || cur === monTo(ko, 'zh-TW') || cur === monTo(ko, 'zh-CN')) e.textContent = want;
-      else e.removeAttribute('data-md-ko');
+      var cur = (e.textContent || '').trim(), ko = e.getAttribute('data-md-ko');
+      if (ko != null && cur !== e.getAttribute('data-md-t')) { ko = null; e.removeAttribute('data-md-ko'); e.removeAttribute('data-md-t'); }
+      if (ko == null) { if (!/[가-힣]/.test(cur)) continue; ko = cur; }
+      var want = svgTo(ko, lang);
+      if (want == null) continue;
+      e.setAttribute('data-md-ko', ko); e.setAttribute('data-md-t', want); e.setAttribute('translate', 'no');
+      if (cur !== want) e.textContent = want;
     }
   }
   var locT = null;
@@ -197,6 +301,8 @@
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var n = ms[i].target;
+        if (n && n.nodeType === 3) n = n.parentNode;
+        if (n && n.closest && n.closest('[data-md-tr]')) { locSoon(); return; }
         if (n && (n.ownerSVGElement || n.nodeName === 'svg' || (n.parentNode && n.parentNode.ownerSVGElement) || (ms[i].addedNodes.length && n.querySelector && n.querySelector('svg')))) { locSoon(); return; }
       }
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
