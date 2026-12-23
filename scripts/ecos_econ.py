@@ -153,14 +153,15 @@ def press_trade_list():
     out = []
     for m in re.finditer(r'<a[^>]+href="([^"]*/view[^"]*)"[^>]*>(.*?)</a>', h, re.S):
         title = re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))).strip()
-        t = re.fullmatch(r"(\d{4})년\s*(\d{1,2})월(?:\s*및\s*\S+)?\s*수출입\s*동향", title)
+        t = re.fullmatch(r"(\d{4})년\s*(?:(?:연간|상반기)\s*및\s*)?(\d{1,2})월(?:\s*및\s*\S+)?\s*수출입\s*동향", title)
         if t:
             out.append((f"{t.group(1)}-{int(t.group(2)):02d}", urllib.parse.urljoin(MOTIR, htmlmod.unescape(m.group(1))), title))
     return out
 
 
-TRADE_RE = re.compile(r"(\d{1,2})\s*월\s*수출은\s*전년\s*동월\s*대비\s*([\d.]+)\s*%\s*(증가|감소)한\s*([\d,.]+)\s*억\s*달러\s*,?\s*"
-                      r"수입은\s*([\d.]+)\s*%\s*(증가|감소)한\s*([\d,.]+)\s*억\s*달러\s*,?\s*무역수지는\s*([\d,.]+)\s*억\s*달러\s*(흑자|적자)")
+# 1월 1일의 「YYYY년 연간 및 12월 수출입 동향」은 「12월 수출은 전년 대비 …, 무역수지는 +122억 달러 흑자」 꼴(2026-12-23 확인)
+TRADE_RE = re.compile(r"(\d{1,2})\s*월\s*수출은\s*전년\s*(?:동월\s*)?대비\s*([\d.]+)\s*%\s*(증가|감소)한\s*([\d,.]+)\s*억\s*달러\s*,?\s*"
+                      r"수입은\s*([\d.]+)\s*%\s*(증가|감소)한\s*([\d,.]+)\s*억\s*달러\s*,?\s*무역수지는\s*[+＋]?\s*([\d,.]+)\s*억\s*달러\s*(흑자|적자)")
 
 
 def press_trade(ym, url, title):
@@ -175,7 +176,7 @@ def press_trade(ym, url, title):
             import pypdf
             req = urllib.request.Request(MOTIR + htmlmod.unescape(pdfs[0]), headers={"User-Agent": UA})
             rd = pypdf.PdfReader(io.BytesIO(urllib.request.urlopen(req, timeout=90).read()))
-            m = TRADE_RE.search(text_of(" ".join((pg.extract_text() or "") for pg in rd.pages[:3])))
+            m = TRADE_RE.search(text_of(" ".join((pg.extract_text() or "") for pg in rd.pages[:6])))  # 연간 보도자료는 12월 【총괄】이 4쪽
     if not m:
         raise RuntimeError(f"수출입 동향 보도자료 【총괄】 문장을 읽지 못함: {url}")
     if int(m.group(1)) != int(ym[5:]):

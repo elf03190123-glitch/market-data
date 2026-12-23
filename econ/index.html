@@ -15,7 +15,7 @@
   --rule:#e3e7ea; --rule-2:#eef1f3;
   --accent:#2a78d6; --accent-soft:#eaf2fc;
   --up:#b3312f; --down:#1c62b8;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#c5ccd3;
   --grid:#edf0f2;
   --shadow:0 1px 2px rgba(15,20,25,.05),0 8px 24px -16px rgba(15,20,25,.28);
 }
@@ -27,7 +27,7 @@
     --rule:#272e36; --rule-2:#20262d;
     --accent:#3987e5; --accent-soft:#16273c;
     --up:#e66767; --down:#5aa0f0;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#4a545e;
     --grid:#232a31;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
   }
@@ -39,7 +39,7 @@
   --rule:#272e36; --rule-2:#20262d;
   --accent:#3987e5; --accent-soft:#16273c;
   --up:#e66767; --down:#5aa0f0;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#4a545e;
   --grid:#232a31;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
 }
@@ -115,6 +115,13 @@ td.lo{color:var(--down)}
 td.cur{font-weight:700}
 table.ccsi{min-width:820px}
 table.ccsi td,table.ccsi th{padding:7px 8px}
+/* 03 주요 품목 */
+.it-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px;font-size:12.5px;color:var(--ink-3)}
+.it-row select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:4px 8px}
+.it-grp{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px}
+.pills.it .pill{font-family:"IBM Plex Sans KR",-apple-system,"Malgun Gothic",sans-serif;font-weight:500}
+table.items td:first-child{font-weight:500}
+table.items td.na{color:var(--ink-3)}
 footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
 .empty{color:var(--ink-3);padding:40px 0;text-align:center}
 @media (max-width:760px){
@@ -135,10 +142,10 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
 <header class="top"><div class="top-in">
   <div class="mh">
     <div class="mh-eyebrow">Korea Economic Indicators</div>
-    <h1 class="mh-title">경제지표 — 수출입·무역수지, 소비자심리지수</h1>
+    <h1 class="mh-title">경제지표 — 수출입·무역수지, 소비자심리지수, 주요 품목</h1>
     <div class="mh-sub" id="range">&nbsp;</div>
     <div class="mh-src">한국의 월별 수출·수입과 무역수지(수출 − 수입), 한국은행이 매달 조사하는 소비자심리지수(CCSI)의 추이를 모았습니다.</div>
-    <div class="mh-src">출처: 과거 값은 한국은행 경제통계시스템(ECOS) — 관세청 「수출입 총괄」(통관 기준 확정치), 한국은행 「소비자동향조사」. 최신 달은 보도자료가 나오는 대로 바로 넣습니다 — 수출입은 산업통상부 「수출입 동향」(매월 1일, <b>잠정</b>으로 표시했다가 ECOS 확정치로 교체), 소비자심리지수는 한국은행 「소비자동향조사 결과」(매월 하순).</div>
+    <div class="mh-src">출처: 과거 값은 한국은행 경제통계시스템(ECOS) — 관세청 「수출입 총괄」(통관 기준 확정치), 한국은행 「소비자동향조사」. 최신 달은 보도자료가 나오는 대로 바로 넣습니다 — 수출입은 산업통상부 「수출입 동향」(매월 1일, <b>잠정</b>으로 표시했다가 ECOS 확정치로 교체), 소비자심리지수는 한국은행 「소비자동향조사 결과」(매월 하순). 주요 품목(03 탭)은 산업통상부 「수출입 동향」 보도자료 부록 표의 잠정치입니다.</div>
     <div class="mh-by">Prepared by EJ</div>
   </div>
 </div></header>
@@ -149,6 +156,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
     <nav class="ix-tabs" id="ix-tabs" role="tablist" aria-label="지표">
       <a href="#t1" data-tab="s1" role="tab"><em>01</em>수출입·무역수지</a>
       <a href="#t2" data-tab="s2" role="tab"><em>02</em>소비자심리지수</a>
+      <a href="#t3" data-tab="s3" role="tab"><em>03</em>주요 품목</a>
     </nav>
     <div class="seg" role="group" aria-label="그래프 기간">
       <button type="button" data-per="24">최근 2년</button><button type="button" data-per="60">최근 5년</button><button type="button" data-per="all">전체</button>
@@ -189,6 +197,27 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
     </section>
   </div>
 
+  <div id="s3" class="ix-sec">
+    <section class="card"><h2><em>3.1</em>품목별 수출·수입</h2>
+      <p class="card-sub">단위: 억 달러 · 막대 끝 숫자는 금액, 오른쪽은 전년 같은 달 대비 · 수출은 산업통상부가 매달 발표하는 20대 품목, 수입은 보도자료에 품목별 표가 있는 에너지 4종(원유·가스·석탄·석유제품)만</p>
+      <div class="it-row"><label for="it-month">기준 달</label><select id="it-month"></select><span id="it-rel"></span></div>
+      <div class="legend"><span><span class="sq" style="background:var(--s1)"></span>수출</span><span><span class="sq" style="background:var(--s2)"></span>수입</span></div>
+      <div class="chartbox" id="it-box"><svg id="it-chart" role="img" aria-label="품목별 수출·수입 가로 막대그래프"></svg><div class="tip" hidden></div></div>
+    </section>
+    <section class="card"><h2><em>3.2</em>품목별 표</h2>
+      <p class="card-sub">단위: 억 달러 · 증감률은 전년 같은 달 대비 · 무역수지는 수출·수입이 모두 있는 품목(석유제품)만 · 위에서 고른 달 기준</p>
+      <div id="it-tables"></div>
+    </section>
+    <section class="card"><h2><em>3.3</em>품목별 월별 추이</h2>
+      <p class="card-sub">단위: 억 달러 · 품목을 고르면 그 품목의 월별 수출(파랑)·수입(주황)이 나옵니다 · 석유제품은 수출·수입이 모두 있어 회색 막대로 무역수지도 · 그래프 기간은 위 「최근 2년·5년·전체」 단추</p>
+      <div class="it-grp">수출 20대 품목</div><div class="pills it" id="it-pills-e" role="group" aria-label="수출 품목"></div>
+      <div class="it-grp">수입 에너지</div><div class="pills it" id="it-pills-i" role="group" aria-label="수입 품목"></div>
+      <div class="legend" id="it-lg"></div>
+      <div class="chartbox" id="itl-box"><svg id="itl-chart" role="img" aria-label="품목별 월별 수출·수입 그래프"></svg><div class="tip" hidden></div></div>
+      <p class="card-sub" id="it-note" style="margin-top:8px"></p>
+    </section>
+  </div>
+
   <footer id="foot"></footer>
 </main>
 <script>
@@ -204,11 +233,12 @@ const ymD=m=>m.replace('-','.');
 const prevY=m=>(+m.slice(0,4)-1)+m.slice(4);
 const prevM=m=>{let y=+m.slice(0,4),k=+m.slice(5)-1;if(!k){y--;k=12;}return y+'-'+String(k).padStart(2,'0');};
 
-fetch('../data/econ-indicators.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(init).catch(e=>{
+const ITEMS=fetch('../data/trade-items.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+fetch('../data/econ-indicators.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(d=>ITEMS.then(it=>init(d,it))).catch(e=>{
   $('kpis').innerHTML='<p class="empty">데이터를 불러오지 못했습니다 ('+esc(e.message)+'). 잠시 후 새로고침해 주세요.</p>';
 });
 
-function init(DOC){
+function init(DOC,IT){
   const T=DOC.data.trade, C=DOC.data.ccsi;
   const TM=T.months, EXP=T.exp.map(v=>v/1e5), IMP=T.imp.map(v=>v/1e5), BAL=EXP.map((e,i)=>e-IMP[i]); // 천 달러 → 억 달러
   const TI={};TM.forEach((m,i)=>TI[m]=i);
@@ -270,7 +300,7 @@ function init(DOC){
     c+=`<td class="num${av<100?' lo':''}" style="font-weight:600">${f1(av)}</td></tr>`;});
   $('cc-table').innerHTML=c+'</tbody>';
 
-  $('foot').innerHTML=`출처: 과거 값 — <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">한국은행 경제통계시스템(ECOS)</a> 「3.2.1. 수출입 총괄」(관세청, 통관 기준 확정치, 보통 다음 달 중순 반영), 「6.2.1. 소비자동향조사」(소비자심리지수). 최신 달 — 산업통상부 「수출입 동향」 보도자료(매월 1일, 「잠정」 표시, ECOS 확정치가 나오면 교체)와 한국은행 「소비자동향조사 결과」 보도자료(매월 하순)를 배포되는 대로 넣습니다. 수출입은 억 달러로 소수 첫째 자리까지 보여 줍니다. 수출입 기준월 ${ymK(LT)}${isP(LT)?' (잠정)':''} · 소비자심리지수 기준월 ${ymK(LC)} · 갱신 ${esc(DOC.meta.updated_at.replace(/-/g,'.'))} · 정리 EJ.`;
+  $('foot').innerHTML=`출처: 과거 값 — <a href="${esc(DOC.meta.source_url)}" target="_blank" rel="noopener">한국은행 경제통계시스템(ECOS)</a> 「3.2.1. 수출입 총괄」(관세청, 통관 기준 확정치, 보통 다음 달 중순 반영), 「6.2.1. 소비자동향조사」(소비자심리지수). 최신 달 — 산업통상부 「수출입 동향」 보도자료(매월 1일, 「잠정」 표시, ECOS 확정치가 나오면 교체)와 한국은행 「소비자동향조사 결과」 보도자료(매월 하순)를 배포되는 대로 넣습니다. 수출입은 억 달러로 소수 첫째 자리까지 보여 줍니다. 주요 품목(03) — 산업통상부 「수출입 동향」 보도자료 부록의 「20대 품목별 수출 추이」(2025년까지 15대)·「주요 에너지자원 수입 추이」 표(통관 기준 잠정치, 연간 통계 확정 때까지 정정될 수 있음). 같은 달은 가장 최근 보도자료 값을 씁니다. 수출입 기준월 ${ymK(LT)}${isP(LT)?' (잠정)':''} · 소비자심리지수 기준월 ${ymK(LC)}${IT?' · 주요 품목 기준월 '+ymK(IT.meta.as_of):''} · 갱신 ${esc(DOC.meta.updated_at.replace(/-/g,'.'))} · 정리 EJ.`;
 
   /* ---- 그래프 ---- */
   const NS='http://www.w3.org/2000/svg';
@@ -334,6 +364,7 @@ function init(DOC){
       const mk=m=>isP(m)?'잠정 (산업통상부 보도자료)':'';
       chart('bal-box','bal-chart',{months:ms,zero:true,mark:mk,series:[{type:'bar',get:m=>BAL[TI[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipT});
       chart('ei-box','ei-chart',{months:ms,mark:mk,series:[{type:'line',get:m=>EXP[TI[m]],color:()=>'var(--s1)'},{type:'line',get:m=>IMP[TI[m]],color:()=>'var(--s2)'}],tip:tipT});
+    }else if(tab==='s3'){drawItems();drawItemLine();
     }else{const ms=last(CM,per);
       chart('cc-box','cc-chart',{months:ms,mark:m=>CP[m]?'한국은행 보도자료':'',ref:100,refLabel:'장기평균 100',series:[{type:'line',get:m=>CV[CI[m]],color:()=>'var(--s1)'}],
         tip:m=>{const i=CI[m],p=CI[prevM(m)];const d=p==null?null:CV[i]-CV[p];
@@ -341,13 +372,107 @@ function init(DOC){
             `<div class="r" style="color:var(--ink-3)"><span>전월 대비</span><span class="num">${d==null?'–':(d>0?'+':d<0?'−':'')+f1(Math.abs(d))+'p'}</span></div>`;}});
     }
   }
+
+  /* ---- 03 주요 품목 (산업통상부 보도자료 부록 표, data/trade-items.json) ---- */
+  let drawItems=()=>{}, drawItemLine=()=>{};
+  if(!IT){$('s3').innerHTML='<p class="empty">주요 품목 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';}
+  else{
+    const D=IT.data, IM=D.months, II={};IM.forEach((m,i)=>II[m]=i);
+    const EO=(D.exp_main&&D.exp_main.length)?D.exp_main:D.exp_order, IO=D.imp_order, REL=D.releases||{};
+    const g=(kind,k,m)=>{const a=D[kind][k],i=II[m];if(!a||i==null||a[i]==null)return null;return a[i]/100;}; // 백만 달러 → 억 달러
+    const yoyI=(kind,k,m)=>{const a=g(kind,k,m),b=g(kind,k,prevY(m));return a==null||b==null||!b?null:(a/b-1)*100;};
+    const momI=(kind,k,m)=>{const a=g(kind,k,m),b=g(kind,k,prevM(m));return a==null||b==null||!b?null:(a/b-1)*100;};
+    const MONTHS=IM.filter(m=>EO.some(k=>g('exp',k,m)!=null)).reverse();
+    const rowsFor=m=>[...EO.filter(k=>g('exp',k,m)!=null).sort((a,b)=>g('exp',b,m)-g('exp',a,m)),
+                      ...IO.filter(k=>!EO.includes(k)&&g('imp',k,m)!=null).sort((a,b)=>g('imp',b,m)-g('imp',a,m))];
+    let itM=MONTHS[0], itKey=EO[0];
+    $('range').textContent+=` · 주요 품목 ${ymD(IM[0])} – ${ymD(MONTHS[0])}`;
+    /* 기준 달 선택 + 그달 보도자료 링크(미리 만들어 숨김으로 고름) */
+    $('it-month').innerHTML=MONTHS.map(m=>`<option value="${m}">${ymK(m)}</option>`).join('');
+    $('it-rel').innerHTML=MONTHS.map(m=>REL[m]?`<span data-m="${m}" hidden><a href="${esc(REL[m].src)}" target="_blank" rel="noopener">그달 보도자료</a>${REL[m].released?' · '+md(REL[m].released)+' 배포':''} · 잠정</span>`:`<span data-m="${m}" hidden>잠정 · 뒤 달 보도자료의 추이 표 값</span>`).join('');
+    /* 3.2 표 — 달마다 미리 만들어 두고 숨김으로 고른다 */
+    const TH='<thead><tr><th>품목</th><th>수출</th><th>전년 대비</th><th>수입</th><th>전년 대비</th><th>무역수지</th></tr></thead>';
+    const cell=(v,y)=>v==null?'<td class="num na">–</td><td class="num muted">–</td>':`<td class="num">${f1(v)}</td><td class="num ${pc(y)}">${pct(y)}</td>`;
+    $('it-tables').innerHTML=MONTHS.map(m=>{
+      const r=rowsFor(m).map(k=>{const e=g('exp',k,m),i=g('imp',k,m);
+        return `<tr><td>${esc(k)}</td>${cell(e,yoyI('exp',k,m))}${cell(i,yoyI('imp',k,m))}<td class="num">${e!=null&&i!=null?sg(e-i):'–'}</td></tr>`;}).join('');
+      return `<div class="tblwrap" data-m="${m}" hidden><table class="items">${TH}<tbody>${r}</tbody></table></div>`;}).join('');
+    const pickM=m=>{itM=m;$('it-month').value=m;
+      document.querySelectorAll('#it-tables [data-m],#it-rel [data-m]').forEach(d=>d.hidden=d.dataset.m!==m);drawItems();};
+    $('it-month').onchange=e=>pickM(e.target.value);
+    /* 3.1 가로 막대 */
+    drawItems=()=>{
+      const box=$('it-box'),svg=$('it-chart'),tip=box.querySelector('.tip'),m=itM;
+      const W=Math.max(320,box.clientWidth),nar=W<600;
+      const L=Math.max(nar?86:112,Math.min(itLW+14,W*(nar?.42:.32))),R=nar?58:72,bh=nar?9:10,gap=3,pad=nar?5:6,VW=nar?40:46;
+      const rows=rowsFor(m).map(k=>({k,e:g('exp',k,m),i:g('imp',k,m)}));
+      let y=2;rows.forEach(r=>{r.n=(r.e!=null)+(r.i!=null);r.y=y;r.h=pad*2+r.n*bh+(r.n-1)*gap;y+=r.h;});
+      const H=y+22, mx=Math.max(...rows.flatMap(r=>[r.e||0,r.i||0]));
+      const ticks=niceTicks(0,mx,nar?4:6), top=Math.max(mx,ticks[ticks.length-1]);
+      const sx=v=>L+(W-L-R-VW)*v/top;
+      svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+      rows.forEach((r,ri)=>{if(ri%2)el('rect',{x:0,y:r.y,width:W,height:r.h,fill:'var(--card-2)'},svg);});
+      ticks.forEach(t=>{el('line',{x1:sx(t),x2:sx(t),y1:2,y2:H-20,stroke:'var(--grid)'},svg);
+        el('text',{x:sx(t),y:H-5,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=t.toLocaleString('ko-KR');});
+      rows.forEach(r=>{
+        el('text',{x:L-8,y:r.y+r.h/2+4,'text-anchor':'end','font-size':nar?11.5:12.5,'font-weight':600,fill:'var(--ink)','data-lab':1},svg).textContent=r.k;
+        let by=r.y+pad;
+        [['exp',r.e,'var(--s1)'],['imp',r.i,'var(--s2)']].forEach(([kind,v,c])=>{if(v==null)return;
+          el('rect',{x:L,y:by,width:Math.max(1,sx(v)-L),height:bh,rx:1.5,fill:c},svg);
+          el('text',{x:sx(v)+4,y:by+bh-1,'font-size':10.5,fill:'var(--ink-2)','font-family':'IBM Plex Mono, monospace'},svg).textContent=f1(v);
+          const yy=yoyI(kind,r.k,m);
+          el('text',{x:W-4,y:by+bh-1,'text-anchor':'end','font-size':11,'font-weight':600,fill:yy==null?'var(--ink-3)':yy>=0?'var(--up)':'var(--down)','font-family':'IBM Plex Mono, monospace'},svg).textContent=pct(yy);
+          by+=bh+gap;});
+        const hit=el('rect',{x:0,y:r.y,width:W,height:r.h,fill:'transparent'},svg);
+        hit.addEventListener('pointerenter',()=>{
+          let h=`<div class="t">${ymK(m)} · ${esc(r.k)}</div>`;
+          if(r.e!=null)h+=row('<span class="sq" style="background:var(--s1)"></span>','수출',`<b>${f1(r.e)}</b>`)+`<div class="r" style="color:var(--ink-3)"><span>　전년 대비 · 전월 대비</span><span class="num">${pct(yoyI('exp',r.k,m))} · ${pct(momI('exp',r.k,m))}</span></div>`;
+          if(r.i!=null)h+=row('<span class="sq" style="background:var(--s2)"></span>','수입',`<b>${f1(r.i)}</b>`)+`<div class="r" style="color:var(--ink-3)"><span>　전년 대비 · 전월 대비</span><span class="num">${pct(yoyI('imp',r.k,m))} · ${pct(momI('imp',r.k,m))}</span></div>`;
+          if(r.e!=null&&r.i!=null)h+=row('<span class="sq" style="background:var(--s4)"></span>','무역수지',sg(r.e-r.i));
+          tip.innerHTML=h;tip.hidden=false;
+          const rc=svg.getBoundingClientRect(),k=rc.width/W;tip.style.left=Math.min(box.clientWidth-tip.offsetWidth,(L+20)*k)+'px';tip.style.top=((r.y+r.h)*k+4)+'px';});
+      });
+      svg.onpointerleave=()=>{tip.hidden=true;};
+      fitSoon();
+    };
+    /* 품목 이름이 번역되면(nav.js가 SVG 글자를 바꿈) 길어질 수 있다 → 가장 긴 이름에 맞춰 막대 시작점을 넓혀 다시 그림 */
+    let itLW=0,fitT;
+    const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(tab!=='s3')return;
+      const w=Math.max(0,...[...$('it-chart').querySelectorAll('text[data-lab]')].map(t=>{try{return t.getComputedTextLength();}catch(e){return 0;}}));
+      if(w>itLW+2){itLW=w;drawItems();}},400);};
+    new MutationObserver(fitSoon).observe($('it-chart'),{subtree:true,characterData:true,childList:true});
+    /* 3.3 품목 알약 + 월별 추이 */
+    const pill=k=>`<button type="button" class="pill" data-k="${esc(k)}">${esc(k)}</button>`;
+    $('it-pills-e').innerHTML=EO.map(pill).join('');$('it-pills-i').innerHTML=IO.map(pill).join('');
+    $('it-lg').innerHTML='<span data-l="e"><span class="sw" style="background:var(--s1)"></span>수출</span><span data-l="i"><span class="sw" style="background:var(--s2)"></span>수입</span><span data-l="b"><span class="sq" style="background:var(--s4)"></span>무역수지</span>';
+    const first=k=>IM.find(m=>g('exp',k,m)!=null||g('imp',k,m)!=null);
+    const late=[...EO,...IO.filter(k=>!EO.includes(k))].filter(k=>first(k)>IM[0]);
+    $('it-note').textContent=late.length?`${late.join('·')}: ${ymK(first(late[0]))}부터 — 산업통상부가 품목 기준을 바꾸거나 새로 넣은 품목이라, 바뀐 기준으로 발표된 달부터만 보여 줍니다.`:'';
+    drawItemLine=()=>{
+      document.querySelectorAll('#it-pills-e .pill,#it-pills-i .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===itKey));
+      const k=itKey,hasE=D.exp[k]!=null,hasI=D.imp[k]!=null,both=hasE&&hasI;
+      document.querySelectorAll('#it-lg [data-l]').forEach(s=>s.hidden=!({e:hasE,i:hasI,b:both}[s.dataset.l]));
+      const ms=last(IM.filter(m=>(!hasE||g('exp',k,m)!=null)&&(!hasI||g('imp',k,m)!=null)),per);
+      const ser=[];
+      if(both)ser.push({type:'bar',get:m=>g('exp',k,m)-g('imp',k,m),color:()=>'var(--s4)'});
+      if(hasE)ser.push({type:'line',get:m=>g('exp',k,m),color:()=>'var(--s1)'});
+      if(hasI)ser.push({type:'line',get:m=>g('imp',k,m),color:()=>'var(--s2)'});
+      chart('itl-box','itl-chart',{months:ms,zero:both,series:ser,tip:m=>
+        (hasE?row('<span class="sw" style="background:var(--s1)"></span>','수출',`<b>${f1(g('exp',k,m))}</b>`)+`<div class="r" style="color:var(--ink-3)"><span>　전년 대비</span><span class="num">${pct(yoyI('exp',k,m))}</span></div>`:'')+
+        (hasI?row('<span class="sw" style="background:var(--s2)"></span>','수입',`<b>${f1(g('imp',k,m))}</b>`)+`<div class="r" style="color:var(--ink-3)"><span>　전년 대비</span><span class="num">${pct(yoyI('imp',k,m))}</span></div>`:'')+
+        (both?row('<span class="sq" style="background:var(--s4)"></span>','무역수지',sg(g('exp',k,m)-g('imp',k,m))):'')});
+    };
+    const onPill=e=>{const b=e.target.closest('.pill');if(!b)return;itKey=b.dataset.k;drawItemLine();};
+    $('it-pills-e').onclick=onPill;$('it-pills-i').onclick=onPill;
+    pickM(itM);
+  }
   document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.onclick=()=>{per=b.dataset.per;try{localStorage.setItem('mdEconView',JSON.stringify({per}))}catch(e){}draw();});
 
-  /* 탭: #t1 / #t2 */
+  /* 탭: #t1 / #t2 / #t3 */
   function show(id){tab=id;
     document.querySelectorAll('#ix-tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===id));
     document.querySelectorAll('.ix-sec').forEach(s=>s.classList.toggle('ix-hide',s.id!==id));draw();}
-  const fromHash=()=>({'#t2':'s2'}[location.hash]||'s1');
+  const fromHash=()=>({'#t2':'s2','#t3':'s3'}[location.hash]||'s1');
   $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1));show(a.dataset.tab);});
   addEventListener('hashchange',()=>show(fromHash()));
   show(fromHash());
