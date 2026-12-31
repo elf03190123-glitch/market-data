@@ -12,6 +12,7 @@
   python scripts/ecos_econ.py --check-press          # 보도자료만 확인(사전 점검용). 기다리는 보도자료가 없으면 네트워크 없이 바로 1
   python scripts/ecos_econ.py --update               # ECOS 최근 36개월 재수집 + 보도자료 → 병합·검증·저장
   python scripts/ecos_econ.py --verify-month 2026-10 # 기존 달을 ECOS에서 다시 받아 대조 (차이 0이어야 정상, 잠정 달은 건너뜀)
+  python scripts/ecos_econ.py --backfill             # START(시계열별)보다 늦게 시작하면 앞쪽 달만 받아 붙인다
   python scripts/ecos_econ.py --rebuild              # START부터 ECOS 전체를 다시 받아 새로 만든다(보도자료 값은 --update로 다시 붙음)
 
 - 인증키: 환경변수 ECOS_KEY 또는 프로젝트 폴더(site 밖) `.env`의 `ECOS_KEY=...` 한 줄.
@@ -44,7 +45,9 @@ OUT = os.path.join(SITE, "data", "econ-indicators.json")
 KST = dt.timezone(dt.timedelta(hours=9))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 API = "https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/{s}/{e}/{stat}/M/{a}/{b}/{item}"
-START = "2010-01"
+# 시작 달(2026-12-31 EJ: "수출입을 2000년부터, 소비자심리지수는 2008년 7월부터"). ECOS 901Y118은 2000-01부터,
+# 511Y002 CCSI는 지수가 처음 만들어진 2008-07부터 있다. 앞으로 더 넓히려면 여기를 고치고 --backfill.
+START = {"exp": "2000-01", "imp": "2000-01", "ccsi": "2008-07"}
 SERIES = {
     # 이름: (통계표, 항목 경로)
     "exp": ("901Y118", "T002"),
@@ -349,7 +352,7 @@ def main():
     try:
         now = this_month()
         if "--rebuild" in a:
-            cur = {n: fetch(n, START, now) for n in SERIES}
+            cur = {n: fetch(n, START[n], now) for n in SERIES}
             cur.update(prelim={}, press={})
             bad = sanity(cur)
             if bad:
@@ -361,6 +364,24 @@ def main():
             raise RuntimeError("data/econ-indicators.json 없음 — 먼저 --rebuild")
         cur = flat(doc)
         lt, lc = max(cur["exp"]), max(cur["ccsi"])
+        if "--backfill" in a:
+            # START보다 늦게 시작하는 시계열만 앞쪽 달을 받아 붙인다. 이미 있는 달·잠정·보도자료 값은 그대로 둔다
+            added = {}
+            for n in SERIES:
+                first = min(cur[n])
+                if START[n] < first:
+                    got = {m: v for m, v in fetch(n, START[n], ym_add(first, -1)).items() if m < first}
+                    if months(START[n], ym_add(first, -1)) != sorted(got):
+                        raise RuntimeError(f"{n} 앞쪽 달이 다 오지 않음: {len(got)}개")
+                    cur[n].update(got)
+                    added[n] = [min(got), max(got), len(got)]
+            if not added:
+                out({"mode": "backfill", "added": {}}, 1)
+            bad = sanity(cur)
+            if bad:
+                out({"mode": "backfill", "error": "검증 실패", "problems": bad[:20]}, 2)
+            write(doc, cur)
+            out({"mode": "backfill", "added": added}, 0)
         if "--verify-month" in a:
             ym = a[a.index("--verify-month") + 1]
             diff = []
