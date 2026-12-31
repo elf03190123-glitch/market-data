@@ -118,6 +118,15 @@ table.ccsi td,table.ccsi th{padding:7px 8px}
 /* 03 주요 품목 */
 .it-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px;font-size:12.5px;color:var(--ink-3)}
 .it-row select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:4px 8px}
+/* 2026-12-31 EJ: 03 주요 품목 안의 3.1·3.2·3.3을 인덱스 탭으로 */
+.sub-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--rule);margin:18px 0 14px}
+.sub-tabs a{display:inline-flex;align-items:baseline;gap:7px;padding:9px 16px 8px;font-size:14px;font-weight:500;color:var(--ink-3);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.sub-tabs a em{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11px;font-weight:600}
+.sub-tabs a:hover{color:var(--accent)}
+.sub-tabs a[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.sub-tabs a[aria-selected="true"] em{color:var(--accent)}
+.sub-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#it-mrow{margin:0 0 12px}
 .it-grp{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px}
 .pills.it .pill{font-family:"IBM Plex Sans KR",-apple-system,"Malgun Gothic",sans-serif;font-weight:500}
 table.items td:first-child{font-weight:500}
@@ -129,6 +138,8 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
   .ix-tabs a{flex:1;justify-content:center;padding:10px 4px 9px;font-size:13.5px;gap:5px}
   .ix-tabs a em{font-size:10px}
   .ix-bar .seg{margin:0 0 8px}
+  .sub-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .sub-tabs a{flex:1 0 auto;justify-content:center;padding:8px 10px 7px;font-size:13px}
 }
 @media (max-width:640px){
   .wrap{padding:0 16px 64px}
@@ -198,17 +209,22 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
   </div>
 
   <div id="s3" class="ix-sec">
-    <section class="card"><h2><em>3.1</em>품목별 수출·수입</h2>
+    <nav class="sub-tabs" id="it-tabs" role="tablist" aria-label="주요 품목 보기">
+      <a href="#t3-1" data-sub="1" role="tab"><em>3.1</em>품목별 수출·수입</a>
+      <a href="#t3-2" data-sub="2" role="tab"><em>3.2</em>품목별 표</a>
+      <a href="#t3-3" data-sub="3" role="tab"><em>3.3</em>품목별 월별 추이</a>
+    </nav>
+    <div class="it-row" id="it-mrow"><label for="it-month">기준 달</label><select id="it-month"></select><span id="it-rel"></span></div>
+    <section class="card" data-sub="1"><h2><em>3.1</em>품목별 수출·수입</h2>
       <p class="card-sub">단위: 억 달러 · 막대 끝 숫자는 금액, 오른쪽은 전년 같은 달 대비 · 수출은 산업통상부가 매달 발표하는 20대 품목, 수입은 보도자료에 품목별 표가 있는 에너지 4종(원유·가스·석탄·석유제품)만</p>
-      <div class="it-row"><label for="it-month">기준 달</label><select id="it-month"></select><span id="it-rel"></span></div>
       <div class="legend"><span><span class="sq" style="background:var(--s1)"></span>수출</span><span><span class="sq" style="background:var(--s2)"></span>수입</span></div>
       <div class="chartbox" id="it-box"><svg id="it-chart" role="img" aria-label="품목별 수출·수입 가로 막대그래프"></svg><div class="tip" hidden></div></div>
     </section>
-    <section class="card"><h2><em>3.2</em>품목별 표</h2>
-      <p class="card-sub">단위: 억 달러 · 증감률은 전년 같은 달 대비 · 무역수지는 수출·수입이 모두 있는 품목(석유제품)만 · 위에서 고른 달 기준</p>
+    <section class="card" data-sub="2"><h2><em>3.2</em>품목별 표</h2>
+      <p class="card-sub">단위: 억 달러 · 증감률은 전년 같은 달 대비 · 무역수지는 수출·수입이 모두 있는 품목(석유제품)만 · 위 「기준 달」에서 고른 달 기준</p>
       <div id="it-tables"></div>
     </section>
-    <section class="card"><h2><em>3.3</em>품목별 월별 추이</h2>
+    <section class="card" data-sub="3"><h2><em>3.3</em>품목별 월별 추이</h2>
       <p class="card-sub">단위: 억 달러 · 품목을 고르면 그 품목의 월별 수출(파랑)·수입(주황)이 나옵니다 · 석유제품은 수출·수입이 모두 있어 회색 막대로 무역수지도 · 그래프 기간은 위 「최근 2년·5년·전체」 단추</p>
       <div class="it-grp">수출 20대 품목</div><div class="pills it" id="it-pills-e" role="group" aria-label="수출 품목"></div>
       <div class="it-grp">수입 에너지</div><div class="pills it" id="it-pills-i" role="group" aria-label="수입 품목"></div>
@@ -353,7 +369,7 @@ function init(DOC,IT){
   }
   const row=(sw,lab,val)=>`<div class="r"><span>${sw}${lab}</span><span class="num">${val}</span></div>`;
   const last=(arr,p)=>p==='all'?arr:arr.slice(-(+p));
-  let per='24',tab='s1';
+  let per='24',tab='s1',itSub=1;
   try{const s=JSON.parse(localStorage.getItem('mdEconView'));if(s&&['24','60','all'].includes(s.per))per=s.per;}catch(e){}
   function draw(){
     document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));
@@ -364,7 +380,7 @@ function init(DOC,IT){
       const mk=m=>isP(m)?'잠정 (산업통상부 보도자료)':'';
       chart('bal-box','bal-chart',{months:ms,zero:true,mark:mk,series:[{type:'bar',get:m=>BAL[TI[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipT});
       chart('ei-box','ei-chart',{months:ms,mark:mk,series:[{type:'line',get:m=>EXP[TI[m]],color:()=>'var(--s1)'},{type:'line',get:m=>IMP[TI[m]],color:()=>'var(--s2)'}],tip:tipT});
-    }else if(tab==='s3'){drawItems();drawItemLine();
+    }else if(tab==='s3'){if(itSub===1)drawItems();if(itSub===3)drawItemLine();
     }else{const ms=last(CM,per);
       chart('cc-box','cc-chart',{months:ms,mark:m=>CP[m]?'한국은행 보도자료':'',ref:100,refLabel:'장기평균 100',series:[{type:'line',get:m=>CV[CI[m]],color:()=>'var(--s1)'}],
         tip:m=>{const i=CI[m],p=CI[prevM(m)];const d=p==null?null:CV[i]-CV[p];
@@ -437,7 +453,7 @@ function init(DOC,IT){
     };
     /* 품목 이름이 번역되면(nav.js가 SVG 글자를 바꿈) 길어질 수 있다 → 가장 긴 이름에 맞춰 막대 시작점을 넓혀 다시 그림 */
     let itLW=0,fitT;
-    const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(tab!=='s3')return;
+    const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(tab!=='s3'||itSub!==1)return;
       const w=Math.max(0,...[...$('it-chart').querySelectorAll('text[data-lab]')].map(t=>{try{return t.getComputedTextLength();}catch(e){return 0;}}));
       if(w>itLW+2){itLW=w;drawItems();}},400);};
     new MutationObserver(fitSoon).observe($('it-chart'),{subtree:true,characterData:true,childList:true});
@@ -472,10 +488,20 @@ function init(DOC,IT){
   function show(id){tab=id;
     document.querySelectorAll('#ix-tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===id));
     document.querySelectorAll('.ix-sec').forEach(s=>s.classList.toggle('ix-hide',s.id!==id));draw();}
-  const fromHash=()=>({'#t2':'s2','#t3':'s3'}[location.hash]||'s1');
-  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1));show(a.dataset.tab);});
-  addEventListener('hashchange',()=>show(fromHash()));
-  show(fromHash());
+  const fromHash=()=>location.hash==='#t2'?'s2':/^#t3(-[123])?$/.test(location.hash)?'s3':'s1';
+  /* 03 안의 인덱스 탭: #t3-1 품목별 수출·수입 / #t3-2 품목별 표 / #t3-3 품목별 월별 추이. 기준 달 선택은 3.1·3.2에서만 보임 */
+  const subFromHash=()=>{const m=/^#t3-([123])$/.exec(location.hash);return m?+m[1]:itSub;};
+  function showSub(n){itSub=n;
+    document.querySelectorAll('#it-tabs a').forEach(a=>a.setAttribute('aria-selected',+a.dataset.sub===n));
+    document.querySelectorAll('#s3 [data-sub]').forEach(c=>{if(c.tagName!=='A')c.classList.toggle('ix-hide',+c.dataset.sub!==n);});
+    const mr=$('it-mrow');if(mr)mr.classList.toggle('ix-hide',n===3);
+    const c=$('it-tabs'),sa=c&&c.querySelector('a[aria-selected="true"]');if(sa&&c.scrollWidth>c.clientWidth)c.scrollLeft=sa.offsetLeft-(c.clientWidth-sa.offsetWidth)/2; /* 휴대폰: 고른 탭이 잘리지 않게 */
+    if(tab==='s3')draw();}
+  if($('it-tabs'))$('it-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-sub]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t3-'+a.dataset.sub);showSub(+a.dataset.sub);});
+  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1)+(a.dataset.tab==='s3'?'-'+itSub:''));show(a.dataset.tab);});
+  addEventListener('hashchange',()=>{const t=fromHash();if(t==='s3')itSub=subFromHash();show(t);if(t==='s3')showSub(itSub);});
+  itSub=subFromHash();
+  show(fromHash());showSub(itSub);
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150);});
 }
 })();
