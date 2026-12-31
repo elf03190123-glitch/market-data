@@ -18,7 +18,8 @@
      고른 값은 모든 보드에 같이 적용(브라우저에 기억). */
   var BASE = { '': 1.06, 'outbound/': 1.15, 'airline/': 1.15, 'routes/': 1.12, 'region/': 1.11, 'fuel/': 1.12, 'fx/': 1.13, 'econ/': 1.13, 'inbound/': 1.15 };
   var NAV_BASE = 1.15; /* 상단 메뉴는 어느 보드에서나 같은 크기(아웃바운드 기준) — 페이지 배율을 되돌려 맞춘다 */
-  var FS = [{ k: 'm', z: 1, n: '보통' }, { k: 'l', z: 1.15, n: '크게' }, { k: 'xl', z: 1.3, n: '아주 크게' }];
+  /* 2026-12-31 작업공간 규칙(EJ 2026-12-24): 알약 하나에 「가」 5칸. 예전 키 m·l·xl은 그대로 유지 */
+  var FS = [{ k: 'xs', z: 0.9, n: '작게' }, { k: 'm', z: 1, n: '보통' }, { k: 'l', z: 1.15, n: '크게' }, { k: 'xl', z: 1.3, n: '아주 크게' }, { k: 'xxl', z: 1.5, n: '가장 크게' }];
   /* 언어(2026-12-09 EJ): 한국어 원문 + Google 번역(영어·번체 중국어·간체 중국어). 고른 값은 localStorage mdLang, 모든 보드 공통.
      한국어일 때는 Google 스크립트를 아예 불러오지 않는다. 번역은 googtrans 쿠키(/ko/en 등)로 페이지를 열 때 적용된다. */
   var LANGS = [{ k: 'ko', t: '한', n: '한국어' }, { k: 'en', t: 'EN', n: 'English' }, { k: 'zh-TW', t: '繁', n: '繁體中文' }, { k: 'zh-CN', t: '简', n: '简体中文' }];
@@ -196,6 +197,8 @@
     /* 기계 번역이 틀리게 준 이름(2026-12-23 점검) */
     '청주': ['Cheongju', '清州', '清州'], '대구': ['Daegu', '大邱', '大邱'], '김해': ['Gimhae', '金海', '金海'], '김포': ['Gimpo', '金浦', '金浦'], '인천': ['Incheon', '仁川', '仁川'],
     '영국': ['UK', '英國', '英国'], '미국': ['USA', '美國', '美国'], '장기평균': ['Long-term avg', '長期平均', '长期平均'],
+    /* 허브 목록 머리 글자(2026-12-31, Google이 renewal·Post로 옮김) */
+    '기준월': ['Reference month', '基準月', '基准月'], '기준일': ['Reference date', '基準日', '基准日'], '갱신': ['Updated', '更新日', '更新日'], '게시': ['Release', '發布', '发布'], '게시 주기': ['Release cycle', '發布週期', '发布周期'], '관광 수요 · 출입국': ['Travel Demand · Arrivals & Departures', '旅遊需求・出入境', '旅游需求・出入境'],
     '칭기즈칸(신 울란바토르) 국제공항': ['Chinggis Khaan Intl (Ulaanbaatar)', '成吉思汗國際機場(烏蘭巴托)', '成吉思汗国际机场(乌兰巴托)'], '세부': ['Cebu', '宿霧', '宿务'], '팡라로': ['Panglao', '邦勞', '邦劳'],
     '상해/홍차우': ['Shanghai/Hongqiao', '上海/虹橋', '上海/虹桥'], '송산': ['Songshan', '松山', '松山'], '델리': ['Delhi', '德里', '德里'],
     '석가장(스좌장)': ['Shijiazhuang', '石家莊', '石家庄'], '이창': ['Yichang', '宜昌', '宜昌'],
@@ -354,7 +357,7 @@
     'html.md-zh-cn body *:not(svg):not(svg *){font-family:"Noto Sans SC","IBM Plex Sans KR","Microsoft YaHei","PingFang SC",sans-serif!important}' +
     '.goog-text-highlight,.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q{background:none!important;box-shadow:none!important}' +
     '.mdnav .mdnav-fs{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
-    '.mdnav .mdnav-fs button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-weight:700;line-height:1}' +
+    '.mdnav .mdnav-fs button{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-weight:700;line-height:1}' +
     '.mdnav .mdnav-fs button:hover{background:#1C3550;color:#fff}' +
     '.mdnav .mdnav-fs button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
     '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#11233A}' +
@@ -392,7 +395,7 @@
   });
   html += '</div><div class="mdnav-fs notranslate" translate="no" role="group" aria-label="글자 크기">';
   FS.forEach(function (f, i) {
-    html += '<button type="button" data-fs="' + f.k + '" aria-pressed="' + (f.k === fsKey) + '" title="글자 ' + f.n + '" aria-label="글자 ' + f.n + '" style="font-size:' + [12, 15, 18][i] + 'px">가</button>';
+    html += '<button type="button" data-fs="' + f.k + '" aria-pressed="' + (f.k === fsKey) + '" title="글자 ' + f.n + '" aria-label="글자 ' + f.n + '" style="font-size:' + [11, 13, 15, 17, 20][i] + 'px">가</button>';
   });
   bar.innerHTML = html + '</div></div>';
   bar.querySelector('.mdnav-fs').addEventListener('click', function (e) {
