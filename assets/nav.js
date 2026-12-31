@@ -315,12 +315,14 @@
   var css =
     '.mdnav{all:initial;display:block;background:#11233A;border-bottom:1px solid #22364C;' +
     'font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;}' +
-    '.mdnav .mdnav-in{max-width:1120px;margin:0 auto;padding:9px 24px;display:flex;align-items:center;gap:14px;box-sizing:border-box}' +
+    '.mdnav .mdnav-in{max-width:1400px;margin:0 auto;padding:9px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;box-sizing:border-box}' +
+    /* 2026-12-31 EJ: 언어·글자 크기 알약이 보드 단추 줄을 좁게 만든다 → 첫 줄은 보드 단추만, 둘째 줄에 MARKET DATA(왼쪽)·알약(오른쪽). 줄바꿈은 .mdnav-br */
+    '.mdnav .mdnav-br{flex-basis:100%;height:0}' +
     '.mdnav .mdnav-brand{flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB3C8;white-space:nowrap}' +
     '.mdnav .mdnav-list{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0;padding:0}' +
     '.mdnav .mdnav-list::-webkit-scrollbar{display:none}' +
     /* 좁은 창에서 메뉴 좌우 이동(2026-12-11 EJ: "구석 메뉴를 누를 수가 없어"): 넘치는 쪽에 ‹ › 단추, 마우스 끌기·휠로도 옆으로 움직인다 */
-    '.mdnav .mdnav-lw{position:relative;display:flex;min-width:0;flex:0 1 auto}' +
+    '.mdnav .mdnav-lw{position:relative;display:flex;min-width:0;flex:1 1 0}' +
     '.mdnav .mdnav-lw .mdnav-list{flex:1 1 auto}' +
     '.mdnav .mdnav-list.drag{cursor:grabbing}.mdnav .mdnav-list.drag a.mdnav-b{cursor:grabbing}' +
     '.mdnav .mdnav-arr{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;width:38px;display:flex;align-items:center;cursor:pointer;z-index:1;color:#fff;font-family:inherit;font-size:20px;font-weight:700;line-height:1}' +
@@ -357,7 +359,7 @@
     '.mdnav .mdnav-fs button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
     '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#11233A}' +
     /* 휴대폰 폭: 보드 단추는 첫 줄 전체, 언어·글자 크기는 둘째 줄 오른쪽 */
-    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:8px;flex-wrap:wrap;row-gap:7px}.mdnav .mdnav-lw{flex:1 1 100%}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
+    '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:7px 8px}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
     '@media print{.mdnav{display:none}}';
   var style = document.createElement('style');
   style.textContent = css;
@@ -377,13 +379,13 @@
   bar.style.zoom = String(Math.round(NAV_BASE / (BASE[cur] || 1) * 1000) / 1000);
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', '시장 데이터 대시보드 이동');
-  var html = '<div class="mdnav-in"><span class="mdnav-brand">Market Data</span><div class="mdnav-lw">' +
+  var html = '<div class="mdnav-in"><div class="mdnav-lw">' +
     '<button type="button" class="mdnav-arr l notranslate" translate="no" aria-label="메뉴 왼쪽으로" title="메뉴 왼쪽으로" hidden><span>‹</span></button>' +
     '<div class="mdnav-list">';
   BOARDS.forEach(function (b) {
     html += '<a class="mdnav-b" href="' + base + b.p + '"' + (b.p === cur ? ' aria-current="page"' : '') + '>' + b.t + '</a>';
   });
-  html += '</div><button type="button" class="mdnav-arr r notranslate" translate="no" aria-label="메뉴 오른쪽으로" title="메뉴 오른쪽으로" hidden><span>›</span></button></div>';
+  html += '</div><button type="button" class="mdnav-arr r notranslate" translate="no" aria-label="메뉴 오른쪽으로" title="메뉴 오른쪽으로" hidden><span>›</span></button></div><div class="mdnav-br"></div><span class="mdnav-brand">Market Data</span>';
   html += '<div class="mdnav-lang notranslate" translate="no" role="group" aria-label="언어 Language">';
   LANGS.forEach(function (l) {
     html += '<button type="button" data-lang="' + l.k + '" aria-pressed="' + (l.k === lang) + '" title="' + l.n + '" aria-label="' + l.n + '" lang="' + l.k + '">' + l.t + '</button>';
