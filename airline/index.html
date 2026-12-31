@@ -327,7 +327,7 @@ footer.note{color:var(--text-muted);font-size:11.5px;margin-top:18px;text-align:
 .fdoc .ffoot{margin-top:14px;padding-top:8px;border-top:1px solid #0f1419;font-size:9px;color:#8494a0;line-height:1.6;}
 </style>
 </head>
-<body><script src="../assets/nav.js?v=20261231c"></script><link rel="stylesheet" href="../assets/masthead.css">
+<body><script src="../assets/nav.js?v=20261231h"></script><link rel="stylesheet" href="../assets/masthead.css">
 <div class="wrap">
   <header class="top">
     <div>
@@ -686,7 +686,8 @@ function buildLineChart(opts){
 
   // x labels
   labels.forEach(function(lb,i){
-    if(i % xTickEvery === 0 || i===labels.length-1){
+    /* 마지막 달은 늘 쓰고, 그 바로 앞(간격보다 가까운) 눈금은 빼서 두 이름이 겹치지 않게(2026-12-31) */
+    if((i % xTickEvery === 0 && labels.length-1-i >= xTickEvery) || i===labels.length-1){
       svgParts.push('<text class="axis-text" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+escapeHtml(lb)+'</text>');
     }
   });
@@ -741,9 +742,11 @@ function buildLineChart(opts){
     if(!rect.width) return;
     var scale = rect.width / W;
     if(!scale) return;
-    var fontUnits = AXIS_FONT_PX / scale;
+    /* 2026-12-31 EJ: 글자 크기 알약을 따라 축 글자도 커짐(nav.js의 MD_FS = 알약 배율, 보통 1) */
+    var fontUnits = AXIS_FONT_PX * (window.MD_FS || 1) / scale;
     svgEl.querySelectorAll('.axis-text').forEach(function(t){ t.style.fontSize = fontUnits + 'px'; });
   };
+  if(!container._mdfsOn){ container._mdfsOn = true; window.addEventListener('mdfs', function(){ if(container._axisSync) container._axisSync(); }); }
   container._axisSync();
   if(!container._axisRO){
     container._axisRO = new ResizeObserver(function(){ if(container._axisSync) container._axisSync(); });
@@ -1200,11 +1203,12 @@ function buildGroupedBarSVG(labels, series, opts){
     if(!rect.width) return;
     var scale = rect.width / W;
     if(!scale) return;
-    var fontUnits = AXIS_FONT_PX / scale;
-    var titleFontUnits = AXIS_TITLE_FONT_PX / scale;
+    var fontUnits = AXIS_FONT_PX * (window.MD_FS || 1) / scale;
+    var titleFontUnits = AXIS_TITLE_FONT_PX * (window.MD_FS || 1) / scale;
     svgEl.querySelectorAll('.axis-text').forEach(function(t){ t.style.fontSize = fontUnits + 'px'; });
     svgEl.querySelectorAll('.axis-title-text').forEach(function(t){ t.style.fontSize = titleFontUnits + 'px'; t.style.fontWeight = '700'; });
-  };
+  };  if(!container._mdfsOn){ container._mdfsOn = true; window.addEventListener('mdfs', function(){ if(container._axisSync) container._axisSync(); }); }
+
   container._axisSync();
   if(!container._axisRO){
     container._axisRO = new ResizeObserver(function(){ if(container._axisSync) container._axisSync(); });

@@ -38,9 +38,13 @@
     try { localStorage.setItem('mdFs', k); } catch (e) {}
     var bs = document.querySelectorAll('.mdnav-fs button');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-fs') === k));
-    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    window.MD_FS = fsMul();
+    try { window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('mdfs')); } catch (e) {}
+    setTimeout(svgFs, 150);
   }
   document.documentElement.style.zoom = String(Math.round(fsZoom(fsKey) * 1000) / 1000);
+  /* 알약 배율(보통 1). 보드가 그래프 글자를 직접 맞출 때 쓴다(항공사별 축 글자) — 바뀌면 mdfs 이벤트 */
+  window.MD_FS = (FS.filter(function (x) { return x.k === fsKey; })[0] || FS[1]).z;
 
   /* ---- 언어 ---- */
   /* 기본 언어 = 영어(2026-12-11 EJ: "마켓데이터 기본 보기를 영문으로"). 알약을 눌러 고른 값만 남는다.
@@ -312,6 +316,88 @@
     document.addEventListener('DOMContentLoaded', locSvg);
     window.addEventListener('load', locSvg);
   }
+  /* ---- 그래프 글자도 글자 크기 알약을 따라 (2026-12-31 EJ: "그래프 안 글자·숫자도 알약 누르면 조금씩 커지게") ----
+     창 폭에 맞춰 다시 그리는 그래프(viewBox = 화면 폭)는 html zoom만으로 이미 커진다.
+     viewBox 폭이 고정된 그래프(항공사별·유류할증료·아웃바운드·방한 외국인 등)는 SVG가 칸 폭에 맞춰 줄어들어 글자가 그대로라서,
+     그런 SVG만 골라 글자 크기에 알약 배율(보통 = 1)을 곱한다. 단, 글자마다 이웃 글자와 새로 겹치지 않을 만큼만 키운다
+     (촘촘한 그래프 — 유류할증료 비교의 구간 이름 등 — 는 덜 커지거나 그대로). 원래 크기는 data-md-fs0, 곱한 값은 data-md-fsf */
+  function fsMul() { var f = FS.filter(function (x) { return x.k === fsKey; })[0] || FS[1]; return f.z; }
+  function svgFs() {
+    var k = fsMul(), zoom = parseFloat(document.documentElement.style.zoom) || 1;
+    var svgs = document.querySelectorAll('svg');
+    for (var i = 0; i < svgs.length; i++) {
+      var sv = svgs[i];
+      if (sv.ownerSVGElement || sv.closest('.mdnav')) continue;
+      var vb = sv.viewBox && sv.viewBox.baseVal, r = sv.getBoundingClientRect();
+      if (!vb || !vb.width || !r.width) continue;
+      var fixed = Math.abs(r.width / vb.width / zoom - 1) > 0.05;
+      var mul = fixed ? k : 1;
+      if (String(mul) === sv.getAttribute('data-md-fsk') && !sv.querySelector('text:not([data-md-fsf]):not([data-md-own="1"])')) continue;
+      sv.setAttribute('data-md-fsk', String(mul));
+      var ts = sv.querySelectorAll('text'), bx = [];
+      for (var j = 0; j < ts.length; j++) {
+        var t = ts[j], fa = parseFloat(t.getAttribute('data-md-fsf')) || 1, bb = null;
+        /* 보드가 직접 크기를 넣은 글자(인라인 font-size, 예: 항공사별 축 글자)는 보드가 알약을 따른다 → 건드리지 않음 */
+        if (t.getAttribute('data-md-own') == null) t.setAttribute('data-md-own', t.style.fontSize && !t.hasAttribute('data-md-fsf') ? '1' : '0');
+        if (t.getAttribute('data-md-own') === '1') { bx.push(null); continue; }
+        if (t.getAttribute('data-md-fs0') == null) {
+          var f0 = parseFloat(getComputedStyle(t).fontSize);
+          if (!f0) { bx.push(null); continue; }
+          t.setAttribute('data-md-fs0', String(f0));
+        }
+        if (mul !== 1) { try { bb = t.getBBox(); } catch (e) {} }
+        bx.push(bb && bb.width ? { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, w: bb.width / fa / 2, h: bb.height / fa / 2 } : null);
+      }
+      var fs = [];
+      for (j = 0; j < ts.length; j++) {
+        var f = mul, A = bx[j];
+        if (f > 1 && A) {
+          for (var q = 0; q < ts.length; q++) {
+            var B = bx[q];
+            if (q === j || !B) continue;
+            var dx = Math.abs(A.x - B.x), dy = Math.abs(A.y - B.y), sw = A.w + B.w, sh = A.h + B.h;
+            if (dx < sw && dy < sh) continue; /* 원래부터 겹친 글자는 따지지 않음 */
+            var ok = Math.max(dx / sw, dy / sh) * 0.97;
+            if (ok < f) f = ok;
+          }
+          f = Math.max(1, Math.floor(f * 20) / 20);
+        } else if (f > 1) f = 1;
+        fs[j] = f;
+      }
+      /* 같은 줄(가로축 이름 등 — 세로 위치·원래 크기가 같은 글자)은 가장 작은 배율로 맞춰 크기가 들쭉날쭉하지 않게 */
+      var row = {};
+      for (j = 0; j < ts.length; j++) if (bx[j]) { var rk = Math.round(bx[j].y) + '|' + ts[j].getAttribute('data-md-fs0'); row[rk] = Math.min(row[rk] || 9, fs[j]); }
+      for (j = 0; j < ts.length; j++) {
+        f = bx[j] ? row[Math.round(bx[j].y) + '|' + ts[j].getAttribute('data-md-fs0')] : fs[j];
+        var t2 = ts[j], base = parseFloat(t2.getAttribute('data-md-fs0')), was = t2.getAttribute('data-md-fsf');
+        if (t2.getAttribute('data-md-own') === '1') continue;
+        t2.setAttribute('data-md-fsf', String(f));
+        if (f === 1) { if (was && was !== '1') t2.style.fontSize = ''; }
+        else if (base) t2.style.fontSize = (Math.round(base * f * 100) / 100) + 'px';
+        var sp = t2.querySelectorAll('tspan[font-size], tspan[style*="font-size"]');
+        for (var u = 0; u < sp.length; u++) {
+          var s0 = sp[u].getAttribute('data-md-fs0');
+          if (s0 == null) { s0 = String(parseFloat(getComputedStyle(sp[u]).fontSize) || ''); sp[u].setAttribute('data-md-fs0', s0); }
+          if (parseFloat(s0)) sp[u].style.fontSize = f === 1 ? '' : (Math.round(parseFloat(s0) * f * 100) / 100) + 'px';
+        }
+      }
+    }
+  }
+  var fsT = null;
+  function svgFsSoon() { if (fsT) return; fsT = setTimeout(function () { fsT = null; svgFs(); }, 80); }
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var n = ms[i].target;
+        if (n && (n.nodeName === 'svg' || n.ownerSVGElement || (ms[i].addedNodes.length && n.querySelector && n.querySelector('svg')))) { svgFsSoon(); return; }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  /* 숨은 탭의 그래프는 폭이 0이라 못 잼 → 누를 때·주소 바뀔 때·창 크기 바뀔 때 다시 */
+  document.addEventListener('click', function () { setTimeout(svgFs, 120); }, true);
+  window.addEventListener('hashchange', svgFsSoon);
+  window.addEventListener('resize', svgFsSoon);
+  window.addEventListener('load', svgFs);
   if (lang === 'ko') { if (/(^|;\s*)googtrans=/.test(document.cookie)) setGt(''); }
   else { setGt('/ko/' + lang); loadGt(); zhFont(lang); }
 
