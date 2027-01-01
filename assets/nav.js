@@ -402,12 +402,20 @@
   else { setGt('/ko/' + lang); loadGt(); zhFont(lang); }
 
   var css =
-    '.mdnav{all:initial;display:block;background:#11233A;border-bottom:1px solid #22364C;' +
+    /* 2027-01-01 EJ: 평평한 남색 → 「새해 밤 불꽃과 서울」(시안 ③) — 청록 밤하늘 + 별 무늬(.mdnav-pat) + 오른쪽 위 그림(.mdnav-art: 불꽃·남산타워 스카이라인·2027) */
+    '.mdnav{all:initial;display:block;position:relative;overflow:hidden;background:#0F3B40;background:linear-gradient(100deg,#0A2B30 0%,#0F3B40 55%,#15504F 100%);border-bottom:1px solid rgba(0,0,0,.25);' +
     'font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;}' +
-    '.mdnav .mdnav-in{max-width:1400px;margin:0 auto;padding:9px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;box-sizing:border-box}' +
+    '.mdnav .mdnav-in{position:relative;max-width:1400px;margin:0 auto;padding:9px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;box-sizing:border-box}' +
+    '.mdnav .mdnav-pat{position:absolute;inset:0;pointer-events:none;z-index:0}.mdnav .mdnav-pat svg,.mdnav .mdnav-art svg{display:block;width:100%;height:100%}' +
+    /* 그림은 메뉴 단추가 없는 오른쪽 위에만. 왼쪽·아래는 흐리게 사라짐. 창이 좁으면 옅게, 휴대폰 폭에서는 숨김(색·별만) */
+    '.mdnav .mdnav-art{position:absolute;right:16px;top:0;width:400px;height:62px;pointer-events:none;z-index:0;' +
+    '-webkit-mask-image:linear-gradient(to right,transparent,#000 22%),linear-gradient(to bottom,#000 62%,transparent);-webkit-mask-composite:source-in;' +
+    'mask-image:linear-gradient(to right,transparent,#000 22%),linear-gradient(to bottom,#000 62%,transparent);mask-composite:intersect}' +
+    '.mdnav .mdnav-art.off{display:none}@media (max-width:720px){.mdnav .mdnav-art{display:none}}' +
+    '.mdnav .mdnav-lw,.mdnav .mdnav-brand,.mdnav .mdnav-lang,.mdnav .mdnav-fs{position:relative;z-index:1}' +
     /* 2026-12-31 EJ: 언어·글자 크기 알약이 보드 단추 줄을 좁게 만든다 → 첫 줄은 보드 단추만, 둘째 줄에 MARKET DATA(왼쪽)·알약(오른쪽). 줄바꿈은 .mdnav-br */
     '.mdnav .mdnav-br{flex-basis:100%;height:0}' +
-    '.mdnav .mdnav-brand{flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB3C8;white-space:nowrap}' +
+    '.mdnav .mdnav-brand{flex:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75);white-space:nowrap}' +
     '.mdnav .mdnav-list{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0;padding:0}' +
     '.mdnav .mdnav-list::-webkit-scrollbar{display:none}' +
     /* 좁은 창에서 메뉴 좌우 이동(2026-12-11 EJ: "구석 메뉴를 누를 수가 없어"): 넘치는 쪽에 ‹ › 단추, 마우스 끌기·휠로도 옆으로 움직인다 */
@@ -416,25 +424,25 @@
     '.mdnav .mdnav-list.drag{cursor:grabbing}.mdnav .mdnav-list.drag a.mdnav-b{cursor:grabbing}' +
     '.mdnav .mdnav-arr{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;width:38px;display:flex;align-items:center;cursor:pointer;z-index:1;color:#fff;font-family:inherit;font-size:20px;font-weight:700;line-height:1}' +
     '.mdnav .mdnav-arr[hidden]{display:none}' +
-    '.mdnav .mdnav-arr span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#1C3550;border:1px solid #4A6A8C}' +
-    '.mdnav .mdnav-arr:hover span{background:#2A4A6C}' +
+    '.mdnav .mdnav-arr span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#15494C;border:1px solid rgba(255,255,255,.35)}' +
+    '.mdnav .mdnav-arr:hover span{background:#1D5A5C}' +
     '.mdnav .mdnav-arr:focus-visible span{outline:2px solid #6FAEE8;outline-offset:1px}' +
-    '.mdnav .mdnav-arr.l{left:0;justify-content:flex-start;background:linear-gradient(to right,#11233A 60%,rgba(17,35,58,0))}' +
-    '.mdnav .mdnav-arr.r{right:0;justify-content:flex-end;background:linear-gradient(to left,#11233A 60%,rgba(17,35,58,0))}' +
-    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav .mdnav-arr.l{background:linear-gradient(to right,#0A131C 60%,rgba(10,19,28,0))}:root:not([data-theme="light"]) .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0A131C 60%,rgba(10,19,28,0))}}' +
-    ':root[data-theme="dark"] .mdnav .mdnav-arr.l{background:linear-gradient(to right,#0A131C 60%,rgba(10,19,28,0))}:root[data-theme="dark"] .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0A131C 60%,rgba(10,19,28,0))}' +
+    '.mdnav .mdnav-arr.l{left:0;justify-content:flex-start;background:linear-gradient(to right,#0E3A3D 60%,rgba(14,58,61,0))}' +
+    '.mdnav .mdnav-arr.r{right:0;justify-content:flex-end;background:linear-gradient(to left,#15504F 60%,rgba(21,80,79,0))}' +
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav .mdnav-arr.l{background:linear-gradient(to right,#07211F 60%,rgba(7,33,31,0))}:root:not([data-theme="light"]) .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0C3434 60%,rgba(12,52,52,0))}}' +
+    ':root[data-theme="dark"] .mdnav .mdnav-arr.l{background:linear-gradient(to right,#07211F 60%,rgba(7,33,31,0))}:root[data-theme="dark"] .mdnav .mdnav-arr.r{background:linear-gradient(to left,#0C3434 60%,rgba(12,52,52,0))}' +
     '.mdnav a.mdnav-b{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:inline-block;padding:6px 13px;border-radius:999px;' +
-    'font-size:13.5px;line-height:1.4;font-weight:500;color:#DCE6F0;border:1px solid #33506E;white-space:nowrap;font-family:inherit}' +
-    '.mdnav a.mdnav-b:hover{background:#1C3550;color:#fff}' +
+    'font-size:13.5px;line-height:1.4;font-weight:500;color:#DCE6F0;border:1px solid rgba(255,255,255,.3);background:rgba(4,26,28,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);white-space:nowrap;font-family:inherit}' +
+    '.mdnav a.mdnav-b:hover{background:rgba(255,255,255,.16);color:#fff}' +
     '.mdnav a.mdnav-b:focus-visible{outline:2px solid #6FAEE8;outline-offset:2px}' +
-    '.mdnav a.mdnav-b[aria-current="page"]{background:#fff;color:#11233A;border-color:#fff;font-weight:700}' +
-    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav{background:#0A131C;border-bottom-color:#22313F}}' +
-    ':root[data-theme="dark"] .mdnav{background:#0A131C;border-bottom-color:#22313F}' +
-    '.mdnav .mdnav-lang{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
+    '.mdnav a.mdnav-b[aria-current="page"]{background:#fff;color:#0E3A3D;border-color:#fff;font-weight:700}' +
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mdnav{background:linear-gradient(100deg,#061B1E 0%,#09292C 55%,#0C3434 100%);border-bottom-color:#173236}}' +
+    ':root[data-theme="dark"] .mdnav{background:linear-gradient(100deg,#061B1E 0%,#09292C 55%,#0C3434 100%);border-bottom-color:#173236}' +
+    '.mdnav .mdnav-lang{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.3);background:rgba(4,26,28,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:999px}' +
     '.mdnav .mdnav-lang button{all:unset;box-sizing:border-box;cursor:pointer;min-width:30px;height:26px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1}' +
-    '.mdnav .mdnav-lang button:hover{background:#1C3550;color:#fff}' +
+    '.mdnav .mdnav-lang button:hover{background:rgba(255,255,255,.16);color:#fff}' +
     '.mdnav .mdnav-lang button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
-    '.mdnav .mdnav-lang button[aria-pressed="true"]{background:#fff;color:#11233A}' +
+    '.mdnav .mdnav-lang button[aria-pressed="true"]{background:#fff;color:#0E3A3D}' +
     '.mdnav .mdnav-lang + .mdnav-fs{margin-left:0}' +
     /* Google 번역의 위쪽 띠·말풍선·마우스 강조를 숨긴다 */
     'iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important;visibility:hidden!important}' +
@@ -442,11 +450,11 @@
     'html.md-zh-tw body *:not(svg):not(svg *){font-family:"Noto Sans TC","IBM Plex Sans KR","Microsoft JhengHei","PingFang TC",sans-serif!important}' +
     'html.md-zh-cn body *:not(svg):not(svg *){font-family:"Noto Sans SC","IBM Plex Sans KR","Microsoft YaHei","PingFang SC",sans-serif!important}' +
     '.goog-text-highlight,.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q{background:none!important;box-shadow:none!important}' +
-    '.mdnav .mdnav-fs{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid #33506E;border-radius:999px}' +
+    '.mdnav .mdnav-fs{flex:none;margin-left:auto;display:inline-flex;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.3);background:rgba(4,26,28,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:999px}' +
     '.mdnav .mdnav-fs button{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#DCE6F0;font-family:inherit;font-weight:700;line-height:1}' +
-    '.mdnav .mdnav-fs button:hover{background:#1C3550;color:#fff}' +
+    '.mdnav .mdnav-fs button:hover{background:rgba(255,255,255,.16);color:#fff}' +
     '.mdnav .mdnav-fs button:focus-visible{outline:2px solid #6FAEE8;outline-offset:1px}' +
-    '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#11233A}' +
+    '.mdnav .mdnav-fs button[aria-pressed="true"]{background:#fff;color:#0E3A3D}' +
     /* 휴대폰 폭: 보드 단추는 첫 줄 전체, 언어·글자 크기는 둘째 줄 오른쪽 */
     '@media (max-width:640px){.mdnav .mdnav-in{padding:8px 16px;gap:7px 8px}.mdnav .mdnav-brand{display:none}.mdnav .mdnav-fs button{width:26px}.mdnav .mdnav-lang button{min-width:26px;padding:0 5px}}' +
     '@media print{.mdnav{display:none}}';
@@ -463,12 +471,31 @@
     document.head.appendChild(fl);
   }
 
+  /* 상단 띠 그림(2027-01-01 EJ 시안 ③ 「새해 밤 불꽃과 서울」): 별 무늬는 띠 전체, 불꽃·스카이라인은 오른쪽 위 */
+  function nyRays(n, r1, r2, rot) {
+    var o = '';
+    for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2 + (rot || 0); o += '<line x1="' + (Math.cos(a) * r1).toFixed(1) + '" y1="' + (Math.sin(a) * r1).toFixed(1) + '" x2="' + (Math.cos(a) * r2).toFixed(1) + '" y2="' + (Math.sin(a) * r2).toFixed(1) + '"/>'; }
+    return o;
+  }
+  var NY_STARS = [[27,43,1.1,.55],[146,11,.8,.4],[93,62,1,.35],[201,29,.7,.5],[60,20,.9,.3],[177,71,1.2,.4],[228,52,.8,.45]];
+  var NY_PAT = '<div class="mdnav-pat" aria-hidden="true"><svg><defs><pattern id="mdnav-stars" width="240" height="120" patternUnits="userSpaceOnUse"><g fill="#fff">' +
+    NY_STARS.map(function (t) { return '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="' + t[2] + '" opacity="' + t[3] + '"/>'; }).join('') +
+    '</g></pattern></defs><rect width="100%" height="100%" fill="url(#mdnav-stars)"/></svg></div>';
+  var NY_ART = '<div class="mdnav-art" aria-hidden="true"><svg viewBox="0 0 400 62"><g stroke-linecap="round">' +
+    '<g transform="translate(150 24)" stroke="#F2C86B" stroke-width="1.5" opacity=".95">' + nyRays(14, 6, 19) + '</g><circle cx="150" cy="24" r="1.8" fill="#F2C86B"/>' +
+    '<g transform="translate(236 14)" stroke="#fff" stroke-width="1.1" opacity=".8">' + nyRays(12, 4, 12, .25) + '</g>' +
+    '<g transform="translate(300 28)" stroke="#F4A58A" stroke-width="1.3" opacity=".85">' + nyRays(16, 5, 16) + '</g>' +
+    '<g stroke="#F2C86B" stroke-width="1" opacity=".5" stroke-dasharray="1.5 3"><line x1="150" y1="60" x2="150" y2="46"/><line x1="300" y1="60" x2="300" y2="48"/></g></g>' +
+    '<path d="M60 62V56h10v-5h9v9h6v-12h10v12h7v-8h6v8h9v-15h8v15h5v-6h9v6q22-14 44-13q8 0 14 3v-2h1.5v-6h-2l3-4v-11h1.6v11l3 4h-2v6h1.5v2q18-4 36 7h6v-10h9v10h7v-7h10v7h6v-14h9v14h7v-5h9v5h10v-9h8v9h10V62Z" fill="#062326"/>' +
+    '<circle cx="213" cy="23" r="1.6" fill="#F2C86B"/>' +
+    '<text x="380" y="14" text-anchor="end" font-family="Georgia,\'Times New Roman\',serif" font-size="12.5" letter-spacing="3.5" fill="#F2C86B" opacity=".9">2027</text></svg></div>';
+
   var bar = document.createElement('div');
   bar.className = 'mdnav';
   bar.style.zoom = String(Math.round(NAV_BASE / (BASE[cur] || 1) * 1000) / 1000);
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', '시장 데이터 대시보드 이동');
-  var html = '<div class="mdnav-in"><div class="mdnav-lw">' +
+  var html = NY_PAT + '<div class="mdnav-in">' + NY_ART + '<div class="mdnav-lw">' +
     '<button type="button" class="mdnav-arr l notranslate" translate="no" aria-label="메뉴 왼쪽으로" title="메뉴 왼쪽으로" hidden><span>‹</span></button>' +
     '<div class="mdnav-list">';
   BOARDS.forEach(function (b) {
@@ -493,6 +520,27 @@
     if (b) applyLang(b.getAttribute('data-lang'));
   });
   document.body.insertBefore(bar, document.body.firstChild);
+  /* 상단 그림 자리 잡기: 첫 줄 메뉴 단추 오른쪽이 비어 있으면 오른쪽 위, 단추가 길어(영어 등) 차 있으면 둘째 줄 MARKET DATA와 언어 알약 사이,
+     거기도 좁으면 숨김(색·별만). 번역으로 단추 글자가 바뀌면 다시 잰다 */
+  (function () {
+    var art = bar.querySelector('.mdnav-art'), inn = bar.querySelector('.mdnav-in'), lw = bar.querySelector('.mdnav-lw'),
+      ls = bar.querySelector('.mdnav-list'), brand = bar.querySelector('.mdnav-brand'), lg = bar.querySelector('.mdnav-lang');
+    if (!art) return;
+    var AW = 400, AH = 62, VIS = 110;  // 그림 폭·높이, 왼쪽이 흐려져 실제로 보이기 시작하는 자리
+    function place() {
+      var W = inn.clientWidth, bs = ls.querySelectorAll('a.mdnav-b'), last = bs[bs.length - 1];
+      var btnR = ls.scrollWidth > ls.clientWidth + 1 ? lw.offsetLeft + lw.offsetWidth : lw.offsetLeft + last.offsetLeft + last.offsetWidth;
+      art.classList.remove('off');
+      if (btnR + 12 <= W - 16 - AW + VIS) { art.style.right = '16px'; art.style.top = '0px'; return; }
+      var left = brand.offsetWidth ? brand.offsetLeft + brand.offsetWidth : 0;
+      if (lg.offsetLeft - left - 16 >= AW - VIS + 40) { art.style.right = (W - lg.offsetLeft + 8) + 'px'; art.style.top = (inn.offsetHeight - AH + 6) + 'px'; return; }
+      art.classList.add('off');
+    }
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('load', place);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(place); ls.querySelectorAll('a.mdnav-b').forEach(function (a) { ro.observe(a); }); ro.observe(lg); }
+  })();
   var on = bar.querySelector('[aria-current="page"]');
   var list = bar.querySelector('.mdnav-list');
   if (on && list.scrollWidth > list.clientWidth) {
