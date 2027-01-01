@@ -195,7 +195,7 @@ footer code{font-family:var(--mono);background:#fff;border:1px solid var(--line)
   <div class="flag" id="flagline"></div>
   <div class="ctl">
     <span class="ctl-lb">기준월</span>
-    <select class="ymsel" id="ym" aria-label="기준월"></select>
+    <select class="ymsel notranslate" translate="no" id="ym" aria-label="기준월"></select>
     <span class="chint" id="ym-note"></span>
   </div>
 </header>
@@ -405,9 +405,17 @@ function renderHeader(){
 }
 document.getElementById('tr-hint').textContent = `국가 칩을 눌러 최대 6개까지 비교`;
 /* 기준월 고르기 — 고르면 그 달 기준으로 다시 연다 */
+/* 기준월 칸 글자 — Google 번역은 <select> 안 <option> 글자를 바꾸지 않으므로 여기서 언어별로 직접 쓴다(2027-01-01 EJ: 영어로 바꿔도 기준월이 「2026년 10월」) */
+const ymLang=()=>{if(window.MD_LANG)return window.MD_LANG;
+  const c=document.cookie.match(/(?:^|;\s*)googtrans=\/ko\/([\w-]+)/);if(c)return c[1];
+  try{const sv=localStorage.getItem('mdLang');if(sv&&(sv!=='ko'||localStorage.getItem('mdLangV')==='2'))return sv;}catch(e){}
+  return 'en';};
+const YM_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ymOpt=m=>{const L=ymLang(),y=m.slice(0,4),n=+m.slice(5);
+  return L==='en'?`${YM_EN[n-1]} ${y}`:L.startsWith('zh')?`${y}年${n}月`:`${y}년 ${n}월`;};
 (()=>{const s=document.getElementById('ym');
-  s.innerHTML=DATA.allMonths.slice().reverse().map(m=>`<option value="${m}">${m.slice(0,4)}년 ${+m.slice(5)}월</option>`).join('');
-  s.value=LASTM;
+  const fill=()=>{s.innerHTML=DATA.allMonths.slice().reverse().map(m=>`<option value="${m}">${ymOpt(m)}</option>`).join('');s.value=LASTM;};
+  fill();window.addEventListener('mdlang',fill);
   s.onchange=()=>{const v=s.value, latest=DATA.allMonths[DATA.allMonths.length-1];
     location.href=location.pathname+(v===latest?'':'?ym='+v)+location.hash;};})();
 

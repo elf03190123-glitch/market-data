@@ -214,7 +214,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
       <a href="#t3-2" data-sub="2" role="tab"><em>3.2</em>품목별 표</a>
       <a href="#t3-3" data-sub="3" role="tab"><em>3.3</em>품목별 월별 추이</a>
     </nav>
-    <div class="it-row" id="it-mrow"><label for="it-month">기준 달</label><select id="it-month"></select><span id="it-rel"></span></div>
+    <div class="it-row" id="it-mrow"><label for="it-month">기준 달</label><select id="it-month" class="notranslate" translate="no"></select><span id="it-rel"></span></div>
     <section class="card" data-sub="1"><h2><em>3.1</em>품목별 수출·수입</h2>
       <p class="card-sub">단위: 억 달러 · 막대 끝 숫자는 금액, 오른쪽은 전년 같은 달 대비 · 수출은 산업통상부가 매달 발표하는 20대 품목, 수입은 보도자료에 품목별 표가 있는 에너지 4종(원유·가스·석탄·석유제품)만</p>
       <div class="legend"><span><span class="sq" style="background:var(--s1)"></span>수출</span><span><span class="sq" style="background:var(--s2)"></span>수입</span></div>
@@ -404,7 +404,16 @@ function init(DOC,IT){
     let itM=MONTHS[0], itKey=EO[0];
     $('range').textContent+=` · 주요 품목 ${ymD(IM[0])} – ${ymD(MONTHS[0])}`;
     /* 기준 달 선택 + 그달 보도자료 링크(미리 만들어 숨김으로 고름) */
-    $('it-month').innerHTML=MONTHS.map(m=>`<option value="${m}">${ymK(m)}</option>`).join('');
+    /* 기준 달 칸 글자 — Google 번역은 <option> 글자를 바꾸지 않으므로 언어별로 직접 쓴다(2027-01-01, 방한 외국인 보드와 같은 문제) */
+    const ymLang=()=>{if(window.MD_LANG)return window.MD_LANG;
+      const c=document.cookie.match(/(?:^|;\s*)googtrans=\/ko\/([\w-]+)/);if(c)return c[1];
+      try{const sv=localStorage.getItem('mdLang');if(sv&&(sv!=='ko'||localStorage.getItem('mdLangV')==='2'))return sv;}catch(e){}
+      return 'en';};
+    const YM_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const ymOpt=m=>{const L=ymLang(),y=m.slice(0,4),n=+m.slice(5);
+      return L==='en'?`${YM_EN[n-1]} ${y}`:L.startsWith('zh')?`${y}年${n}月`:`${y}년 ${n}월`;};
+    const fillM=()=>{$('it-month').innerHTML=MONTHS.map(m=>`<option value="${m}">${ymOpt(m)}</option>`).join('');$('it-month').value=itM;};
+    fillM();window.addEventListener('mdlang',fillM);
     $('it-rel').innerHTML=MONTHS.map(m=>REL[m]?`<span data-m="${m}" hidden><a href="${esc(REL[m].src)}" target="_blank" rel="noopener">그달 보도자료</a>${REL[m].released?' · '+md(REL[m].released)+' 배포':''} · 잠정</span>`:`<span data-m="${m}" hidden>잠정 · 뒤 달 보도자료의 추이 표 값</span>`).join('');
     /* 3.2 표 — 달마다 미리 만들어 두고 숨김으로 고른다 */
     const TH='<thead><tr><th>품목</th><th>수출</th><th>전년 대비</th><th>수입</th><th>전년 대비</th><th>무역수지</th></tr></thead>';
