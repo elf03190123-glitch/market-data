@@ -392,7 +392,7 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
       <div class="mh-sub"><span data-p="range"></span></div>
       <div class="mh-src">국토교통부 항공정보포털에서 <strong>출발편만</strong> 조건으로 <span data-p="nmonths"></span>개월치를 내려받아 지역·국가·도시 단위로 재집계했습니다. 방향(출발·도착)과 여객 집계 기준(유임+환승·유임여객)을 각각 바꿔 가며 볼 수 있습니다.</div>
       <div class="mh-src">출처: 항공정보포털시스템 · 항공통계 상세조회</div>
-      <div class="mh-by">Prepared by EJ</div>
+      <div class="mh-by">Prepared by EJ Park</div>
     </div>
     <div class="filterbox">
       <div class="fb-row">
@@ -690,7 +690,7 @@ tr.cmp-row.sel td:first-child b{color:var(--accent);}
   </div>
 
   <div class="colophon">
-    <span class="co-lab">Prepared by</span><span class="co-org">EJ</span><span class="dot">·</span><span data-p="written"></span>
+    <span class="co-lab">Prepared by</span><span class="co-org">EJ Park</span><span class="dot">·</span><span data-p="written"></span>
   </div>
   <footer>
     <span id="foot-text"></span>
@@ -3296,7 +3296,7 @@ function buildBook(v,raw){
     ['조건',(isDep?'출발(D)':'도착(A)')+' · 정기+부정기 · 여객기+화물기 · 여객 '+(isMix?'유임+환승':'유임여객(환승 제외)')+' · 화물 순화물+수하물+우편물'],
     ['추출일',(window.XMETA&&XMETA.extracted)||''],
     ['검증',LY+'년 '+N+'월 국제선 '+(isDep?'출발':'도착')+' 합계 = 운항 '+(meta.f||lt[0]).toLocaleString()+'편 / '+(isMix?'유임+환승':'유임여객')+' '+(meta.p||lt[1]).toLocaleString()+'명 / 화물 '+(meta.c||lt[2]).toLocaleString()+'톤 — 포털 조회 결과와 일치'],
-    ['생성','출발편 항공 통계(국가, 도시별) 브리프 페이지에서 생성 · Prepared by EJ'],[],
+    ['생성','출발편 항공 통계(국가, 도시별) 브리프 페이지에서 생성 · Prepared by EJ Park'],[],
     ['시트','내용'],['1_월별총계','국제선 월별 운항·여객·화물, 편당 여객, 전년동월 증감'],['지역국가_월별','원자료 — 연월·지역·국가별'],
     ['도시별_월별','원자료 — 연월·'+cityLab+'별'],['국내선_월별','원자료 — 연월·국내 노선별'],['2_지역별_여객추이','7개 지역 × 월별 여객'],
     ['3_국가별_연간','국가별 연간·'+PNX+' 누계·전년비'],['4_도시별_연간','도시별 연간·'+PNX+' 누계·전년비 ('+LY+' '+PNX+' 여객 순)'],
