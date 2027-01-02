@@ -363,18 +363,19 @@ function init(DOC,IT,HI){
     {n:12,a:'2001-12-11',ko:'중국 WTO 가입',en:'China joins WTO',tw:'中國加入WTO',cn:'中国加入WTO',d:'중국이 세계무역기구 회원국이 됨 — 세계 공급망이 중국 중심으로 재편'},
     {n:13,a:'2008-09-15',ko:'리먼 브라더스 파산',en:'Lehman Brothers collapse',tw:'雷曼兄弟破產',cn:'雷曼兄弟破产',d:'미국 투자은행 파산으로 세계 금융위기 — 2009년 한국 수출 13.9% 감소'},
     {n:14,a:'2010-05-02',ko:'유럽 재정위기',en:'Euro debt crisis',tw:'歐債危機',cn:'欧债危机',d:'그리스 구제금융으로 유럽 재정위기가 번짐'},
-    {n:15,a:'2018-07-06',ko:'미중 무역분쟁',en:'US–China trade war',tw:'美中貿易戰',cn:'中美贸易战',d:'미국이 중국산 340억 달러어치에 25% 관세 — 두 나라가 관세로 맞대응'},
-    {n:16,a:'2019-07-04',ko:'일본 수출규제',en:'Japan export curbs',tw:'日本出口管制',cn:'日本出口管制',d:'일본이 반도체 소재 3개 품목의 한국 수출 규제를 강화'},
-    {n:17,a:'2020-03-11',ko:'코로나19 팬데믹',en:'COVID-19 pandemic',tw:'新冠疫情',cn:'新冠疫情',d:'세계보건기구(WHO) 팬데믹 선언 — 2020년 상반기 수출 급감'},
-    {n:18,a:'2022-02-24',ko:'러시아 우크라이나 침공',en:'Russia invades Ukraine',tw:'俄羅斯入侵烏克蘭',cn:'俄罗斯入侵乌克兰',d:'에너지·곡물 가격 급등 — 2022년 한국 무역적자 477.8억 달러'},
-    {n:19,a:'2025-04-02',ko:'미국 상호관세 발표',en:'US "reciprocal" tariffs',tw:'美國對等關稅',cn:'美国对等关税',d:'미국이 교역국별 상호관세를 발표(4월 2일)'}];
+    {n:15,a:'2017-03-15',ko:'사드 보복',en:'THAAD retaliation',tw:'薩德報復',cn:'萨德反制',d:'2016년 7월 사드(THAAD) 배치 결정 뒤 중국의 한한령, 2017년 3월 15일부터 중국인 한국 단체관광 금지 — 관광·유통·콘텐츠 업계가 타격'},
+    {n:16,a:'2018-07-06',ko:'미중 무역분쟁',en:'US–China trade war',tw:'美中貿易戰',cn:'中美贸易战',d:'미국이 중국산 340억 달러어치에 25% 관세 — 두 나라가 관세로 맞대응'},
+    {n:17,a:'2019-07-04',ko:'일본 수출규제',en:'Japan export curbs',tw:'日本出口管制',cn:'日本出口管制',d:'일본이 반도체 소재 3개 품목의 한국 수출 규제를 강화'},
+    {n:18,a:'2020-03-11',ko:'코로나19 팬데믹',en:'COVID-19 pandemic',tw:'新冠疫情',cn:'新冠疫情',d:'세계보건기구(WHO) 팬데믹 선언 — 2020년 상반기 수출 급감'},
+    {n:19,a:'2022-02-24',ko:'러시아 우크라이나 침공',en:'Russia invades Ukraine',tw:'俄羅斯入侵烏克蘭',cn:'俄罗斯入侵乌克兰',d:'에너지·곡물 가격 급등 — 2022년 한국 무역적자 477.8억 달러'},
+    {n:20,a:'2025-04-02',ko:'미국 상호관세 발표',en:'US "reciprocal" tariffs',tw:'美國對等關稅',cn:'美国对等关税',d:'미국이 교역국별 상호관세를 발표(4월 2일)'}];
   const pLang=()=>{if(window.MD_LANG)return window.MD_LANG;const c=document.cookie.match(/(?:^|;\s*)googtrans=\/ko\/([\w-]+)/);if(c)return c[1];
     try{const sv=localStorage.getItem('mdLang');if(sv&&(sv!=='ko'||localStorage.getItem('mdLangV')==='2'))return sv;}catch(e){}return 'en';};
   const pName=p=>{const L=pLang();return L==='en'?p.en:L==='zh-TW'?p.tw:L==='zh-CN'?p.cn:p.ko;};
   const lw=(ko,en,tw,cn)=>{const L=pLang();return L==='en'?en:L==='zh-TW'?tw:L==='zh-CN'?cn:ko;};
   const presIn=(a,b)=>PRES.filter(p=>p.a<b&&p.b>a); /* 날짜 구간 [a, b)와 겹치는 재임 */
   const evIn=(a,b)=>EVENTS.filter(e=>e.a<b&&(e.b||e.a)>=a);
-  const circ=n=>String.fromCharCode(0x245F+n); /* ① ② … ⑳ */
+  const circ=n=>n<=20?String.fromCharCode(0x245F+n):`(${n})`; /* ① … ⑳, 21부터는 (21) */
   const ovLines=(a,b)=>{let h='';
     if(ovPres){const ps=presIn(a,b);if(ps.length)h+=`<div class="r notranslate" translate="no" style="color:var(--ink-3)"><span>${lw('대통령','President','總統','总统')}</span><span>${ps.map(pName).join(' → ')}</span></div>`;}
     if(ovEv)evIn(a,b).forEach(e=>{h+=`<div class="r notranslate" translate="no" style="color:var(--ink-3)"><span>${circ(e.n)}</span><span>${pName(e)}</span></div>`;});
