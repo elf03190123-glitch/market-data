@@ -196,25 +196,31 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
   </div>
 
   <div id="s1" class="ix-sec">
+    <nav class="sub-tabs" id="tr-tabs" role="tablist" aria-label="수출입·무역수지 보기">
+      <a href="#t1-1" data-sub="1" role="tab"><em>1.1</em>월별 무역수지</a>
+      <a href="#t1-2" data-sub="2" role="tab"><em>1.2</em>월별 수출·수입</a>
+      <a href="#t1-3" data-sub="3" role="tab"><em>1.3</em>월별 수출입 표</a>
+      <a href="#t1-4" data-sub="4" role="tab"><em>1.4</em>연도별 합계</a>
+    </nav>
     <div class="it-row ov-row"><label class="hi-chk"><input type="checkbox" class="ov-pres">대통령 재임 기간 표시</label><label class="hi-chk"><input type="checkbox" class="ov-ev">주요 경제 사건 표시</label></div>
     <p class="hi-pinfo">음영 띠와 점선은 대통령 재임 기간(취임일부터 임기가 끝난 날까지)입니다. 박근혜는 2016년 12월 9일 탄핵소추로 직무가 정지됐고 2017년 3월 10일 파면, 5월 10일까지 권한대행 체제였습니다. 윤석열은 2024년 12월 14일 직무가 정지됐고 2025년 4월 4일 파면, 6월 4일까지 권한대행 체제였습니다. 권한대행 기간은 띠를 비워 두었습니다.</p>
     <ol class="ev-list" id="tr-evlist" aria-label="주요 경제 사건"></ol>
-    <section class="card"><h2><em>1.1</em>월별 무역수지</h2>
+    <section class="card" data-sub="1"><h2><em>1.1</em>월별 무역수지</h2>
       <p class="card-sub">단위: 억 달러 · 무역수지 = 수출 − 수입 · 막대에 마우스를 올리면 수출·수입이 함께 나옵니다</p>
       <div class="legend"><span><span class="sq" style="background:var(--s3)"></span><span data-md-tr>흑자</span></span><span><span class="sq" style="background:var(--up)"></span><span data-md-tr>적자</span></span></div>
       <div class="chartbox" id="bal-box"><svg id="bal-chart" role="img" aria-label="월별 무역수지 막대그래프"></svg><div class="tip" hidden></div></div>
     </section>
-    <section class="card"><h2><em>1.2</em>월별 수출·수입</h2>
+    <section class="card" data-sub="2"><h2><em>1.2</em>월별 수출·수입</h2>
       <p class="card-sub">단위: 억 달러 · 통관 기준</p>
       <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>수출</span><span><span class="sw" style="background:var(--s2)"></span>수입</span></div>
       <div class="chartbox" id="ei-box"><svg id="ei-chart" role="img" aria-label="월별 수출·수입 선 그래프"></svg><div class="tip" hidden></div></div>
     </section>
-    <section class="card"><h2><em>1.3</em>월별 수출입 표</h2>
+    <section class="card" data-sub="3"><h2><em>1.3</em>월별 수출입 표</h2>
       <p class="card-sub">단위: 억 달러 · 증감률은 전년 같은 달 대비 · 연도를 고르면 그해 12달이 나옵니다 · 「잠정」은 산업통상부 보도자료 값(관세청 확정치가 나오면 바뀜)</p>
       <div class="pills" id="tr-years" role="group" aria-label="연도"></div>
       <div id="tr-tables"></div>
     </section>
-    <section class="card"><h2><em>1.4</em>연도별 합계</h2>
+    <section class="card" data-sub="4"><h2><em>1.4</em>연도별 합계</h2>
       <p class="card-sub">단위: 억 달러 · 올해는 나온 달까지의 누계이고, 증감률은 전년 같은 기간 대비</p>
       <div class="tblwrap"><table id="tr-annual"></table></div>
     </section>
@@ -510,7 +516,7 @@ function init(DOC,IT,HI){
   }
   const row=(sw,lab,val)=>`<div class="r"><span>${sw}${lab}</span><span class="num">${val}</span></div>`;
   const last=(arr,p)=>p==='all'?arr:arr.slice(-(+p));
-  let per='24',tab='s1',itSub=1;
+  let per='24',tab='s1',itSub=1,trSub=1;
   try{const s=JSON.parse(localStorage.getItem('mdEconView'));if(s&&['24','60','all'].includes(s.per))per=s.per;}catch(e){}
   function draw(){
     document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));
@@ -519,8 +525,8 @@ function init(DOC,IT,HI){
         row(`<span class="sq" style="background:${BAL[i]>=0?'var(--s3)':'var(--up)'}"></span>`,'무역수지',`<b>${sg(BAL[i])}</b>`)+
         `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(yo(EXP,m))}</span></div>`+ovLines(m+'-01',monEnd(m));};
       const mk=m=>isP(m)?'잠정 (산업통상부 보도자료)':'',ov=ovOn();
-      chart('bal-box','bal-chart',{months:ms,zero:true,mark:mk,ov,series:[{type:'bar',get:m=>BAL[TI[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipT});
-      chart('ei-box','ei-chart',{months:ms,mark:mk,ov,series:[{type:'line',get:m=>EXP[TI[m]],color:()=>'var(--s1)'},{type:'line',get:m=>IMP[TI[m]],color:()=>'var(--s2)'}],tip:tipT});
+      if(trSub===1)chart('bal-box','bal-chart',{months:ms,zero:true,mark:mk,ov,series:[{type:'bar',get:m=>BAL[TI[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipT});
+      if(trSub===2)chart('ei-box','ei-chart',{months:ms,mark:mk,ov,series:[{type:'line',get:m=>EXP[TI[m]],color:()=>'var(--s1)'},{type:'line',get:m=>IMP[TI[m]],color:()=>'var(--s2)'}],tip:tipT});
     }else if(tab==='s3'){if(itSub===1)drawItems();if(itSub===3)drawItemLine();
     }else if(tab==='s4'){drawHist();
     }else{const ms=last(CM,per);
@@ -735,8 +741,18 @@ function init(DOC,IT,HI){
   function show(id){tab=id;
     document.querySelectorAll('#ix-tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===id));
     document.querySelectorAll('.ix-sec').forEach(s=>s.classList.toggle('ix-hide',s.id!==id));
-    document.querySelector('.ix-bar .seg').classList.toggle('ix-hide',id==='s4'); /* 04는 자기 「기간」 단추를 씀 */
+    segVis();
     draw();}
+  /* 「최근 2년·5년·전체」는 그래프에만 걸림: 04는 자기 「기간」 단추를 쓰고, 1.3·1.4(표)에서는 숨김 */
+  function segVis(){document.querySelector('.ix-bar .seg').classList.toggle('ix-hide',tab==='s4'||(tab==='s1'&&trSub>2));}
+  /* 01 안의 인덱스 탭: #t1-1 월별 무역수지 / #t1-2 월별 수출·수입 / #t1-3 월별 수출입 표 / #t1-4 연도별 합계 (#t1은 마지막에 본 탭) */
+  const trFromHash=()=>{const m=/^#t1-([1-4])$/.exec(location.hash);return m?+m[1]:trSub;};
+  function showTrSub(n){trSub=n;
+    document.querySelectorAll('#tr-tabs a').forEach(a=>a.setAttribute('aria-selected',+a.dataset.sub===n));
+    document.querySelectorAll('#s1 section[data-sub]').forEach(c=>c.classList.toggle('ix-hide',+c.dataset.sub!==n));
+    const c=$('tr-tabs'),sa=c&&c.querySelector('a[aria-selected="true"]');if(sa&&c.scrollWidth>c.clientWidth)c.scrollLeft=sa.offsetLeft-(c.clientWidth-sa.offsetWidth)/2;
+    segVis();if(tab==='s1')draw();}
+  if($('tr-tabs'))$('tr-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-sub]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t1-'+a.dataset.sub);showTrSub(+a.dataset.sub);});
   const fromHash=()=>location.hash==='#t2'?'s2':/^#t3(-[123])?$/.test(location.hash)?'s3':/^#t4(-[1-4])?$/.test(location.hash)?'s4':'s1';
   /* 04 안의 인덱스 탭: #t4-1 월별 무역수지 / #t4-2 월별 수출·수입 / #t4-3 월별 표 / #t4-4 연도별 합계. 「기간」 단추는 4.1~4.3에서만 보임 */
   const hiFromHash=()=>{const m=/^#t4-([1-4])$/.exec(location.hash);return m?+m[1]:hiSub;};
@@ -756,10 +772,10 @@ function init(DOC,IT,HI){
     const c=$('it-tabs'),sa=c&&c.querySelector('a[aria-selected="true"]');if(sa&&c.scrollWidth>c.clientWidth)c.scrollLeft=sa.offsetLeft-(c.clientWidth-sa.offsetWidth)/2; /* 휴대폰: 고른 탭이 잘리지 않게 */
     if(tab==='s3')draw();}
   if($('it-tabs'))$('it-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-sub]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t3-'+a.dataset.sub);showSub(+a.dataset.sub);});
-  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1)+(a.dataset.tab==='s3'?'-'+itSub:a.dataset.tab==='s4'?'-'+hiSub:''));show(a.dataset.tab);});
-  addEventListener('hashchange',()=>{const t=fromHash();if(t==='s3')itSub=subFromHash();if(t==='s4')hiSub=hiFromHash();show(t);if(t==='s3')showSub(itSub);if(t==='s4')showHiSub(hiSub);});
-  itSub=subFromHash();hiSub=hiFromHash();
-  show(fromHash());showSub(itSub);showHiSub(hiSub);
+  $('ix-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t'+a.dataset.tab.slice(1)+(a.dataset.tab==='s1'?'-'+trSub:a.dataset.tab==='s3'?'-'+itSub:a.dataset.tab==='s4'?'-'+hiSub:''));show(a.dataset.tab);});
+  addEventListener('hashchange',()=>{const t=fromHash();if(t==='s1')trSub=trFromHash();if(t==='s3')itSub=subFromHash();if(t==='s4')hiSub=hiFromHash();show(t);if(t==='s3')showSub(itSub);if(t==='s4')showHiSub(hiSub);if(t==='s1')showTrSub(trSub);});
+  itSub=subFromHash();hiSub=hiFromHash();trSub=trFromHash();
+  show(fromHash());showSub(itSub);showHiSub(hiSub);showTrSub(trSub);
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150);});
 }
 })();
