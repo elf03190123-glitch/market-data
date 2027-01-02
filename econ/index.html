@@ -137,9 +137,9 @@ table.ccsi td,table.ccsi th{padding:7px 8px}
 .hi-pinfo,.hi-pnote,.pcol,.ev-list{display:none}
 .ix-sec.pres-on .hi-pinfo,.ix-sec.pres-on .hi-pnote{display:block}
 .ix-sec.pres-on .pcol{display:table-cell}
-.ix-sec.ev-on .ev-list{display:grid}
-.ev-list{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:4px 20px;list-style:none;padding:10px 12px;margin:0 0 12px;background:var(--card-2);border:1px solid var(--rule-2);border-radius:3px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
-.ev-list li{display:block}
+.ix-sec.ev-on .ev-list{display:block}
+.ev-list{columns:340px;column-gap:20px;list-style:none;padding:10px 12px;margin:0 0 12px;background:var(--card-2);border:1px solid var(--rule-2);border-radius:3px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.ev-list li{display:block;break-inside:avoid;margin-bottom:4px}
 .ev-list .evn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1.2px solid var(--ink);border-radius:50%;font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;color:var(--ink);margin-right:6px;vertical-align:1px}
 .ev-list .evd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-3)}
 .ev-list b{font-weight:600;color:var(--ink)}
