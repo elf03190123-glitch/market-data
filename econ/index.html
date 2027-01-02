@@ -127,7 +127,7 @@ table.ccsi td,table.ccsi th{padding:7px 8px}
 .sub-tabs a[aria-selected="true"] em{color:var(--accent)}
 .sub-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 #it-mrow{margin:0 0 12px}
-/* 2027-01-02 EJ: 04 1948–2000 (시안 A — 03처럼 안에 인덱스 탭 4개) */
+/* 2027-01-02 EJ: 04 1948–(최근 해) (시안 A — 03처럼 안에 인덱스 탭 4개) */
 #hi-drow{margin:0 0 12px}
 /* 2027-01-02 EJ: 대통령 재임 기간 겹쳐 보기(체크하면) */
 .hi-chk{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none}
@@ -189,7 +189,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
       <a href="#t1" data-tab="s1" role="tab"><em>01</em>수출입·무역수지</a>
       <a href="#t2" data-tab="s2" role="tab"><em>02</em>소비자심리지수</a>
       <a href="#t3" data-tab="s3" role="tab"><em>03</em>주요 품목</a>
-      <a href="#t4" data-tab="s4" role="tab"><em>04</em>1948–2000</a>
+      <a href="#t4" data-tab="s4" role="tab"><em>04</em><span>1948–<span id="t4-last">2026</span></span></a>
     </nav>
     <div class="seg" role="group" aria-label="그래프 기간">
       <button type="button" data-per="24">최근 2년</button><button type="button" data-per="60">최근 5년</button><button type="button" data-per="all">전체</button>
@@ -266,7 +266,7 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
   </div>
 
   <div id="s4" class="ix-sec">
-    <nav class="sub-tabs" id="hi-tabs" role="tablist" aria-label="1948–2000 수출입 보기">
+    <nav class="sub-tabs" id="hi-tabs" role="tablist" aria-label="1948년부터 수출입 보기">
       <a href="#t4-1" data-sub="1" role="tab"><em>4.1</em>월별 무역수지</a>
       <a href="#t4-2" data-sub="2" role="tab"><em>4.2</em>월별 수출·수입</a>
       <a href="#t4-3" data-sub="3" role="tab"><em>4.3</em>월별 표</a>
@@ -657,7 +657,7 @@ function init(DOC,IT,HI){
     const A=H.annual, AY=[...A.years], AS=[...A.src], AE=A.exp.map(v=>v/1e5), AI=A.imp.map(v=>v/1e5), AN={};
     [...new Set(TM.map(m=>+m.slice(0,4)))].filter(y=>y>AY.at(-1)).forEach(y=>{const ms=TM.filter(m=>+m.slice(0,4)===y);
       AY.push(y);AS.push(ms.some(isP)?'p':'ecos');AE.push(ms.reduce((a,m)=>a+EXP[TI[m]],0));AI.push(ms.reduce((a,m)=>a+IMP[TI[m]],0));if(ms.length<12)AN[y]=ms.length;});
-    $('ha-last').textContent=AY.at(-1);
+    $('ha-last').textContent=AY.at(-1);$('t4-last').textContent=AY.at(-1); /* 04 탭 이름도 마지막 해까지 */
     const aTag=i=>AS[i]==='imf'?'<span class="tag">IMF</span>':AS[i]==='p'?'<span class="tag">잠정 포함</span>':'',aNote=i=>AN[AY[i]]?` (1–${AN[AY[i]]}월)`:'';
     const fH=v=>Math.abs(v)<10?v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2}):f1(v); // 옛 값은 작아서 10억 달러 미만은 소수 둘째 자리
     const sgH=v=>(v>0?'+':v<0?'−':'')+fH(Math.abs(v));
