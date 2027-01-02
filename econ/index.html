@@ -390,12 +390,15 @@ function init(DOC,IT,HI){
     return h;};
   /* 그래프 겹쳐 그리기 — 'back'(막대·선 뒤): 재임 음영·취임 점선·이름 / 'front'(앞): 사건 세로선·기간 굵은 선·번호 동그라미 */
   const overlay=(layer,svg,xOf,x0,x1,t,b)=>{
-    if(layer==='back'&&ovPres){const L=pLang(),wide=L==='ko'||L.startsWith('zh');
+    if(layer==='back'&&ovPres){const L=pLang(),wide=L==='ko'||L.startsWith('zh'),labs=[];
       PRES.forEach((p,k)=>{const xa=Math.max(x0,xOf(p.a)),xb=Math.min(x1,xOf(p.b));if(xb<=xa)return;
         if(k%2===0)el('rect',{x:xa,y:t,width:xb-xa,height:b-t,fill:'var(--ink-3)','fill-opacity':.09},svg);
         if(xOf(p.a)>x0+.5)el('line',{x1:xa,x2:xa,y1:t-20,y2:b,stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'2 3','stroke-opacity':.8},svg);
-        const nm=pName(p);if(xb-xa>=nm.length*(wide?12:6.4)+8)
-          el('text',{x:(xa+xb)/2,y:t-8,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'var(--ink-2)',translate:'no',class:'notranslate'},svg).textContent=nm;});}
+        const nm=pName(p),w=nm.length*(wide?11.5:6.4);labs.push({nm,w,cx:Math.max(x0+w/2,Math.min(x1-w/2,(xa+xb)/2))});});
+      /* 이름: 띠가 좁아도 이웃 이름과 안 겹치면 띠 밖으로 조금 나와도 씀, 겹치면 한 줄 위, 거기도 차면 생략 */
+      const end=[-1e9,-1e9];
+      labs.forEach(o=>{const l=o.cx-o.w/2,row=l>=end[0]+6?0:l>=end[1]+6?1:-1;if(row<0)return;end[row]=o.cx+o.w/2;
+        el('text',{x:o.cx,y:t-8-row*13,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'var(--ink-2)',translate:'no',class:'notranslate'},svg).textContent=o.nm;});}
     if(layer==='front'&&ovEv){let lastX=-99,lvl=0;
       EVENTS.forEach(e=>{const xs=xOf(e.a),xe=e.b?xOf(e.b):xs;if(xe<x0||xs>x1)return;
         const xa=Math.max(x0,xs),xb=Math.min(x1,xe);
