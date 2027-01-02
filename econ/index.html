@@ -129,6 +129,15 @@ table.ccsi td,table.ccsi th{padding:7px 8px}
 #it-mrow{margin:0 0 12px}
 /* 2027-01-02 EJ: 04 1948–2000 (시안 A — 03처럼 안에 인덱스 탭 4개) */
 #hi-drow{margin:0 0 12px}
+/* 2027-01-02 EJ: 대통령 재임 기간 겹쳐 보기(체크하면) */
+.hi-chk{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none}
+.hi-chk input{width:15px;height:15px;margin:0;accent-color:var(--accent);cursor:pointer}
+.hi-pinfo,.hi-pnote,.hann .pcol{display:none}
+#s4.pres-on .hi-pinfo,#s4.pres-on .hi-pnote{display:block}
+#s4.pres-on .hann .pcol{display:table-cell}
+.hi-pinfo{font-size:12px;color:var(--ink-3);margin:-4px 0 12px;line-height:1.6}
+.hi-pnote{font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+.hann .pcol{text-align:left;color:var(--ink-2);font-size:12.5px}
 table.hann td:first-child{font-weight:500}
 .it-grp{font-size:11.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px}
 .pills.it .pill{font-family:"IBM Plex Sans KR",-apple-system,"Malgun Gothic",sans-serif;font-weight:500}
@@ -245,8 +254,10 @@ footer{color:var(--ink-3);font-size:12.5px;margin-top:26px;line-height:1.6}
       <a href="#t4-3" data-sub="3" role="tab"><em>4.3</em>월별 표</a>
       <a href="#t4-4" data-sub="4" role="tab"><em>4.4</em>연도별 합계 1948–</a>
     </nav>
-    <div class="it-row" id="hi-drow"><span>기간</span>
-      <div class="seg" id="hi-dec" role="group" aria-label="기간"><button type="button" data-d="1969">1969–79</button><button type="button" data-d="1980">1980–89</button><button type="button" data-d="1990">1990–2000</button><button type="button" data-d="all">1969–2000 전체</button></div></div>
+    <div class="it-row" id="hi-drow"><span class="hi-per">기간</span>
+      <div class="seg hi-per" id="hi-dec" role="group" aria-label="기간"><button type="button" data-d="1969">1969–79</button><button type="button" data-d="1980">1980–89</button><button type="button" data-d="1990">1990–2000</button><button type="button" data-d="all">1969–2000 전체</button></div>
+      <label class="hi-chk"><input type="checkbox" id="hi-pres">대통령 재임 기간 표시</label></div>
+    <p class="hi-pinfo">음영 띠와 점선은 대통령 재임 기간(취임일부터 임기가 끝난 날까지)입니다. 1960년 4월 27일~8월 13일은 이승만 하야 뒤 과도정부, 1961년 5·16 군사정변 뒤에는 국가재건최고회의(의장 박정희)가 실권을 쥐었고 박정희는 1962년 3월 24일 대통령 권한대행, 1963년 12월 17일 대통령에 취임했습니다. 최규하는 1979년 10월 26일부터 권한대행, 12월 21일 취임. 1980년 8월 16일~31일은 박충훈 권한대행 기간이라 띠를 비워 두었습니다.</p>
     <section class="card" data-sub="1"><h2><em>4.1</em>월별 무역수지</h2>
       <p class="card-sub">단위: 억 달러 · 무역수지 = 수출 − 수입 · 월별 값은 1969년 1월부터 있고, 그 전 해는 4.4 연도별 합계에 있습니다 · 막대에 마우스를 올리면 수출·수입이 함께 나옵니다</p>
       <div class="legend"><span><span class="sq" style="background:var(--s3)"></span><span data-md-tr>흑자</span></span><span><span class="sq" style="background:var(--up)"></span><span data-md-tr>적자</span></span></div>
@@ -364,7 +375,7 @@ function init(DOC,IT,HI){
   function chart(boxId,svgId,o){
     const box=$(boxId),svg=$(svgId),tip=box.querySelector('.tip');
     const ms=o.months,n=ms.length;
-    const W=Math.max(320,box.clientWidth),H=W<600?260:340,M={t:14,r:W<600?12:18,b:30,l:W<600?44:54};
+    const W=Math.max(320,box.clientWidth),H=W<600?260:340,M={t:o.bands?34:14,r:W<600?12:18,b:30,l:W<600?44:54};
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
     const vals=o.series.flatMap(s=>ms.map(s.get));if(o.ref!=null)vals.push(o.ref);if(o.zero)vals.push(0);
     let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.06||1;hi+=pad;if(!o.zero||lo<0)lo-=pad;
@@ -378,6 +389,8 @@ function init(DOC,IT,HI){
       if(k===1){const yi=+m.slice(0,4);el('line',{x1:sx(i)-bw/2,x2:sx(i)-bw/2,y1:M.t,y2:H-M.b,stroke:'var(--grid)'},svg);
         if(yi%every===0||every===1)el('text',{x:sx(i)-bw/2+3,y:H-M.b+18,'font-size':11,fill:'var(--ink-2)','font-family':'IBM Plex Mono, monospace'},svg).textContent=yi;}
       else if(n<=30&&k%3===1&&W>=600)el('text',{x:sx(i),y:H-M.b+18,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-3)'},svg).textContent=k+'월';});
+    if(o.bands){const y0=+ms[0].slice(0,4),m0=+ms[0].slice(5);
+      o.bands(svg,d=>M.l+((+d.slice(0,4)-y0)*12+(+d.slice(5,7)-m0)+(+d.slice(8,10)-1)/30.4)*bw,M.l,W-M.r,M.t,H-M.b);}
     if(o.ref!=null){el('line',{x1:M.l,x2:W-M.r,y1:sy(o.ref),y2:sy(o.ref),stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'4 3'},svg);
       el('text',{x:W-M.r-4,y:sy(o.ref)-5,'text-anchor':'end','font-size':11,fill:'var(--ink-2)'},svg).textContent=o.refLabel||'';}
     const y0=sy(o.zero?0:lo);
@@ -532,8 +545,34 @@ function init(DOC,IT,HI){
   }
 
   /* ---- 04 1948–2000 (data/trade-history.json — K-stat 월별 1969-01~, 연간 1956~, IMF 연간 1948–1955) ---- */
-  let hiSub=1, hiDec='1990', drawHist=()=>{};
-  try{const s=JSON.parse(localStorage.getItem('mdEconHist'));if(s&&['1969','1980','1990','all'].includes(s.dec))hiDec=s.dec;}catch(e){}
+  let hiSub=1, hiDec='1990', hiPres=false, drawHist=()=>{};
+  try{const s=JSON.parse(localStorage.getItem('mdEconHist'));if(s&&['1969','1980','1990','all'].includes(s.dec))hiDec=s.dec;if(s&&s.pres)hiPres=true;}catch(e){}
+  const saveHist=()=>{try{localStorage.setItem('mdEconHist',JSON.stringify({dec:hiDec,pres:hiPres}))}catch(e){}};
+  /* 대통령 재임 기간(취임일 a ~ 퇴임일 b, 날짜는 역사 사실이라 고정). 이름은 언어별로 직접 써서 그래프에 넣는다(SVG는 Google 번역이 안 됨) */
+  const PRES=[
+    {a:'1948-08-15',b:'1960-04-27',ko:'이승만',en:'Syngman Rhee',tw:'李承晚',cn:'李承晚'},
+    {a:'1960-04-27',b:'1960-08-13',ko:'과도정부',en:'Interim govt',tw:'過渡政府',cn:'过渡政府'},
+    {a:'1960-08-13',b:'1962-03-24',ko:'윤보선',en:'Yun Po-sun',tw:'尹潽善',cn:'尹潽善'},
+    {a:'1962-03-24',b:'1979-10-26',ko:'박정희',en:'Park Chung-hee',tw:'朴正熙',cn:'朴正熙'},
+    {a:'1979-10-26',b:'1980-08-16',ko:'최규하',en:'Choi Kyu-hah',tw:'崔圭夏',cn:'崔圭夏'},
+    {a:'1980-09-01',b:'1988-02-25',ko:'전두환',en:'Chun Doo-hwan',tw:'全斗煥',cn:'全斗焕'},
+    {a:'1988-02-25',b:'1993-02-25',ko:'노태우',en:'Roh Tae-woo',tw:'盧泰愚',cn:'卢泰愚'},
+    {a:'1993-02-25',b:'1998-02-25',ko:'김영삼',en:'Kim Young-sam',tw:'金泳三',cn:'金泳三'},
+    {a:'1998-02-25',b:'2003-02-25',ko:'김대중',en:'Kim Dae-jung',tw:'金大中',cn:'金大中'}];
+  const pLang=()=>{if(window.MD_LANG)return window.MD_LANG;const c=document.cookie.match(/(?:^|;\s*)googtrans=\/ko\/([\w-]+)/);if(c)return c[1];
+    try{const sv=localStorage.getItem('mdLang');if(sv&&(sv!=='ko'||localStorage.getItem('mdLangV')==='2'))return sv;}catch(e){}return 'en';};
+  const pName=p=>{const L=pLang();return L==='en'?p.en:L==='zh-TW'?p.tw:L==='zh-CN'?p.cn:p.ko;};
+  const pWord=()=>{const L=pLang();return L==='en'?'President':L==='zh-TW'?'總統':L==='zh-CN'?'总统':'대통령';};
+  const presIn=(a,b)=>PRES.filter(p=>p.a<b&&p.b>a); /* a ≤ 날짜 < b 와 겹치는 재임 */
+  const presLine=(a,b)=>{const ps=presIn(a,b);return ps.length?`<div class="r notranslate" translate="no" style="color:var(--ink-3)"><span>${pWord()}</span><span>${ps.map(pName).join(' → ')}</span></div>`:'';};
+  /* 그래프 위 띠: 번갈아 옅은 음영, 취임 시점 점선, 폭이 넉넉하면 위쪽에 이름 */
+  const presBands=(svg,xOf,x0,x1,t,b)=>{const L=pLang(),wide=L==='ko'||L.startsWith('zh');
+    PRES.forEach((p,k)=>{const xa=Math.max(x0,xOf(p.a)),xb=Math.min(x1,xOf(p.b));if(xb<=xa)return;
+      if(k%2===0)el('rect',{x:xa,y:t,width:xb-xa,height:b-t,fill:'var(--ink-3)','fill-opacity':.09},svg);
+      if(xOf(p.a)>x0+.5)el('line',{x1:xa,x2:xa,y1:t-20,y2:b,stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'2 3','stroke-opacity':.8},svg);
+      const nm=pName(p);if(xb-xa>=nm.length*(wide?12:6.4)+8)
+        el('text',{x:(xa+xb)/2,y:t-8,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'var(--ink-2)',translate:'no',class:'notranslate'},svg).textContent=nm;});};
+  const monEnd=m=>{let y=+m.slice(0,4),k=+m.slice(5)+1;if(k>12){y++;k=1;}return y+'-'+String(k).padStart(2,'0')+'-01';};
   if(!HI){$('s4').innerHTML='<p class="empty">1948–2000 수출입 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';}
   else{
     const H=HI.data, HM=H.months, HX={};HM.forEach((m,i)=>HX[m]=i);
@@ -553,35 +592,41 @@ function init(DOC,IT,HI){
       const pm=ms.map(prevY).filter(m=>HX[m]!=null),same=pm.length===ms.length;
       const e=hsum(HE,ms),im=hsum(HIM,ms),pe=same?hsum(HE,pm):null,pi=same?hsum(HIM,pm):null;
       r+=`<tr class="tot"><td>합계</td><td class="num">${fH(e)}</td><td class="num ${pc(pe&&(e/pe-1)*100)}">${pct(pe&&(e/pe-1)*100)}</td><td class="num">${fH(im)}</td><td class="num ${pc(pi&&(im/pi-1)*100)}">${pct(pi&&(im/pi-1)*100)}</td><td class="num">${sgH(e-im)}</td><td class="num muted">${same?sgH(pe-pi):'–'}</td></tr>`;
-      return `<div class="tblwrap" data-y="${y}" hidden><table>${MH}<tbody>${r}</tbody></table></div>`;}).join('');
+      const pl=presIn(y+'-01-01',(+y+1)+'-01-01').map(p=>p.ko+(p.a.startsWith(y)&&p.a.slice(5)!=='01-01'?`(${+p.a.slice(5,7)}월 ${+p.a.slice(8)}일부터)`:'')).join(' · ');
+      return `<div data-y="${y}" hidden><p class="hi-pnote">${y}년 대통령: ${pl}</p><div class="tblwrap"><table>${MH}<tbody>${r}</tbody></table></div></div>`;}).join('');
     $('hi-years').innerHTML=HY.map(y=>`<button type="button" class="pill" data-y="${y}">${y}</button>`).join('');
     let hiYear=null;
     const pickHY=y=>{hiYear=y;document.querySelectorAll('#hi-years .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===y));
       document.querySelectorAll('#hi-tables [data-y]').forEach(d=>d.hidden=d.dataset.y!==y);};
     $('hi-years').onclick=e=>{const b=e.target.closest('.pill');if(b)pickHY(b.dataset.y);};
     /* 기간 단추: 그래프 기간 + 4.3 연도 알약 범위 */
-    const setDec=d=>{hiDec=d;try{localStorage.setItem('mdEconHist',JSON.stringify({dec:d}))}catch(e){}
+    const setDec=d=>{hiDec=d;saveHist();
       document.querySelectorAll('#hi-dec button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
       const ys=new Set(decMs(d).map(m=>m.slice(0,4)));
       document.querySelectorAll('#hi-years .pill').forEach(b=>b.hidden=!ys.has(b.dataset.y));
       if(!ys.has(hiYear))pickHY([...ys].pop());};
     $('hi-dec').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;setDec(b.dataset.d);if(tab==='s4')draw();};
     setDec(hiDec);
+    const setPres=v=>{hiPres=v;$('hi-pres').checked=v;$('s4').classList.toggle('pres-on',v);};
+    setPres(hiPres);
+    $('hi-pres').onchange=e=>{setPres(e.target.checked);saveHist();if(tab==='s4')draw();};
+    addEventListener('mdlang',()=>{if(tab==='s4'&&hiPres)draw();});
     /* 4.4 연도별 표 */
-    let t=`<thead><tr><th>연도</th><th>수출</th><th>증감률</th><th>수입</th><th>증감률</th><th>무역수지</th></tr></thead><tbody>`;
+    let t=`<thead><tr><th>연도</th><th>수출</th><th>증감률</th><th>수입</th><th>증감률</th><th>무역수지</th><th class="pcol">대통령</th></tr></thead><tbody>`;
     A.years.map((y,i)=>i).reverse().forEach(i=>{const ge=i?(AE[i]/AE[i-1]-1)*100:null,gi=i?(AI[i]/AI[i-1]-1)*100:null;
-      t+=`<tr><td>${A.years[i]}${A.src[i]==='imf'?'<span class="tag">IMF</span>':''}</td><td class="num">${fH(AE[i])}</td><td class="num ${pc(ge)}">${pct(ge)}</td><td class="num">${fH(AI[i])}</td><td class="num ${pc(gi)}">${pct(gi)}</td><td class="num">${sgH(AE[i]-AI[i])}</td></tr>`;});
+      t+=`<tr><td>${A.years[i]}${A.src[i]==='imf'?'<span class="tag">IMF</span>':''}</td><td class="num">${fH(AE[i])}</td><td class="num ${pc(ge)}">${pct(ge)}</td><td class="num">${fH(AI[i])}</td><td class="num ${pc(gi)}">${pct(gi)}</td><td class="num">${sgH(AE[i]-AI[i])}</td><td class="pcol">${presIn(A.years[i]+'-01-01',(A.years[i]+1)+'-01-01').map(p=>p.ko).join(' · ')}</td></tr>`;});
     $('hi-annual').innerHTML=t+'</tbody>';
     /* 4.4 그래프 — 로그 눈금 막대(수출·수입 나란히) */
     function annChart(){
       const box=$('ha-box'),svg=$('ha-chart'),tip=box.querySelector('.tip'),n=A.years.length;
-      const W=Math.max(320,box.clientWidth),Ht=W<600?260:340,M={t:14,r:W<600?12:18,b:30,l:W<600?44:54};
+      const W=Math.max(320,box.clientWidth),Ht=W<600?260:340,M={t:hiPres?34:14,r:W<600?12:18,b:30,l:W<600?44:54};
       svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.innerHTML='';
       const mx=Math.max(...AE,...AI),lo=Math.log10(0.05),hi=Math.log10(mx*1.25);
       const bw=(W-M.l-M.r)/n,sx=i=>M.l+i*bw,sy=v=>M.t+(1-(Math.log10(Math.max(v,0.05))-lo)/(hi-lo))*(Ht-M.t-M.b);
       [0.1,1,10,100,1000,10000].filter(v=>Math.log10(v)<=hi).forEach(v=>{
         el('line',{x1:M.l,x2:W-M.r,y1:sy(v),y2:sy(v),stroke:'var(--grid)','stroke-width':1},svg);
         el('text',{x:M.l-8,y:sy(v)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'IBM Plex Mono, monospace'},svg).textContent=v.toLocaleString('ko-KR');});
+      if(hiPres)presBands(svg,d=>M.l+(+d.slice(0,4)-A.years[0]+(+d.slice(5,7)-1)/12+(+d.slice(8,10)-1)/365)*bw,M.l,W-M.r,M.t,Ht-M.b);
       const y0=sy(0.05),w=Math.max(1,bw*.4);
       A.years.forEach((y,i)=>{const op=A.src[i]==='imf'?.45:1;
         [[AE[i],'var(--s1)',bw*.1],[AI[i],'var(--s2)',bw*.1+w]].forEach(([v,c,dx])=>el('rect',{x:sx(i)+dx,y:sy(v),width:w,height:Math.max(.5,y0-sy(v)),fill:c,'fill-opacity':op},svg));
@@ -596,7 +641,7 @@ function init(DOC,IT,HI){
         tip.innerHTML=`<div class="t">${A.years[i]}년${A.src[i]==='imf'?' · IMF 통계':''}</div>`+
           row('<span class="sq" style="background:var(--s1)"></span>','수출',fH(AE[i]))+row('<span class="sq" style="background:var(--s2)"></span>','수입',fH(AI[i]))+
           row(`<span class="sq" style="background:${b>=0?'var(--s3)':'var(--up)'}"></span>`,'무역수지',`<b>${sgH(b)}</b>`)+
-          `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(ge)}</span></div>`;
+          `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(ge)}</span></div>`+(hiPres?presLine(A.years[i]+'-01-01',(A.years[i]+1)+'-01-01'):'');
         tip.hidden=false;const bwid=box.clientWidth,tw=tip.offsetWidth,zx=(sx(i)+bw/2)*r.width/W;let left=zx+14;if(left+tw>bwid)left=zx-tw-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='6px';};
       hit.addEventListener('pointermove',e=>move(e.clientX));hit.addEventListener('pointerleave',hide);hit.addEventListener('pointerdown',e=>move(e.clientX));
     }
@@ -606,9 +651,10 @@ function init(DOC,IT,HI){
       const ms=decMs(hiDec);
       const tipH=m=>{const i=HX[m];return row('<span class="sw" style="background:var(--s1)"></span>','수출',fH(HE[i]))+row('<span class="sw" style="background:var(--s2)"></span>','수입',fH(HIM[i]))+
         row(`<span class="sq" style="background:${HB[i]>=0?'var(--s3)':'var(--up)'}"></span>`,'무역수지',`<b>${sgH(HB[i])}</b>`)+
-        `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(yoH(HE,m))}</span></div>`;};
-      if(hiSub===1)chart('hb-box','hb-chart',{months:ms,zero:true,series:[{type:'bar',get:m=>HB[HX[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipH});
-      if(hiSub===2)chart('he-box','he-chart',{months:ms,series:[{type:'line',get:m=>HE[HX[m]],color:()=>'var(--s1)'},{type:'line',get:m=>HIM[HX[m]],color:()=>'var(--s2)'}],tip:tipH});
+        `<div class="r" style="color:var(--ink-3)"><span>수출 전년 대비</span><span class="num">${pct(yoH(HE,m))}</span></div>`+(hiPres?presLine(m+'-01',monEnd(m)):'');};
+      const bands=hiPres?presBands:null;
+      if(hiSub===1)chart('hb-box','hb-chart',{months:ms,zero:true,bands,series:[{type:'bar',get:m=>HB[HX[m]],color:v=>v>=0?'var(--s3)':'var(--up)'}],tip:tipH});
+      if(hiSub===2)chart('he-box','he-chart',{months:ms,bands,series:[{type:'line',get:m=>HE[HX[m]],color:()=>'var(--s1)'},{type:'line',get:m=>HIM[HX[m]],color:()=>'var(--s2)'}],tip:tipH});
     };
   }
   document.querySelectorAll('.ix-bar .seg button').forEach(b=>b.onclick=()=>{per=b.dataset.per;try{localStorage.setItem('mdEconView',JSON.stringify({per}))}catch(e){}draw();});
@@ -625,7 +671,7 @@ function init(DOC,IT,HI){
   function showHiSub(n){hiSub=n;
     document.querySelectorAll('#hi-tabs a').forEach(a=>a.setAttribute('aria-selected',+a.dataset.sub===n));
     document.querySelectorAll('#s4 section[data-sub]').forEach(c=>c.classList.toggle('ix-hide',+c.dataset.sub!==n));
-    const dr=$('hi-drow');if(dr)dr.classList.toggle('ix-hide',n===4);
+    document.querySelectorAll('#hi-drow .hi-per').forEach(x=>x.classList.toggle('ix-hide',n===4));
     const c=$('hi-tabs'),sa=c&&c.querySelector('a[aria-selected="true"]');if(sa&&c.scrollWidth>c.clientWidth)c.scrollLeft=sa.offsetLeft-(c.clientWidth-sa.offsetWidth)/2;
     if(tab==='s4')draw();}
   if($('hi-tabs'))$('hi-tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-sub]');if(!a)return;e.preventDefault();history.replaceState(null,'','#t4-'+a.dataset.sub);showHiSub(+a.dataset.sub);});
